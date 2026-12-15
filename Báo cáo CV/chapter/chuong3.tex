@@ -1,0 +1,249 @@
+\chapter{Thực nghiệm và kết quả}
+\label{chap:thuc-nghiem}
+
+Dựa trên phương pháp đã trình bày ở Chương~\ref{chap:phuong-phap}, chương này trình bày các thực nghiệm trên bộ dữ liệu DENTEX, trong đó hai mô hình Faster R-CNN và DINO-R50 được huấn luyện với ba cấu hình dữ liệu khác nhau rồi được so sánh trên cùng một tập test. Chương này sẽ lần lượt trình bày quy trình thực nghiệm, các kịch bản được so sánh, các thông số huấn luyện và các độ đo đánh giá. Sau đó, chương trình bày kết quả của các kịch bản, quá trình huấn luyện, kết quả theo từng bệnh, phân tích lỗi, đánh giá ở mức ảnh và một số ví dụ dự đoán. Cuối cùng, chương thảo luận về ý nghĩa của các kết quả và những hạn chế của thực nghiệm.
+
+\section{Thiết lập thực nghiệm}
+
+Trước khi trình bày kết quả, mục này mô tả cách các thực nghiệm được tiến hành, gồm quy trình chung, các kịch bản được so sánh, các thông số huấn luyện của từng mô hình và các độ đo được dùng để đánh giá.
+
+\subsection{Quy trình thực nghiệm}
+
+Quy trình thực nghiệm được minh hoạ ở Hình~\ref{fig:quy-trinh}. Mọi kịch bản đều dùng cách chia dữ liệu chính thức gồm 705 ảnh train, 50 ảnh validation và 250 ảnh test như đã trình bày ở Mục~\ref{sec:chia-tap}. Mỗi kịch bản được huấn luyện trên tập train của kịch bản đó. Sau mỗi epoch, mô hình được đánh giá trên tập validation, và checkpoint có AP trung bình của Q, N, D cao nhất trên tập này được giữ lại. Cuối cùng, checkpoint được chọn được đánh giá đúng một lần trên tập test, với cùng một cách chấm cho mọi kịch bản.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm]
+    \node[blk] (d) {Split chính thức\\705 / 50 / 250};
+    \node[blk, right=of d] (a) {Huấn luyện\\theo kịch bản};
+    \node[blk, right=of a] (i) {Chọn checkpoint\\trên validation};
+    \node[hot, right=of i] (e) {Đánh giá\\trên test};
+    \draw[arr] (d) -- (a); \draw[arr] (a) -- (i); \draw[arr] (i) -- (e);
+  \end{tikzpicture}
+  \caption{Quy trình thực nghiệm}
+  \label{fig:quy-trinh}
+\end{figure}
+
+\subsection{Các kịch bản thực nghiệm}
+\label{sec:kich-ban}
+
+Báo cáo so sánh hai mô hình, mỗi mô hình được huấn luyện với ba cấu hình dữ liệu tăng dần về mức độ tăng cường. Các cấu hình được tóm tắt trong Bảng~\ref{tab:kich-ban}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Ba cấu hình dữ liệu được dùng cho cả hai mô hình}
+  \label{tab:kich-ban}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}p{10.0cm}}
+    \toprule
+    Cấu hình & Mô tả \\
+    \midrule
+    Gốc & Tập train gốc; ảnh chỉ được thay đổi kích thước về một cỡ cố định, không tăng cường, không RFS \\
+    Augmentation cơ bản & Tập train gốc; tăng cường hình học cơ bản ở Mục~\ref{sec:aug-co-ban}; riêng DINO-R50 dùng thêm RFS với $t = 0{,}7$ \\
+    Augmentation domain & Tập train mở rộng 1.304 ảnh ở Mục~\ref{sec:aug-domain}; vẫn áp dụng tăng cường hình học cơ bản; riêng DINO-R50 dùng thêm RFS với $t = 0{,}7$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Với Faster R-CNN, hai cấu hình có tăng cường được huấn luyện ở cả 40 và 60 epoch. Lý do là ở lần chạy 40 epoch đầu tiên của cấu hình Augmentation cơ bản, AP trên tập validation vẫn đang tăng và đạt cao nhất ở đúng epoch cuối cùng, nên nhóm huấn luyện thêm phiên bản 60 epoch để mô hình hội tụ. Trừ khi được nói rõ, các so sánh trong chương này dùng phiên bản 60 epoch.
+
+Cần lưu ý ba điểm khác biệt giữa hai mô hình. Thứ nhất, RFS chỉ được dùng cho DINO-R50, nên với DINO-R50, mức tăng của hai cấu hình có tăng cường gồm cả tác động của RFS. Thứ hai, do giới hạn bộ nhớ GPU, DINO-R50 làm việc ở độ phân giải thấp hơn Faster R-CNN, với cạnh ngắn 512 điểm ảnh khi đánh giá thay vì 800 điểm ảnh. Thứ ba, tập train gốc của Faster R-CNN gồm đủ 705 ảnh, còn của DINO-R50 gồm 704 ảnh sau khi loại ảnh \texttt{train\_332} trùng với tập test. Ảnh hưởng của khác biệt thứ ba là không đáng kể vì chỉ liên quan tới một ảnh trên 250 ảnh test.
+
+\subsection{Thông số huấn luyện}
+
+Các thông số huấn luyện của hai mô hình được trình bày trong Bảng~\ref{tab:thong-so}. Mọi kịch bản đều được huấn luyện với mixed precision trên GPU NVIDIA T4 của nền tảng Kaggle.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Thông số huấn luyện của hai mô hình}
+  \label{tab:thong-so}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{5.2cm}}
+    \toprule
+    Thông số & Faster R-CNN & DINO-R50 \\
+    \midrule
+    Thư viện & torchvision & MMDetection 3.3 \\
+    Khởi tạo & Backbone ResNet-50 ImageNet & Backbone ResNet-50 ImageNet \\
+    Kích thước ảnh & Cạnh ngắn 600--800 khi train (800 với cấu hình Gốc), 800 khi đánh giá; cạnh dài tối đa 1333 & Cạnh ngắn 384--512 khi train (512 với cấu hình Gốc), 512 khi đánh giá; cạnh dài tối đa 1024 \\
+    Optimizer & SGD, lr 0,005, momentum 0,9, weight decay $10^{-4}$ & AdamW, lr $10^{-4}$, backbone $10^{-5}$, weight decay $10^{-4}$ \\
+    Batch size & 2, một GPU & 4, gồm 2 GPU $\times$ 1 ảnh, tích luỹ 2 bước \\
+    Lịch learning rate & Warmup 500 bước, sau đó cosine & Warmup 1 epoch, sau đó cosine xuống 5\% \\
+    Số epoch & 40 (Gốc); 40 và 60 (hai cấu hình có tăng cường) & Tối đa 80, early stopping với patience 4 từ epoch 6 \\
+    Cắt gradient & Chuẩn 10 & Chuẩn 0,1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Độ đo đánh giá}
+
+Độ đo chính của báo cáo là độ chính xác trung bình (Average Precision -- AP) theo chuẩn COCO \cite{lin2014coco}, giống với cách chấm của cuộc thi DENTEX. Để xác định một dự đoán có khớp với một hộp thật hay không, mức độ chồng lấn giữa hai hộp được đo bằng tỉ lệ giao trên hợp (Intersection over Union -- IoU):
+\begin{equation}
+  \text{IoU}(A, B) = \frac{|A \cap B|}{|A \cup B|},
+\end{equation}
+trong đó $A$ và $B$ là hộp dự đoán và hộp thật. Một dự đoán được xem là đúng khi IoU với một hộp thật chưa được ghép đạt ngưỡng cho trước và nhãn dự đoán trùng với nhãn thật. Các dự đoán được sắp xếp theo điểm tin cậy giảm dần, từ đó tính được AP là diện tích dưới đường cong precision--recall của từng lớp, rồi lấy trung bình theo các lớp. AP@[.5:.95] là trung bình của AP tại mười ngưỡng IoU từ 0,5 đến 0,95 với bước 0,05, nên đòi hỏi hộp dự đoán phải khớp chính xác với hộp thật.
+
+Với bài toán của báo cáo, cùng một tập dự đoán được chấm ba lần, lần lượt theo nhãn Q, nhãn N và nhãn D. AP cuối cùng là trung bình của ba giá trị AP này. Bên cạnh đó, báo cáo sử dụng thêm một số độ đo phụ:
+\begin{itemize}
+  \item \textbf{AP50}: AP tại ngưỡng IoU bằng 0,5, chỉ đòi hỏi hộp dự đoán khớp tương đối với hộp thật.
+  \item \textbf{AR}: độ phủ trung bình (Average Recall), cho biết mô hình tìm được bao nhiêu phần trăm số răng bệnh, với tối đa 100 dự đoán trên mỗi ảnh.
+  \item \textbf{F1}: trung bình điều hoà của precision và recall khi phát hiện bệnh tại IoU $\geq 0{,}5$, chỉ tính những dự đoán có điểm tin cậy vượt một ngưỡng. Với Faster R-CNN, ngưỡng được cố định bằng 0,5 từ trước, và mỗi dự đoán được ghép với hộp thật cùng bệnh có IoU cao nhất. Với DINO-R50, ngưỡng được chọn trên tập validation sao cho F1 của bệnh cao nhất, và việc ghép dự đoán với hộp thật chỉ dựa trên vị trí trước khi so sánh nhãn. Khi tính lại F1 của DINO-R50 theo đúng cách ghép của Faster R-CNN, kết quả chỉ chênh khoảng 0,01, nên cách ghép gần như không ảnh hưởng. Khác biệt đáng kể nằm ở ngưỡng: score của DINO-R50 thấp hơn hẳn so với Faster R-CNN, nên nếu dùng chung ngưỡng 0,5, DINO-R50 bỏ sót rất nhiều răng bệnh và F1 giảm mạnh. Vì vậy, mỗi mô hình được đánh giá tại ngưỡng phù hợp với thang score của nó.
+  \item \textbf{Đánh giá mức ảnh}: với mỗi bệnh, điểm của một ảnh là điểm tin cậy cao nhất trong các dự đoán thuộc bệnh đó, từ đó tính AUC, độ nhạy (sensitivity) và độ đặc hiệu (specificity) tại ngưỡng 0,5 cho bài toán xác định ảnh có bệnh hay không.
+\end{itemize}
+
+\section{Kết quả thực nghiệm}
+
+\subsection{So sánh các kịch bản}
+
+Kết quả của các kịch bản trên tập test được trình bày trong Bảng~\ref{tab:ket-qua}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Kết quả của các kịch bản trên tập test gồm 250 ảnh}
+  \label{tab:ket-qua}
+  \small
+  \setlength{\tabcolsep}{4.3pt}
+  \begin{tabular}{llccccccc}
+    \toprule
+    Mô hình & Cấu hình & Q & N & D & \textbf{AP} & AP50 & AR & F1 \\
+    \midrule
+    \multirow{5}{*}{Faster R-CNN} & Gốc (40 epoch) & 0,337 & 0,174 & 0,240 & 0,251 & 0,412 & 0,596 & 0,45 \\
+     & Aug cơ bản (40 epoch) & 0,358 & 0,209 & 0,257 & 0,274 & 0,438 & 0,665 & 0,46 \\
+     & Aug cơ bản (60 epoch) & 0,402 & 0,245 & 0,312 & 0,320 & 0,505 & 0,680 & 0,48 \\
+     & Aug domain (40 epoch) & 0,413 & 0,268 & 0,340 & 0,340 & 0,542 & 0,683 & 0,50 \\
+     & Aug domain (60 epoch) & \textbf{0,426} & \textbf{0,283} & \textbf{0,357} & \textbf{0,355} & \textbf{0,563} & \textbf{0,689} & \textbf{0,53} \\
+    \midrule
+    \multirow{3}{*}{DINO-R50} & Gốc & 0,247 & 0,129 & 0,175 & 0,183 & 0,302 & 0,572 & 0,38 \\
+     & Aug cơ bản & 0,338 & 0,185 & 0,240 & 0,254 & 0,404 & 0,653 & 0,41 \\
+     & Aug domain & 0,374 & 0,215 & 0,277 & 0,289 & 0,458 & 0,669 & 0,45 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Đầu tiên, với cả hai mô hình, AP tăng dần theo mức độ tăng cường dữ liệu. Với Faster R-CNN, AP tăng từ 0,251 ở cấu hình Gốc lên 0,320 khi có tăng cường cơ bản và lên 0,355 khi có thêm domain augmentation. Với DINO-R50, AP tăng tương ứng từ 0,183 lên 0,254 và 0,289. Có thể thấy mức tăng ở hai mô hình rất giống nhau, khoảng 0,07 khi thêm tăng cường cơ bản và khoảng 0,035 khi thêm domain augmentation, dù DINO-R50 có dùng RFS còn Faster R-CNN thì không. Mức tăng xuất hiện ở cả ba nhãn Q, N, D và ở cả AP50 lẫn AR, cho thấy mô hình vừa tìm được nhiều răng bệnh hơn vừa khoanh vùng và gán nhãn chính xác hơn.
+
+Khi so sánh hai mô hình với nhau, Faster R-CNN cho AP cao hơn DINO-R50 ở cả ba cấu hình, với mức chênh lệch khá ổn định, khoảng 0,07. Kết quả tốt nhất thuộc về Faster R-CNN với cấu hình Augmentation domain, đạt AP 0,355 và cao nhất ở mọi độ đo. Ngoài ra, ở mọi kịch bản, AP theo nhãn N luôn thấp nhất trong ba nhãn, còn AP theo nhãn Q luôn cao nhất, cho thấy việc xác định đúng số thứ tự của răng là phần khó nhất của bài toán.
+
+Cũng cần lưu ý rằng tập train mở rộng có 1.304 ảnh, gần gấp đôi tập train gốc, nên với cùng số epoch, mô hình được cập nhật nhiều bước hơn. Cụ thể, Faster R-CNN được cập nhật khoảng 21 nghìn bước với cấu hình Augmentation cơ bản 60 epoch và khoảng 26 nghìn bước với cấu hình Augmentation domain 40 epoch. Hai kịch bản này có số bước gần nhau, nhưng cấu hình Augmentation domain vẫn cho AP cao hơn, 0,340 so với 0,320. Điều này cho thấy lợi ích của domain augmentation không chỉ đến từ việc huấn luyện lâu hơn.
+
+\subsection{Quá trình huấn luyện}
+
+Hình~\ref{fig:duong-cong} trình bày loss huấn luyện và AP trên tập validation theo từng epoch của năm kịch bản Faster R-CNN.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{duong_cong_frcnn}
+  \caption{Loss huấn luyện (trái) và AP trung bình của Q, N, D trên tập validation (phải) theo epoch của các kịch bản Faster R-CNN}
+  \label{fig:duong-cong}
+\end{figure}
+
+Với cấu hình Gốc, loss huấn luyện giảm rất nhanh xuống khoảng 0,06, trong khi AP trên tập validation đạt cao nhất là 0,238 ngay từ epoch 20 rồi đi ngang. Đây là dấu hiệu rõ ràng của hiện tượng overfitting, khi mô hình ghi nhớ các ảnh train thay vì học được đặc điểm chung của từng bệnh. Khi có tăng cường dữ liệu, loss giảm chậm hơn và dừng ở mức cao hơn nhiều, còn AP trên tập validation tiếp tục tăng trong thời gian dài hơn. Với cấu hình Augmentation cơ bản, AP trên tập validation vẫn tăng tới epoch 58, nên phiên bản 40 epoch chưa hội tụ, và đây là lý do AP trên tập test tăng từ 0,274 lên 0,320 khi huấn luyện 60 epoch. Ngược lại, với cấu hình Augmentation domain, AP trên tập validation gần như đi ngang từ khoảng epoch 40, và checkpoint tốt nhất của phiên bản 60 epoch nằm ở epoch 45 với AP trên tập validation 0,314, thấp hơn một chút so với 0,316 của phiên bản 40 epoch. Mức chênh lệch 0,015 trên tập test giữa hai phiên bản này vì vậy nhiều khả năng nằm trong độ dao động giữa các lần chạy.
+
+\subsection{Kết quả theo từng bệnh}
+
+Để biết mô hình làm tốt và chưa tốt với bệnh nào, Bảng~\ref{tab:ap-benh} trình bày AP theo từng bệnh của các kịch bản Faster R-CNN, còn Bảng~\ref{tab:f1-benh} trình bày F1 theo từng bệnh của ba kịch bản chính.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{AP theo từng bệnh của Faster R-CNN trên tập test}
+  \label{tab:ap-benh}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Kịch bản & Impacted & Caries & Periapical Lesion & Deep Caries \\
+    \midrule
+    Gốc (40 epoch) & 0,556 & 0,206 & 0,088 & 0,111 \\
+    Aug cơ bản (40 epoch) & 0,578 & 0,227 & 0,068 & 0,153 \\
+    Aug cơ bản (60 epoch) & 0,597 & 0,271 & 0,167 & 0,213 \\
+    Aug domain (40 epoch) & \textbf{0,603} & 0,286 & 0,234 & 0,239 \\
+    Aug domain (60 epoch) & 0,587 & \textbf{0,294} & \textbf{0,268} & \textbf{0,278} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{F1 theo từng bệnh của Faster R-CNN tại ngưỡng điểm 0,5 và IoU $\geq 0{,}5$}
+  \label{tab:f1-benh}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Bệnh & Gốc & Aug cơ bản (60 epoch) & Aug domain (60 epoch) \\
+    \midrule
+    Impacted & 0,89 & 0,89 & \textbf{0,90} \\
+    Caries & 0,40 & 0,43 & \textbf{0,46} \\
+    Periapical Lesion & 0,15 & 0,34 & \textbf{0,46} \\
+    Deep Caries & 0,25 & 0,43 & \textbf{0,52} \\
+    \midrule
+    Tất cả & 0,45 & 0,48 & \textbf{0,53} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Đầu tiên, Impacted là bệnh dễ nhất ở mọi kịch bản, với AP khoảng 0,56 đến 0,60 và F1 khoảng 0,89, phù hợp với nhận xét ở Chương~\ref{chap:bai-toan} rằng răng mọc ngầm có hình dạng và vị trí rất đặc trưng. Kết quả của bệnh này gần như không thay đổi giữa các kịch bản, bởi ngay cả cấu hình Gốc cũng đã nhận ra bệnh này khá tốt. Ngược lại, thay đổi rõ rệt nhất nằm ở hai bệnh hiếm. AP của Periapical Lesion tăng từ 0,088 ở cấu hình Gốc lên 0,167 với tăng cường cơ bản và lên 0,268 với domain augmentation, tức là tăng khoảng ba lần, còn F1 tăng từ 0,15 lên 0,46. AP của Deep Caries cũng tăng từ 0,111 lên 0,278. Trong khi đó, Caries, bệnh có nhiều mẫu nhất, chỉ tăng từ 0,206 lên 0,294 và vẫn có F1 thấp. Như vậy, domain augmentation mang lại lợi ích lớn nhất cho Periapical Lesion và Deep Caries, phù hợp với việc phần lớn nhãn được tạo ra bằng cách ghép răng thuộc hai bệnh này.
+
+Một điểm đáng chú ý là với phiên bản 40 epoch của cấu hình Augmentation cơ bản, AP của Periapical Lesion lại thấp hơn cấu hình Gốc, và mô hình không đưa ra dự đoán Periapical Lesion nào có điểm tin cậy từ 0,5 trở lên. Điều này cho thấy khi chưa được huấn luyện đủ lâu, mô hình chưa kịp học được bệnh hiếm này, và tăng cường cơ bản cần nhiều epoch hơn mới phát huy tác dụng.
+
+Bên cạnh bệnh, AP theo từng số răng cũng cho thấy sự khác biệt lớn. Với Faster R-CNN cấu hình Augmentation domain, AP của các răng số 1 đến 4 chỉ từ 0,11 đến 0,24, trong khi AP của răng số 8 đạt 0,53 và của răng số 6 đạt 0,42. Răng cửa và răng nanh vừa có rất ít mẫu bệnh, như đã thấy ở Hình~\ref{fig:vi-tri}, vừa nằm sát nhau và bị nhoè trên phim toàn cảnh, nên rất khó đánh số đúng. Ngược lại, răng số 8 có vị trí đặc trưng ở cuối cung hàm và thường đi kèm bệnh Impacted.
+
+\subsection{Phân tích lỗi}
+
+Để hiểu rõ hơn các lỗi của mô hình tốt nhất, Hình~\ref{fig:nham-lan} trình bày ma trận nhầm lẫn giữa các bệnh của Faster R-CNN với cấu hình Augmentation domain 60 epoch trên tập test. Ma trận được tính trên những răng bệnh đã được mô hình phát hiện. Cụ thể, chỉ những dự đoán có score từ 0,5 trở lên được xét, và với mỗi hộp thật, dự đoán có score cao nhất trong số các dự đoán có IoU $\geq 0{,}5$ với hộp đó được dùng làm bệnh dự đoán. Mỗi hàng của ma trận ứng với một bệnh thật, mỗi cột ứng với một bệnh dự đoán. Mỗi ô ghi số răng và tỉ lệ của số răng đó trên tổng số răng của hàng, nên các ô trên đường chéo chính cho biết tỉ lệ răng được nhận đúng bệnh.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{ma_tran_nham_lan}
+  \caption{Ma trận nhầm lẫn giữa các bệnh của Faster R-CNN với cấu hình Augmentation domain trên tập test, tính trên các răng bệnh đã được phát hiện. Màu của mỗi ô thể hiện tỉ lệ theo hàng}
+  \label{fig:nham-lan}
+\end{figure}
+
+Có thể thấy hai bệnh có nhiều mẫu được phân loại rất tốt, với 96,3\% răng Impacted và 93,8\% răng Caries được nhận đúng bệnh. Impacted gần như không bị nhầm với bệnh nào khác, bởi răng mọc ngầm có hình dạng và vị trí rất đặc trưng. Ngược lại, hai bệnh còn lại chỉ được nhận đúng khoảng một nửa. Lỗi nhầm lẫn thường gặp nhất là Deep Caries bị nhận thành Caries, với 67 trên 163 răng, tức là 41,1\%, phù hợp với nhận xét ở Chương~\ref{chap:bai-toan} rằng ranh giới giữa hai bệnh này phụ thuộc vào độ sâu của vùng sâu răng. Chiều ngược lại hiếm hơn nhiều, khi chỉ 5,1\% răng Caries bị nhận thành Deep Caries, cho thấy mô hình có xu hướng nghiêng về Caries, bệnh chiếm phần lớn dữ liệu huấn luyện. Periapical Lesion được nhận đúng ở 53,7\% trường hợp, phần còn lại chủ yếu bị nhận thành Deep Caries (25,9\%) hoặc Caries (20,4\%). Đây là điều dễ hiểu, bởi tổn thương quanh chóp thường xuất hiện trên chính những chiếc răng đã bị sâu, nên một chiếc răng có thể mang dấu hiệu của cả hai bệnh.
+
+Tính chung trên cả 976 răng bệnh đã được phát hiện, mô hình xác định đúng bệnh ở 84,8\% số trường hợp, đúng phần tư hàm ở gần như 100\% và đúng số răng ở 95,9\%. So với cấu hình Gốc, số răng bệnh được khớp tăng từ 750 lên 976 trên tổng số 1.230 răng, và độ chính xác của bệnh trên các răng đã khớp tăng từ 82,7\% lên 84,8\%, trong khi độ chính xác của số răng gần như không đổi. Như vậy, phần khó của bài toán không nằm ở việc đánh số những chiếc răng đã được tìm thấy, mà nằm ở việc tìm đúng răng bệnh và xác định đúng loại bệnh. Kết quả AP theo nhãn N thấp chủ yếu là do AP đòi hỏi hộp phải khớp chính xác ở nhiều ngưỡng IoU, và mọi lỗi phát hiện đều kéo theo lỗi ở cả ba nhãn.
+
+\subsection{Đánh giá mức ảnh}
+
+Trong thực tế, bác sĩ thường quan tâm trước hết đến việc một bệnh nhân có mắc một bệnh nào đó hay không. Bảng~\ref{tab:muc-anh} trình bày kết quả của Faster R-CNN với cấu hình Augmentation domain cho bài toán này trên 250 ảnh test.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Đánh giá mức ảnh của Faster R-CNN với cấu hình Augmentation domain}
+  \label{tab:muc-anh}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Bệnh & Số ảnh có bệnh / không có bệnh & AUC & Độ nhạy & Độ đặc hiệu \\
+    \midrule
+    Impacted & 91 / 159 & 0,98 & 0,95 & 0,89 \\
+    Caries & 226 / 24 & 0,72 & 0,99 & 0,17 \\
+    Periapical Lesion & 55 / 195 & 0,83 & 0,55 & 0,92 \\
+    Deep Caries & 98 / 152 & 0,81 & 0,71 & 0,76 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+AUC của bốn bệnh nằm trong khoảng từ 0,72 đến 0,98, trong đó Impacted đạt AUC cao nhất là 0,98. Với Caries, độ nhạy đạt 0,99 nhưng độ đặc hiệu chỉ là 0,17, bởi mô hình đưa ra dự đoán Caries trên hầu hết các ảnh. Tuy nhiên, tập test chỉ có 24 ảnh không có Caries nên độ đặc hiệu này chưa đủ tin cậy. Với Periapical Lesion, độ nhạy đạt 0,55, tăng mạnh so với 0,11 của cấu hình Gốc, nhưng mô hình vẫn bỏ sót gần một nửa số ảnh có bệnh này. Kết quả này cho thấy mô hình có tiềm năng hỗ trợ sàng lọc, nhưng chưa thể dùng để loại trừ tổn thương quanh chóp.
+
+\subsection{Ví dụ dự đoán}
+
+Hình~\ref{fig:du-doan} so sánh nhãn thật với dự đoán của Faster R-CNN với cấu hình Augmentation domain trên hai ảnh đầu tiên của tập test. Hai ảnh này được lấy theo thứ tự trong tập test, không được chọn lọc.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{du_doan}
+  \caption{Nhãn thật (trái) và dự đoán của Faster R-CNN với cấu hình Augmentation domain có điểm tin cậy từ 0,5 trở lên (phải) trên hai ảnh đầu tiên của tập test}
+  \label{fig:du-doan}
+\end{figure}
+
+Ở ảnh thứ nhất, mô hình phát hiện đúng 3 trên 5 răng bệnh, đúng cả số hiệu răng lẫn loại bệnh, gồm răng 38 mọc ngầm, răng 36 sâu răng sâu và răng 26 sâu răng. Hai răng 45 và 48 bị sâu răng thì bị bỏ sót, trong khi mô hình đưa ra ba dự đoán thừa ở các răng 18, 37 và 46. Ở ảnh thứ hai, mô hình phát hiện đúng răng 18 mọc ngầm và răng 35 sâu răng, nhưng bỏ sót hai răng 26 và 27, đồng thời đưa ra tám dự đoán thừa, phần lớn là Caries ở các răng hàm dưới. Hai ví dụ này minh hoạ đúng nhận xét ở phần phân tích lỗi: Impacted được nhận ra rất chắc chắn với điểm tin cậy gần 1, còn lỗi chủ yếu là bỏ sót và dự đoán thừa Caries.
+
+\section{Thảo luận}
+
+Kết quả thực nghiệm cho thấy tăng cường dữ liệu là yếu tố có tác động lớn nhất trong các thực nghiệm của báo cáo. Ở cả hai mô hình, cấu hình Gốc nhanh chóng bị overfitting trên tập train chỉ gồm khoảng 700 ảnh. Tăng cường hình học cơ bản giúp giảm hiện tượng này và làm AP tăng khoảng 0,07, nhưng đòi hỏi huấn luyện lâu hơn. Domain augmentation bằng ghép răng tiếp tục làm AP tăng thêm khoảng 0,035, với mức tăng tập trung ở hai bệnh hiếm là Periapical Lesion và Deep Caries. Việc mức tăng của hai mô hình gần như giống nhau cho thấy lợi ích của các kỹ thuật tăng cường này không phụ thuộc nhiều vào kiến trúc mô hình.
+
+Về so sánh giữa hai mô hình, Faster R-CNN cho kết quả tốt hơn DINO-R50 ở cả ba cấu hình. Kết quả này khác với kỳ vọng ban đầu rằng cơ chế chú ý của DINO sẽ giúp nắm bắt tốt hơn quan hệ giữa các răng trên toàn bộ cung hàm. Một nguyên nhân có thể là DINO-R50 làm việc ở độ phân giải thấp hơn, với cạnh ngắn 512 điểm ảnh so với 800 điểm ảnh của Faster R-CNN, trong khi các tổn thương nhỏ như sâu răng cần được nhìn ở độ phân giải cao. Bên cạnh đó, các mô hình dựa trên Transformer thường cần nhiều dữ liệu hơn để hội tụ tốt, trong khi cả hai mô hình chỉ được khởi tạo backbone từ ImageNet. Đây là những giả thuyết mà báo cáo chưa kiểm chứng riêng bằng thực nghiệm.
+
+Về khả năng ứng dụng, mô hình tốt nhất xác định số hiệu răng rất chính xác với những răng đã được phát hiện, và đạt AUC cao ở mức ảnh với Impacted, Periapical Lesion và Deep Caries. Tuy nhiên, mô hình vẫn bỏ sót nhiều trường hợp sâu răng và tổn thương quanh chóp, đồng thời đưa ra nhiều dự đoán thừa. Vì vậy, mô hình phù hợp với vai trò hỗ trợ bác sĩ khoanh vùng những vị trí cần chú ý hơn là thay thế bác sĩ trong chẩn đoán.
+
+Bên cạnh đó, thực nghiệm còn một số hạn chế. Mỗi kịch bản chỉ được huấn luyện một lần với một seed, nên các chênh lệch nhỏ, chẳng hạn giữa hai phiên bản 40 và 60 epoch của cấu hình Augmentation domain, có thể nằm trong độ dao động giữa các lần chạy. RFS chỉ được dùng cho DINO-R50, nên báo cáo chưa tách được tác động riêng của RFS. Các mẫu bệnh hiếm được tạo ra bằng ghép răng thực chất là những tổn thương có sẵn được dùng lại nhiều lần, nên lợi ích của kỹ thuật này có thể giảm khi đánh giá trên dữ liệu từ những nguồn khác.
+
+Như vậy, chương này đã trình bày các thực nghiệm và kết quả trên bộ dữ liệu DENTEX. Kết quả cho thấy Faster R-CNN với cấu hình Augmentation domain đạt AP cao nhất là 0,355, và ở cả hai mô hình, AP tăng dần khi lần lượt thêm tăng cường hình học cơ bản và domain augmentation, đặc biệt với các bệnh hiếm. Phần phân tích lỗi cho thấy phần lớn lỗi của mô hình đến từ việc bỏ sót và dự đoán thừa, chủ yếu ở Caries, trong khi số hiệu răng được xác định rất chính xác với những răng đã được phát hiện.

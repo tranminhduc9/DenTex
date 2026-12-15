@@ -1,0 +1,25 @@
+
+\begin{thenomenclature} 
+\nomgroup{A}
+  \item [{AP}]\begingroup Average Precision\nomeqref {0}\nompageref{i}
+  \item [{AR}]\begingroup Average Recall\nomeqref {0}\nompageref{i}
+  \item [{CNN}]\begingroup Convolutional Neural Network\nomeqref {0}\nompageref{i}
+  \item [{COCO}]\begingroup Common Objects in Context\nomeqref {0}\nompageref{i}
+  \item [{DENTEX}]\begingroup Dental Enumeration and Diagnosis on Panoramic X-rays\nomeqref {0}\nompageref{i}
+  \item [{DETR}]\begingroup DEtection TRansformer\nomeqref {0}\nompageref{i}
+  \item [{DINO}]\begingroup DETR with Improved deNoising anchOr boxes\nomeqref {0}\nompageref{i}
+  \item [{FDI}]\begingroup Fédération Dentaire Internationale\nomeqref {0}\nompageref{i}
+  \item [{FN}]\begingroup False Negative\nomeqref {0}\nompageref{i}
+  \item [{FP}]\begingroup False Positive\nomeqref {0}\nompageref{i}
+  \item [{FPN}]\begingroup Feature Pyramid Network\nomeqref {0}\nompageref{i}
+  \item [{IoU}]\begingroup Intersection over Union\nomeqref {0}\nompageref{i}
+  \item [{NMS}]\begingroup Non-Maximum Suppression\nomeqref {0}\nompageref{i}
+  \item [{R-CNN}]\begingroup Region-based Convolutional Neural Network\nomeqref {0}\nompageref{i}
+  \item [{ResNet}]\begingroup Residual Network\nomeqref {0}\nompageref{i}
+  \item [{RFS}]\begingroup Repeat Factor Sampling\nomeqref {0}\nompageref{i}
+  \item [{RoI}]\begingroup Region of Interest\nomeqref {0}\nompageref{i}
+  \item [{RPN}]\begingroup Region Proposal Network\nomeqref {0}\nompageref{i}
+  \item [{TTA}]\begingroup Test-Time Augmentation\nomeqref {0}\nompageref{i}
+  \item [{WBF}]\begingroup Weighted Boxes Fusion\nomeqref {0}\nompageref{i}
+
+\end{thenomenclature}

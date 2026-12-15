@@ -1,0 +1,143 @@
+% This is a copy version from https://github.com/thanhhungqb/thesis-template
+% Bản gốc của template được lưu trong thư mục goc/.
+% Cấu trúc: Giới thiệu (không đánh số) + 3 chương + Kết luận + Tài liệu tham khảo.
+
+\documentclass[fontsize=13pt,a4paper,oneside,DIV=calc, chapterprefix=true]{scrbook} % twoside for draft
+
+\usepackage[utf8]{vietnam}
+\usepackage{mathptmx}	% same Time New Roma
+\usepackage{array}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{M}[1]{>{\centering\arraybackslash}m{#1}}
+\usepackage{multirow}
+\usepackage{scrlayer-scrpage}
+\usepackage{booktabs}
+\usepackage{algorithm2e}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{husthesis}
+\usepackage{enumitem}
+\newcommand{\makecell}[1]{\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}
+\usetikzlibrary{positioning,arrows.meta}
+\tikzset{
+  blk/.style={draw, rounded corners=2pt, fill=gray!10, align=center, font=\footnotesize, inner sep=4pt, minimum height=0.9cm},
+  hot/.style={blk, fill=orange!20},
+  arr/.style={-{Stealth}, thick}}
+
+\usepackage{graphicx}
+\usepackage[unicode,hypertexnames=false]{hyperref}
+\graphicspath{ {img/} }
+\setcounter{secnumdepth}{2}
+
+% ---------------------------------------------------------------------
+% Lệnh tạm cho bản khung. Xoá các lệnh \dukien, \hinhtam, \bangtam
+% khi đã điền nội dung thật.
+% ---------------------------------------------------------------------
+\newcommand{\dukien}[1]{\par\noindent{\color{gray}\textit{Nội dung dự kiến: #1}}\par}
+\newcommand{\hinhtam}[2]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][3.5cm][c]{0.8\textwidth}{\centering\color{gray}\textit{Hình sẽ bổ sung}}}
+    \caption{#1}
+    \label{#2}
+  \end{figure}}
+\newcommand{\bangtam}[2]{%
+  \begin{table}[H]
+    \centering
+    \caption{#1}
+    \label{#2}
+    \fbox{\parbox[c][2.5cm][c]{0.8\textwidth}{\centering\color{gray}\textit{Bảng sẽ bổ sung}}}
+  \end{table}}
+% Chương không đánh số nhưng vẫn có trong mục lục
+\newcommand{\chuongkhongso}[1]{%
+  \chapter*{#1}
+  \addcontentsline{toc}{chapter}{#1}
+  \markboth{#1}{#1}}
+
+\crname{BÁO CÁO MÔN HỌC}
+\csubject{Thị giác máy tính}
+\ctname{PHÁT HIỆN VÀ CHẨN ĐOÁN RĂNG BỆNH\\TRÊN ẢNH X-QUANG TOÀN CẢNH}
+% Nhóm 3 thành viên: điền họ tên và mã sinh viên
+\cstuname{%
+  \begin{tabular}{l@{\hspace{1.5cm}}l}
+    Hoàng Văn Phú         & MSSV: .................. \\
+    Họ tên thành viên 2   & MSSV: .................. \\
+    Họ tên thành viên 3   & MSSV: .................. \\
+  \end{tabular}}
+
+\csSupervise{} % để trống, điền tên giảng viên hướng dẫn sau
+\cttime{2026}
+
+\thesislayout
+\setlength{\headheight}{23.4pt}
+\setlength{\footheight}{23.4pt}
+
+\begin{document}
+%-	Bìa cứng - màu xanh dương, chữ mạ vàng (xem mẫu đính kèm)
+%-	Trang tên (tờ lót): chất liệu giấy, nội dung giống như bìa LV
+%-	Lời cam đoan
+%-	Lời cảm ơn/ Lời ngỏ
+%-	Tóm tắt LV
+%-	Mục lục
+%-	Danh mục, bảng biểu, hình ảnh, ... (nếu có)
+%-	Nội dung LV
+%-	Danh mục TL tham khảo
+%-	Phụ lục (nếu có)
+
+\coverpage
+
+\secondcoverpage
+\frontmatter
+
+\begin{acknowledgments}
+
+	Để hoàn thành ...
+
+\end{acknowledgments}
+
+% Danh sách từ viết tắt
+\nomenclature{AP}{Average Precision}
+\nomenclature{AR}{Average Recall}
+\nomenclature{CNN}{Convolutional Neural Network}
+\nomenclature{COCO}{Common Objects in Context}
+\nomenclature{DENTEX}{Dental Enumeration and Diagnosis on Panoramic X-rays}
+\nomenclature{DETR}{DEtection TRansformer}
+\nomenclature{DINO}{DETR with Improved deNoising anchOr boxes}
+\nomenclature{FDI}{Fédération Dentaire Internationale}
+\nomenclature{FN}{False Negative}
+\nomenclature{FP}{False Positive}
+\nomenclature{FPN}{Feature Pyramid Network}
+\nomenclature{IoU}{Intersection over Union}
+\nomenclature{NMS}{Non-Maximum Suppression}
+\nomenclature{R-CNN}{Region-based Convolutional Neural Network}
+\nomenclature{ResNet}{Residual Network}
+\nomenclature{RFS}{Repeat Factor Sampling}
+\nomenclature{RoI}{Region of Interest}
+\nomenclature{RPN}{Region Proposal Network}
+\nomenclature{TTA}{Test-Time Augmentation}
+\nomenclature{WBF}{Weighted Boxes Fusion}
+\printnomenclature
+
+\tableofcontents
+\listoftables
+\listoffigures
+
+\mainmatter
+
+\clearpairofpagestyles
+\cfoot{\pagemark}
+\KOMAoptions{footsepline=0.4pt}
+\pagestyle{scrheadings}
+
+\input{chapter/gioi_thieu.tex}
+\input{chapter/chuong1.tex}
+\input{chapter/chuong2.tex}
+\input{chapter/chuong3.tex}
+\input{chapter/ket_luan.tex}
+
+% Tạm hiện toàn bộ tài liệu trong tailieu.bib để xem khung; xoá khi đã trích dẫn bằng \cite
+\nocite{*}
+\bibliographystyle{IEEEtran}
+\bibliography{tailieu}
+
+\end{document}
