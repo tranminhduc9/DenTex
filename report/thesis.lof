@@ -1,0 +1,27 @@
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Nguyên lý hình thành ảnh X-quang dựa trên sự suy giảm cường độ tia X khi đi qua các vật chất khác nhau}}{6}{figure.5}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Ảnh X-quang nha khoa trong bộ dữ liệu DENTEX}}{8}{figure.7}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces Hệ thống đánh số răng FDI}}{10}{figure.11}%
+\contentsline {figure}{\numberline {1.4}{\ignorespaces Số hiệu FDI của các răng trên ảnh X-quang nha khoa}}{11}{figure.12}%
+\contentsline {figure}{\numberline {1.5}{\ignorespaces Hình ảnh minh họa bốn nhóm bệnh trong bộ dữ liệu DENTEX}}{12}{figure.14}%
+\contentsline {figure}{\numberline {1.6}{\ignorespaces Minh họa đầu ra của bài toán phát hiện và chẩn đoán răng bệnh}}{14}{figure.17}%
+\contentsline {figure}{\numberline {1.7}{\ignorespaces Ví dụ nhãn ở ba mức của bộ dữ liệu DENTEX. Ở (a) và (b), màu ứng với phần tư hàm; ở (c), màu ứng với bệnh: xanh dương là Impacted, cam là Caries, xanh lá là Periapical Lesion và đỏ là Deep Caries}}{15}{figure.21}%
+\contentsline {figure}{\numberline {1.8}{\ignorespaces Phân bố số hộp giới hạn theo từng bệnh trên ba tập dữ liệu}}{17}{figure.25}%
+\contentsline {figure}{\numberline {1.9}{\ignorespaces Phân bố các loại bệnh theo số hiệu răng FDI trên tập huấn luyện}}{18}{figure.26}%
+\contentsline {figure}{\numberline {1.10}{\ignorespaces Phân bố số răng bệnh trong mỗi ảnh (trái) và kích thước hộp giới hạn theo bệnh (phải) trên tập huấn luyện}}{19}{figure.27}%
+\contentsline {figure}{\numberline {1.11}{\ignorespaces Ảnh X-quang nha khoa được gán nhãn (trái) và vùng ảnh chứa răng 44 thuộc lớp Deep Caries (phải)}}{22}{figure.32}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Kiến trúc Feature Pyramid Network}}{26}{figure.39}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Pipeline của Faster R-CNN}}{27}{figure.41}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Pipeline của DINO}}{29}{figure.45}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Pipeline của Faster R-CNN Q/N/D}}{31}{figure.49}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Pipeline của DINO-R50 Q/N/D}}{31}{figure.51}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Minh hoạ tăng cường hình học cơ bản trên một ảnh của tập train: ảnh gốc, lật ngang có đổi phần tư hàm, cắt ngẫu nhiên, xoay và shear. Số trên mỗi hộp là số hiệu FDI, màu của hộp ứng với bệnh}}{34}{figure.56}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Ba nhánh của bộ dữ liệu huấn luyện mở rộng}}{35}{figure.58}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Ba ví dụ ghép răng trong nhánh \texttt {domain\_aug}. Từ trái sang phải: răng nguồn và bệnh của nó, vùng răng đích trước khi ghép, vùng đó sau khi ghép kèm seam score, và toàn bộ ảnh đã ghép kèm rarity score. Nguồn: báo cáo kiểm tra chất lượng của bộ dữ liệu dentex-augmented-v2}}{37}{figure.59}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Quy trình thực nghiệm}}{41}{figure.66}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Loss huấn luyện (trái) và AP trung bình của Q, N, D trên tập validation (phải) theo epoch của các kịch bản Faster R-CNN}}{46}{figure.77}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Ma trận nhầm lẫn giữa các bệnh của Faster R-CNN với cấu hình Augmentation domain trên tập test, tính trên các răng bệnh đã được phát hiện. Màu của mỗi ô thể hiện tỉ lệ theo hàng}}{49}{figure.82}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Nhãn thật (trái) và dự đoán của Faster R-CNN với cấu hình Augmentation domain có điểm tin cậy từ 0,5 trở lên (phải) trên hai ảnh đầu tiên của tập test}}{51}{figure.86}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

@@ -1,0 +1,52 @@
+\contentsline {chapter}{Giới thiệu}{1}{Doc-Start}%
+\contentsline {chapter}{\numberline {1}Giới thiệu bài toán}{5}{chapter*.1}%
+\contentsline {section}{\numberline {1.1}Ảnh X-quang nha khoa và bệnh lý răng}{5}{section*.2}%
+\contentsline {subsection}{\numberline {1.1.1}Ảnh y tế và nguyên lý hình thành ảnh X-quang}{5}{subsection*.3}%
+\contentsline {paragraph}{\nonumberline Nguyên lý hình thành ảnh X-quang.}{6}{paragraph*.4}%
+\contentsline {subsection}{\numberline {1.1.2}Đặc điểm của ảnh X-quang nha khoa}{7}{subsection*.6}%
+\contentsline {subsection}{\numberline {1.1.3}Cấu tạo và phân loại răng}{9}{subsection*.8}%
+\contentsline {subsection}{\numberline {1.1.4}Hệ thống đánh số răng FDI}{10}{subsection*.10}%
+\contentsline {subsection}{\numberline {1.1.5}Các bệnh lý răng trong bài toán}{11}{subsection*.13}%
+\contentsline {section}{\numberline {1.2}Phát biểu bài toán}{13}{section*.16}%
+\contentsline {section}{\numberline {1.3}Bộ dữ liệu DENTEX}{14}{section*.18}%
+\contentsline {subsection}{\numberline {1.3.1}Giới thiệu bộ dữ liệu và các mức nhãn}{14}{subsection*.19}%
+\contentsline {subsection}{\numberline {1.3.2}Dữ liệu sử dụng và cách chia tập}{16}{subsection*.22}%
+\contentsline {subsection}{\numberline {1.3.3}Thống kê dữ liệu}{17}{subsection*.23}%
+\contentsline {section}{\numberline {1.4}Các nghiên cứu liên quan}{19}{section*.28}%
+\contentsline {section}{\numberline {1.5}Thách thức và hướng tiếp cận}{21}{section*.30}%
+\contentsline {subsection}{\numberline {1.5.1}Thách thức của bài toán}{21}{subsection*.31}%
+\contentsline {subsection}{\numberline {1.5.2}Hướng tiếp cận}{22}{subsection*.33}%
+\contentsline {chapter}{\numberline {2}Cơ sở lý thuyết và phương pháp đề xuất}{24}{chapter*.34}%
+\contentsline {section}{\numberline {2.1}Backbone và đặc trưng đa tỉ lệ}{24}{section*.35}%
+\contentsline {subsection}{\numberline {2.1.1}Mạng nơ-ron tích chập}{25}{subsection*.36}%
+\contentsline {subsection}{\numberline {2.1.2}ResNet-50}{25}{subsection*.37}%
+\contentsline {subsection}{\numberline {2.1.3}Feature Pyramid Network}{26}{subsection*.38}%
+\contentsline {section}{\numberline {2.2}Faster R-CNN}{27}{section*.40}%
+\contentsline {section}{\numberline {2.3}DETR và DINO}{28}{section*.42}%
+\contentsline {subsection}{\numberline {2.3.1}Dự đoán tập hợp và ghép cặp Hungarian}{28}{subsection*.43}%
+\contentsline {subsection}{\numberline {2.3.2}Các ý tưởng chính của DINO}{28}{subsection*.44}%
+\contentsline {section}{\numberline {2.4}Phương pháp đề xuất}{29}{section*.46}%
+\contentsline {subsection}{\numberline {2.4.1}Tổng quan}{30}{subsection*.47}%
+\contentsline {subsection}{\numberline {2.4.2}Faster R-CNN Q/N/D}{30}{subsection*.48}%
+\contentsline {subsection}{\numberline {2.4.3}DINO-R50 Q/N/D}{31}{subsection*.50}%
+\contentsline {section}{\numberline {2.5}Tăng cường dữ liệu cho ảnh X-quang}{32}{section*.52}%
+\contentsline {subsection}{\numberline {2.5.1}Nguyên tắc}{32}{subsection*.53}%
+\contentsline {subsection}{\numberline {2.5.2}Tăng cường hình học cơ bản}{33}{subsection*.54}%
+\contentsline {subsection}{\numberline {2.5.3}Domain augmentation bằng ghép răng}{34}{subsection*.57}%
+\contentsline {subsection}{\numberline {2.5.4}Repeat Factor Sampling}{37}{subsection*.60}%
+\contentsline {chapter}{\numberline {3}Thực nghiệm và kết quả}{40}{chapter*.63}%
+\contentsline {section}{\numberline {3.1}Thiết lập thực nghiệm}{40}{section*.64}%
+\contentsline {subsection}{\numberline {3.1.1}Quy trình thực nghiệm}{40}{subsection*.65}%
+\contentsline {subsection}{\numberline {3.1.2}Các kịch bản thực nghiệm}{41}{subsection*.67}%
+\contentsline {subsection}{\numberline {3.1.3}Thông số huấn luyện}{42}{subsection*.69}%
+\contentsline {subsection}{\numberline {3.1.4}Độ đo đánh giá}{42}{subsection*.71}%
+\contentsline {section}{\numberline {3.2}Kết quả thực nghiệm}{44}{section*.73}%
+\contentsline {subsection}{\numberline {3.2.1}So sánh các kịch bản}{44}{subsection*.74}%
+\contentsline {subsection}{\numberline {3.2.2}Quá trình huấn luyện}{46}{subsection*.76}%
+\contentsline {subsection}{\numberline {3.2.3}Kết quả theo từng bệnh}{47}{subsection*.78}%
+\contentsline {subsection}{\numberline {3.2.4}Phân tích lỗi}{48}{subsection*.81}%
+\contentsline {subsection}{\numberline {3.2.5}Đánh giá mức ảnh}{50}{subsection*.83}%
+\contentsline {subsection}{\numberline {3.2.6}Ví dụ dự đoán}{51}{subsection*.85}%
+\contentsline {section}{\numberline {3.3}Thảo luận}{52}{section*.87}%
+\contentsline {chapter}{Kết luận}{54}{section*.87}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

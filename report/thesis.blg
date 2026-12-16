@@ -10,6 +10,7 @@ Reallocating 'singl_function' (item size: 4) to 100 items.
 Reallocating 'wiz_functions' (item size: 4) to 6000 items.
 Reallocating 'singl_function' (item size: 4) to 100 items.
 Database file #1: tailieu.bib
+Warning--I didn't find a database entry for "nistelrooij2024combining"
 -- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
 -- http://www.michaelshell.org/tex/ieeetran/bibtex/
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
@@ -17,7 +18,7 @@ Database file #1: tailieu.bib
 Done.
 You've used 21 entries,
             4087 wiz_defined-function locations,
-            924 strings with 11071 characters,
+            925 strings with 11095 characters,
 and the built_in function-call counts, 12412 in all, are:
 = -- 886
 > -- 389
@@ -56,3 +57,4 @@ warning$ -- 0
 while$ -- 35
 width$ -- 23
 write$ -- 200
+(There was 1 warning)

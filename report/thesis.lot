@@ -1,0 +1,17 @@
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Các nhóm răng trong hàm}}{9}{table.9}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Đặc điểm của các nhóm bệnh trong bộ dữ liệu DENTEX}}{12}{table.15}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Các mức nhãn của bộ dữ liệu DENTEX}}{16}{table.20}%
+\contentsline {table}{\numberline {1.4}{\ignorespaces Số ảnh và số hộp giới hạn theo bệnh của ba tập dữ liệu}}{17}{table.24}%
+\contentsline {table}{\numberline {1.5}{\ignorespaces Một số phương pháp phát hiện và chẩn đoán răng bệnh trên bộ dữ liệu DENTEX}}{20}{table.29}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Các phép tăng cường hình học cơ bản và tham số}}{33}{table.55}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Tỉ lệ ảnh có bệnh và hệ số lặp của từng bệnh trên tập train gốc với ngưỡng $t = 0{,}7$}}{38}{table.62}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Ba cấu hình dữ liệu được dùng cho cả hai mô hình}}{41}{table.68}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Thông số huấn luyện của hai mô hình}}{43}{table.70}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Kết quả của các kịch bản trên tập test gồm 250 ảnh}}{45}{table.75}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces AP theo từng bệnh của Faster R-CNN trên tập test}}{47}{table.79}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces F1 theo từng bệnh của Faster R-CNN tại ngưỡng điểm 0,5 và IoU $\geq 0{,}5$}}{47}{table.80}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Đánh giá mức ảnh của Faster R-CNN với cấu hình Augmentation domain}}{50}{table.84}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 
