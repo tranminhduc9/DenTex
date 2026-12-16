@@ -11,7 +11,7 @@ Mọi mô hình phát hiện đối tượng đều bắt đầu bằng việc b
 
 \subsection{Mạng nơ-ron tích chập}
 
-Mạng nơ-ron tích chập (Convolutional Neural Network -- CNN) là kiến trúc nền tảng của hầu hết các mô hình thị giác máy tính. Thay vì nối mỗi điểm ảnh với mọi nơ-ron như mạng kết nối đầy đủ, CNN dùng các bộ lọc tích chập có kích thước nhỏ trượt trên toàn bộ ảnh. Cách làm này dựa trên hai ý tưởng. Ý tưởng thứ nhất là kết nối cục bộ, tức là mỗi nơ-ron chỉ nhìn một vùng nhỏ của ảnh. Ý tưởng thứ hai là chia sẻ trọng số, tức là cùng một bộ lọc được dùng ở mọi vị trí, nhờ đó số tham số giảm đi rất nhiều và một mẫu học được ở vị trí này cũng được nhận ra ở vị trí khác.
+Mạng nơ-ron tích chập (Convolutional Neural Network -- CNN) \cite{lecun1998gradient} là kiến trúc nền tảng của hầu hết các mô hình thị giác máy tính. Thay vì nối mỗi điểm ảnh với mọi nơ-ron như mạng kết nối đầy đủ, CNN dùng các bộ lọc tích chập có kích thước nhỏ trượt trên toàn bộ ảnh. Cách làm này dựa trên hai ý tưởng. Ý tưởng thứ nhất là kết nối cục bộ, tức là mỗi nơ-ron chỉ nhìn một vùng nhỏ của ảnh. Ý tưởng thứ hai là chia sẻ trọng số, tức là cùng một bộ lọc được dùng ở mọi vị trí, nhờ đó số tham số giảm đi rất nhiều và một mẫu học được ở vị trí này cũng được nhận ra ở vị trí khác.
 
 Khi nhiều tầng tích chập được xếp chồng lên nhau, các tầng đầu học được những đặc trưng đơn giản như cạnh và kết cấu, còn các tầng sau học được những đặc trưng phức tạp hơn như hình dạng của cả một chiếc răng. Sau mỗi lần giảm độ phân giải, mỗi điểm trên feature map ứng với một vùng ảnh rộng hơn, vùng này được gọi là vùng tiếp nhận (receptive field).
 
@@ -81,9 +81,9 @@ Faster R-CNN đại diện cho hướng tiếp cận dựa trên anchor, trong �
 
 \subsection{Dự đoán tập hợp và ghép cặp Hungarian}
 
-DETR (DEtection TRansformer) \cite{carion2020detr} tiếp cận bài toán phát hiện đối tượng theo một cách khác. Thay vì đặt anchor rồi loại bỏ các hộp trùng, DETR xem bài toán là dự đoán một tập hợp (set prediction). Mô hình dùng một số lượng cố định các truy vấn (query), mỗi query dự đoán tối đa một đối tượng. Các query trao đổi thông tin với nhau và với feature map của ảnh thông qua cơ chế chú ý (attention) của Transformer.
+DETR (DEtection TRansformer) \cite{carion2020detr} tiếp cận bài toán phát hiện đối tượng theo một cách khác. Thay vì đặt anchor rồi loại bỏ các hộp trùng, DETR xem bài toán là dự đoán một tập hợp (set prediction). Mô hình dùng một số lượng cố định các truy vấn (query), mỗi query dự đoán tối đa một đối tượng. Các query trao đổi thông tin với nhau và với feature map của ảnh thông qua cơ chế chú ý (attention) của Transformer \cite{vaswani2017attention}.
 
-Trong quá trình huấn luyện, cần xác định query nào chịu trách nhiệm cho đối tượng nào. DETR dùng thuật toán ghép cặp Hungarian để ghép một-một mỗi đối tượng thật với một query, sao cho tổng chi phí ghép là nhỏ nhất, trong đó chi phí được tính từ độ sai khác về lớp và về hộp giới hạn. Những query không được ghép sẽ học cách dự đoán ``không có đối tượng''. Do mỗi đối tượng chỉ có đúng một query chịu trách nhiệm, mô hình không cần anchor và không cần NMS. Tuy nhiên, DETR hội tụ rất chậm và gặp khó khăn với các đối tượng nhỏ.
+Trong quá trình huấn luyện, cần xác định query nào chịu trách nhiệm cho đối tượng nào. DETR dùng thuật toán ghép cặp Hungarian \cite{kuhn1955hungarian} để ghép một-một mỗi đối tượng thật với một query, sao cho tổng chi phí ghép là nhỏ nhất, trong đó chi phí được tính từ độ sai khác về lớp và về hộp giới hạn. Những query không được ghép sẽ học cách dự đoán ``không có đối tượng''. Do mỗi đối tượng chỉ có đúng một query chịu trách nhiệm, mô hình không cần anchor và không cần NMS. Tuy nhiên, DETR hội tụ rất chậm và gặp khó khăn với các đối tượng nhỏ.
 
 \subsection{Các ý tưởng chính của DINO}
 
@@ -168,7 +168,7 @@ Khi huấn luyện, phép ghép cặp Hungarian vẫn chỉ dựa trên bệnh v
 \section{Tăng cường dữ liệu cho ảnh X-quang}
 \label{sec:aug}
 
-Như đã phân tích ở Chương~\ref{chap:bai-toan}, dữ liệu có đầy đủ nhãn của bài toán chỉ gồm vài trăm ảnh và mất cân bằng mạnh giữa các bệnh. Với lượng dữ liệu ít như vậy, mô hình rất dễ ghi nhớ các ảnh huấn luyện thay vì học được những đặc điểm chung của từng bệnh. Tăng cường dữ liệu (data augmentation) là cách đơn giản và hiệu quả để khắc phục vấn đề này, bằng cách tạo ra những biến thể mới của dữ liệu huấn luyện. Mục này trước hết nêu các nguyên tắc mà nhóm đặt ra khi lựa chọn phép tăng cường cho ảnh X-quang nha khoa. Tiếp theo, mục trình bày hai mức tăng cường được sử dụng, gồm tăng cường hình học cơ bản được áp dụng ngẫu nhiên trong lúc huấn luyện, và domain augmentation bằng cách ghép răng để tạo ra một bộ dữ liệu huấn luyện mở rộng. Cuối cùng là kỹ thuật Repeat Factor Sampling nhằm giảm mất cân bằng giữa các bệnh.
+Như đã phân tích ở Chương~\ref{chap:bai-toan}, dữ liệu có đầy đủ nhãn của bài toán chỉ gồm vài trăm ảnh và mất cân bằng mạnh giữa các bệnh. Với lượng dữ liệu ít như vậy, mô hình rất dễ ghi nhớ các ảnh huấn luyện thay vì học được những đặc điểm chung của từng bệnh. Tăng cường dữ liệu (data augmentation) \cite{shorten2019survey} là cách đơn giản và hiệu quả để khắc phục vấn đề này, bằng cách tạo ra những biến thể mới của dữ liệu huấn luyện. Mục này trước hết nêu các nguyên tắc mà nhóm đặt ra khi lựa chọn phép tăng cường cho ảnh X-quang nha khoa. Tiếp theo, mục trình bày hai mức tăng cường được sử dụng, gồm tăng cường hình học cơ bản được áp dụng ngẫu nhiên trong lúc huấn luyện, và domain augmentation bằng cách ghép răng để tạo ra một bộ dữ liệu huấn luyện mở rộng. Cuối cùng là kỹ thuật Repeat Factor Sampling nhằm giảm mất cân bằng giữa các bệnh.
 
 \subsection{Nguyên tắc}
 

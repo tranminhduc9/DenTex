@@ -1,0 +1,17 @@
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Bốn loại bệnh trong bộ dữ liệu DENTEX}}{10}{table.16}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Các mức nhãn của bộ dữ liệu DENTEX}}{14}{table.22}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Số ảnh và số hộp giới hạn theo bệnh của ba tập dữ liệu}}{15}{table.26}%
+\contentsline {table}{\numberline {1.4}{\ignorespaces Một số phương pháp tiêu biểu tại cuộc thi DENTEX}}{18}{table.31}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Các phép tăng cường hình học cơ bản và tham số}}{29}{table.55}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Tỉ lệ ảnh có bệnh và hệ số lặp của từng bệnh trên tập train gốc với ngưỡng $t = 0{,}7$}}{34}{table.62}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Ba cấu hình dữ liệu được dùng cho cả hai mô hình}}{37}{table.68}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Thông số huấn luyện của hai mô hình}}{39}{table.70}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Kết quả của các kịch bản trên tập test gồm 250 ảnh}}{41}{table.75}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces AP theo từng bệnh của Faster R-CNN trên tập test}}{43}{table.79}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces F1 theo từng bệnh của Faster R-CNN tại ngưỡng điểm 0,5 và IoU $\geq 0{,}5$}}{44}{table.80}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces F1 end-to-end theo từng bệnh và AP ghép đồng thời của DINO-R50 trên tập test}}{45}{table.81}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Đánh giá mức ảnh của Faster R-CNN với cấu hình Augmentation domain}}{48}{table.85}%
+\providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

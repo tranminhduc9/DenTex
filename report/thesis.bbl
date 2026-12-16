@@ -65,6 +65,11 @@ I.~E. Hamamci \emph{et~al.}, ``Diffusion-based hierarchical multi-label object
 K.~Choi, J.~Shin, and E.~Lyou, ``{DETDet}: Dual ensemble teeth detection,''
   arXiv:2308.14070, 2023.
 
+\bibitem{lecun1998gradient}
+Y.~LeCun, L.~Bottou, Y.~Bengio, and P.~Haffner, ``Gradient-based learning
+  applied to document recognition,'' \emph{Proceedings of the IEEE}, vol.~86,
+  no.~11, pp. 2278--2324, 1998.
+
 \bibitem{he2016resnet}
 K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image
   recognition,'' in \emph{IEEE Conference on Computer Vision and Pattern
@@ -74,6 +79,15 @@ K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image
 T.-Y. Lin, P.~Doll{\'a}r, R.~Girshick, K.~He, B.~Hariharan, and S.~Belongie,
   ``Feature pyramid networks for object detection,'' in \emph{IEEE Conference
   on Computer Vision and Pattern Recognition (CVPR)}, 2017.
+
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez,
+  L.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' in
+  \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+
+\bibitem{kuhn1955hungarian}
+H.~W. Kuhn, ``The hungarian method for the assignment problem,'' \emph{Naval
+  Research Logistics Quarterly}, vol.~2, no. 1--2, pp. 83--97, 1955.
 
 \bibitem{zhu2021deformable}
 X.~Zhu, W.~Su, L.~Lu, B.~Li, X.~Wang, and J.~Dai, ``Deformable {DETR}:
@@ -85,6 +99,10 @@ T.-Y. Lin, M.~Maire, S.~Belongie, J.~Hays, P.~Perona, D.~Ramanan,
   P.~Doll{\'a}r, and C.~L. Zitnick, ``Microsoft {COCO}: Common objects in
   context,'' in \emph{European Conference on Computer Vision (ECCV)}, 2014.
 
+\bibitem{shorten2019survey}
+C.~Shorten and T.~M. Khoshgoftaar, ``A survey on image data augmentation for
+  deep learning,'' \emph{Journal of Big Data}, vol.~6, p.~60, 2019.
+
 \bibitem{gupta2019lvis}
 A.~Gupta, P.~Doll{\'a}r, and R.~Girshick, ``{LVIS}: A dataset for large
   vocabulary instance segmentation,'' in \emph{IEEE/CVF Conference on Computer
@@ -94,32 +112,5 @@ A.~Gupta, P.~Doll{\'a}r, and R.~Girshick, ``{LVIS}: A dataset for large
 R.~Solovyev, W.~Wang, and T.~Gabruseva, ``Weighted boxes fusion: Ensembling
   boxes from different object detection models,'' \emph{Image and Vision
   Computing}, vol. 107, p. 104117, 2021.
-
-\bibitem{lecun1998gradient}
-Y.~LeCun, L.~Bottou, Y.~Bengio, and P.~Haffner, ``Gradient-based learning
-  applied to document recognition,'' \emph{Proceedings of the IEEE}, vol.~86,
-  no.~11, pp. 2278--2324, 1998.
-
-\bibitem{vaswani2017attention}
-A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez,
-  L.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' in
-  \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
-
-\bibitem{kuhn1955hungarian}
-H.~W. Kuhn, ``The hungarian method for the assignment problem,'' \emph{Naval
-  Research Logistics Quarterly}, vol.~2, no. 1--2, pp. 83--97, 1955.
-
-\bibitem{zuiderveld1994clahe}
-K.~Zuiderveld, ``Contrast limited adaptive histogram equalization,'' in
-  \emph{Graphics Gems IV}.\hskip 1em plus 0.5em minus 0.4em\relax Academic
-  Press, 1994, pp. 474--485.
-
-\bibitem{shorten2019survey}
-C.~Shorten and T.~M. Khoshgoftaar, ``A survey on image data augmentation for
-  deep learning,'' \emph{Journal of Big Data}, vol.~6, p.~60, 2019.
-
-\bibitem{efron1993bootstrap}
-B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}.\hskip
-  1em plus 0.5em minus 0.4em\relax Chapman \& Hall, 1993.
 
 \end{thebibliography}

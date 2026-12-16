@@ -1,4 +1,8 @@
+<<<<<<< HEAD:report/thesis.log
 This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.12)  16 DEC 2026 19:56
+=======
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.13)  16 DEC 2026 13:04
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -888,8 +892,14 @@ Class scrbook Info: loading recommended package `bookmark'.
 (scrbook)           `bookmarkpackage=false' before \begin{document} and
 (scrbook)           you can avoid this message adding:
 (scrbook)             \usepackage{bookmark}
+<<<<<<< HEAD:report/thesis.log
 (scrbook)           before \begin{document} on input line 75.
  (C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bookmark.sty
+=======
+(scrbook)           before \begin{document} on input line 56.
+
+(C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bookmark.sty
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 Package: bookmark 2026-10-17 v1.33 PDF bookmarks (HO)
  (C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\l3backend-pdftex.def
 File: l3backend-pdftex.def 2026-09-09 L3 backend support: PDF output (pdfTeX)
@@ -898,12 +908,19 @@ File: l3backend-pdftex.def 2026-09-09 L3 backend support: PDF output (pdfTeX)
 File: bkm-pdftex.def 2026-10-17 v1.33 bookmark driver for pdfTeX (HO)
 \BKM@id=\count349
 ))
+<<<<<<< HEAD:report/thesis.log
 LaTeX Font Info:    Trying to load font information for T5+ptm on input line 75.
  (C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/vntex\t5ptm.fd
+=======
+LaTeX Font Info:    Trying to load font information for T5+ptm on input line 56
+.
+ (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/vntex\t5ptm.fd
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: t5utm.fd 2005/08/24 Fontinst v1.929 font definitions for T5/ptm.
 ) (thesis.aux)
 \openout1 = `thesis.aux'.
 
+<<<<<<< HEAD:report/thesis.log
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 75.
 LaTeX Font Info:    ... okay on input line 75.
 LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 75.
@@ -935,6 +952,41 @@ Package scrbase Info: activating english \listtablename on input line 75.
 Package scrbase Info: activating english \bibname on input line 75.
 Package scrbase Info: activating english \indexname on input line 75.
  (C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+=======
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for T5/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+Package scrbase Info: activating english \partname on input line 56.
+Package scrbase Info: activating english \chaptername on input line 56.
+Package scrbase Info: activating english \appendixname on input line 56.
+Package scrbase Info: activating english \figurename on input line 56.
+Package scrbase Info: activating english \tablename on input line 56.
+Package scrbase Info: activating english \contentsname on input line 56.
+Package scrbase Info: activating english \listfigurename on input line 56.
+Package scrbase Info: activating english \listtablename on input line 56.
+Package scrbase Info: activating english \bibname on input line 56.
+Package scrbase Info: activating english \indexname on input line 56.
+
+(C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
+ii
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count350
 \scratchdimen=\dimen309
@@ -987,6 +1039,7 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
+<<<<<<< HEAD:report/thesis.log
 Package hyperref Info: Link coloring OFF on input line 75.
 LaTeX Font Info:    Calculating math sizes for size <14> on input line 87.
 LaTeX Font Info:    Trying to load font information for OT1+ztmcm on input line 87.
@@ -1007,15 +1060,50 @@ File: omxztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMX/ztmcm.
 )
 LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 87.
  (C:\Users\Admin\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ptm.fd
+=======
+Package hyperref Info: Link coloring OFF on input line 56.
+LaTeX Font Info:    Calculating math sizes for size <14> on input line 68.
+LaTeX Font Info:    Trying to load font information for OT1+ztmcm on input line
+ 68.
+(C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ztmcm.fd
+File: ot1ztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OT1/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OML+ztmcm on input line
+ 68.
+
+(C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omlztmcm.fd
+File: omlztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OML/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OMS+ztmcm on input line
+ 68.
+
+(C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omsztmcm.fd
+File: omsztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMS/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OMX+ztmcm on input line
+ 68.
+
+(C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omxztmcm.fd
+File: omxztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMX/ztmcm.
+)
+LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 6
+8.
+
+(C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ptm.fd
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
 )
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <14> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 68.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10.36008> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 68.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8.40009> not available
+<<<<<<< HEAD:report/thesis.log
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
  [1
+=======
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 68.
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 
 {C:/Users/Admin/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/Admin/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/vntex/t5.enc}] [2] (thesis.nls [1
 
@@ -1089,6 +1177,7 @@ File: img/toan_canh_goc.png Graphic file (type png)
 <use img/toan_canh_goc.png>
 Package pdftex.def Info: img/toan_canh_goc.png  used on input line 95.
 (pdftex.def)             Requested size: 441.01773pt x 193.16154pt.
+<<<<<<< HEAD:report/thesis.log
  [7] [8 <./img/toan_canh_goc.png (PNG copy)>]
 LaTeX Font Info:    Calculating math sizes for size <11.86258> on input line 137.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <11.86258> not available
@@ -1099,16 +1188,69 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7.11761> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 137.
  [9]
 <img/fdi_xquang.png, id=304, 2007.5pt x 916.42375pt>
+=======
+ [7 <./img/toan_canh_goc.png (PNG copy)>] [8]
+<img/fdi_xquang.png, id=299, 2007.5pt x 916.42375pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/fdi_xquang.png Graphic file (type png)
 <use img/fdi_xquang.png>
 Package pdftex.def Info: img/fdi_xquang.png  used on input line 220.
 (pdftex.def)             Requested size: 441.01773pt x 201.32019pt.
+<<<<<<< HEAD:report/thesis.log
  [10] [11 <./img/fdi_xquang.png (PNG copy)>]
 <img/benh_can_canh.png, id=314, 1458.19781pt x 443.40656pt>
+=======
+ [9 <./img/fdi_xquang.png (PNG copy)>]
+LaTeX Font Info:    Calculating math sizes for size <11.86258> on input line 11
+0.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <11.86258> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 110.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8.77837> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 110.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7.11761> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 110.
+
+Underfull \hbox (badness 10000) in paragraph at lines 114--115
+[]|\T5/ptm/m/n/11.86258 R�ng n�m nghi�ng
+ []
+
+
+Underfull \hbox (badness 4001) in paragraph at lines 115--116
+[]|\T5/ptm/m/n/11.86258 V�ng th�u quang �
+ []
+
+
+Underfull \hbox (badness 6461) in paragraph at lines 117--117
+[]|\T5/ptm/m/n/11.86258 Periapical Le-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 117--117
+[]|\T5/ptm/m/n/11.86258 T�n th��ng
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 117--117
+[]|\T5/ptm/m/n/11.86258 Vi�m, ti�u x��ng
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 117--117
+\T5/ptm/m/n/11.86258 quanh ch�p ch�n
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 117--118
+[]|\T5/ptm/m/n/11.86258 V�ng th�u quang
+ []
+
+<img/benh_can_canh.png, id=309, 1458.19781pt x 443.40656pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/benh_can_canh.png Graphic file (type png)
 <use img/benh_can_canh.png>
 Package pdftex.def Info: img/benh_can_canh.png  used on input line 245.
 (pdftex.def)             Requested size: 441.01773pt x 134.09875pt.
+<<<<<<< HEAD:report/thesis.log
 
 Underfull \hbox (badness 4699) in paragraph at lines 262--263
 []|\T5/ptm/m/n/11.86258 V� tr� ho�c h��ng m�c b�t
@@ -1131,45 +1273,77 @@ Underfull \hbox (badness 2941) in paragraph at lines 274--275
 
 [12 <./img/benh_can_canh.png (PNG copy)>]
 <img/bai_toan.png, id=319, 1043.9pt x 416.55624pt>
+=======
+[10 <./img/benh_can_canh.png (PNG copy)>]
+<img/bai_toan.png, id=315, 1043.9pt x 416.55624pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/bai_toan.png Graphic file (type png)
 <use img/bai_toan.png>
 Package pdftex.def Info: img/bai_toan.png  used on input line 306.
 (pdftex.def)             Requested size: 374.86775pt x 149.58511pt.
+<<<<<<< HEAD:report/thesis.log
  [13]
 <img/muc_nhan.png, id=329, 2007.5pt x 2997.1975pt>
+=======
+ [11]
+<img/muc_nhan.png, id=325, 2007.5pt x 2997.1975pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/muc_nhan.png Graphic file (type png)
 <use img/muc_nhan.png>
 Package pdftex.def Info: img/muc_nhan.png  used on input line 340.
 (pdftex.def)             Requested size: 344.85443pt x 514.88026pt.
+<<<<<<< HEAD:report/thesis.log
  [14 <./img/bai_toan.png (PNG copy)>] [15 <./img/muc_nhan.png (PNG copy)>] [16]
 <img/phan_bo_nhan.png, id=347, 578.16pt x 289.08pt>
+=======
+ [12 <./img/bai_toan.png (PNG copy)>] [13 <./img/muc_nhan.png (PNG copy)>] [14]
+<img/phan_bo_nhan.png, id=343, 578.16pt x 289.08pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/phan_bo_nhan.png Graphic file (type png)
 <use img/phan_bo_nhan.png>
 Package pdftex.def Info: img/phan_bo_nhan.png  used on input line 382.
 (pdftex.def)             Requested size: 352.81552pt x 176.4047pt.
+<<<<<<< HEAD:report/thesis.log
  [17 <./img/phan_bo_nhan.png>]
 <img/vi_tri_benh.png, id=356, 794.97pt x 433.62pt>
+=======
+ [15 <./img/phan_bo_nhan.png>]
+<img/vi_tri_benh.png, id=352, 794.97pt x 433.62pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/vi_tri_benh.png Graphic file (type png)
 <use img/vi_tri_benh.png>
 Package pdftex.def Info: img/vi_tri_benh.png  used on input line 395.
 (pdftex.def)             Requested size: 441.01773pt x 240.5627pt.
+<<<<<<< HEAD:report/thesis.log
  [18 <./img/vi_tri_benh.png>]
 <img/kich_thuoc_box.png, id=363, 794.97pt x 289.08pt>
+=======
+<img/kich_thuoc_box.png, id=354, 794.97pt x 289.08pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/kich_thuoc_box.png Graphic file (type png)
 <use img/kich_thuoc_box.png>
 Package pdftex.def Info: img/kich_thuoc_box.png  used on input line 408.
 (pdftex.def)             Requested size: 441.01773pt x 160.37512pt.
  [19 <./img/kich_thuoc_box.png>]
 
+<<<<<<< HEAD:report/thesis.log
 LaTeX Warning: Citation `nistelrooij2024combining' on page 20 undefined on input line 470.
 
 [20] [21]
 <img/toan_canh.png, id=390, 1294.08469pt x 572.89032pt>
+=======
+[16 <./img/vi_tri_benh.png>] [17 <./img/kich_thuoc_box.png>]
+<img/toan_canh.png, id=374, 1294.08469pt x 572.89032pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/toan_canh.png Graphic file (type png)
 <use img/toan_canh.png>
 Package pdftex.def Info: img/toan_canh.png  used on input line 496.
 (pdftex.def)             Requested size: 291.0733pt x 128.85979pt.
+<<<<<<< HEAD:report/thesis.log
 <img/zoom_rang44.png, id=391, 240.14719pt x 385.44pt>
+=======
+<img/zoom_rang44.png, id=375, 240.14719pt x 385.44pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/zoom_rang44.png Graphic file (type png)
 <use img/zoom_rang44.png>
 Package pdftex.def Info: img/zoom_rang44.png  used on input line 497.
@@ -1187,41 +1361,73 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8.01682> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 97.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6.50014> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 97.
+<<<<<<< HEAD:report/thesis.log
  [28] [29] [30] [31] [32] [33]
 <img/tang_cuong_hinh_hoc.png, id=466, 1011.78pt x 592.614pt>
+=======
+ [24] [25] [26] [27] [28] [29]
+<img/tang_cuong_hinh_hoc.png, id=463, 1011.78pt x 592.614pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/tang_cuong_hinh_hoc.png Graphic file (type png)
 <use img/tang_cuong_hinh_hoc.png>
 Package pdftex.def Info: img/tang_cuong_hinh_hoc.png  used on input line 203.
 (pdftex.def)             Requested size: 441.01773pt x 258.30948pt.
+<<<<<<< HEAD:report/thesis.log
  [34 <./img/tang_cuong_hinh_hoc.png>] [35]
 <img/ghep_rang.png, id=481, 1405.25pt x 946.53625pt>
+=======
+ [30 <./img/tang_cuong_hinh_hoc.png>] [31] [32]
+<img/ghep_rang.png, id=482, 1405.25pt x 946.53625pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/ghep_rang.png Graphic file (type png)
 <use img/ghep_rang.png>
 Package pdftex.def Info: img/ghep_rang.png  used on input line 241.
 (pdftex.def)             Requested size: 441.01773pt x 297.04839pt.
+<<<<<<< HEAD:report/thesis.log
  [36] [37 <./img/ghep_rang.png (PNG copy)>]) (chapter/chuong3.tex [38] [39]
+=======
+ [33 <./img/ghep_rang.png (PNG copy)>]) (chapter/chuong3.tex
+[34] [35]
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 chapter 3.
 [40
 
 
+<<<<<<< HEAD:report/thesis.log
 ] [41] [42] [43] [44] [45]
 <img/duong_cong_frcnn.png, id=542, 867.24pt x 289.08pt>
+=======
+] [37] [38] [39] [40] [41]
+<img/duong_cong_frcnn.png, id=539, 867.24pt x 289.08pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/duong_cong_frcnn.png Graphic file (type png)
 <use img/duong_cong_frcnn.png>
 Package pdftex.def Info: img/duong_cong_frcnn.png  used on input line 134.
 (pdftex.def)             Requested size: 441.01773pt x 147.00539pt.
+<<<<<<< HEAD:report/thesis.log
  [46 <./img/duong_cong_frcnn.png>] [47]
 <img/ma_tran_nham_lan.png, id=557, 491.436pt x 380.8629pt>
+=======
+ [42 <./img/duong_cong_frcnn.png>] [43] [44]
+<img/ma_tran_nham_lan.png, id=560, 491.436pt x 380.8629pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/ma_tran_nham_lan.png Graphic file (type png)
 <use img/ma_tran_nham_lan.png>
-Package pdftex.def Info: img/ma_tran_nham_lan.png  used on input line 194.
+Package pdftex.def Info: img/ma_tran_nham_lan.png  used on input line 217.
 (pdftex.def)             Requested size: 317.5333pt x 246.09926pt.
+<<<<<<< HEAD:report/thesis.log
  [48] [49 <./img/ma_tran_nham_lan.png>] [50]
 <img/du_doan.png, id=575, 1300.86pt x 578.16pt>
+=======
+
+[45] [46 <./img/ma_tran_nham_lan.png>] [47]
+<img/du_doan.png, id=578, 1300.86pt x 578.16pt>
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 File: img/du_doan.png Graphic file (type png)
 <use img/du_doan.png>
-Package pdftex.def Info: img/du_doan.png  used on input line 232.
+Package pdftex.def Info: img/du_doan.png  used on input line 257.
 (pdftex.def)             Requested size: 441.01773pt x 196.00719pt.
+<<<<<<< HEAD:report/thesis.log
  [51 <./img/du_doan.png>] [52]) (chapter/ket_luan.tex [53]
 chapter without number
 [54
@@ -1230,14 +1436,28 @@ chapter without number
 ]) (thesis.bbl [55]
 chapter without number
 
+=======
+ [48 <./img/du_doan.png>] [49])
+(chapter/ket_luan.tex [50] [51
+
+
+]) (thesis.bbl [52]
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 Underfull \hbox (badness 6493) in paragraph at lines 46--50
 \T5/ptm/m/n/13 A. Mehl, and B. Menze, ``DEN-TEX: An ab-nor-mal tooth de-tec-tion
  []
 
+<<<<<<< HEAD:report/thesis.log
 [56
 
 
 ] [57]) [58] (thesis.aux)
+=======
+[53
+
+
+] [54]) [55] (thesis.aux)
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-09-09>
@@ -1252,6 +1472,7 @@ LaTeX Warning: There were undefined references.
 
  ) 
 Here is how much of TeX's memory you used:
+<<<<<<< HEAD:report/thesis.log
  29730 strings out of 467310
  600604 string characters out of 5402813
  1150418 words of memory out of 5000000
@@ -1265,4 +1486,31 @@ PDF statistics:
  861 PDF objects out of 1000 (max. 8388607)
  178 named destinations out of 1000 (max. 500000)
  488 words of extra memory for PDF output out of 10000 (max. 10000000)
+=======
+ 29544 strings out of 467870
+ 593399 string characters out of 5418354
+ 1146634 words of memory out of 5000000
+ 57729 multiletter control sequences out of 15000+600000
+ 730028 words of font info for 179 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 108i,20n,118p,11211b,816s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<C:/Users/hvphu/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
+cmex10.pfb><C:/Users/hvphu/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmmi10.pfb><C:/Users/hvphu/AppData/Local/Programs/MiKTeX/fonts/type1/p
+ublic/amsfonts/cm/cmr10.pfb><C:/Users/hvphu/AppData/Local/Programs/MiKTeX/fonts
+/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/hvphu/AppData/Local/Programs/MiK
+TeX/fonts/type1/vntex/urwvn/utmb8v.pfb><C:/Users/hvphu/AppData/Local/Programs/M
+iKTeX/fonts/type1/vntex/urwvn/utmbi8v.pfb><C:/Users/hvphu/AppData/Local/Program
+s/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/hvphu/AppData/Local/Program
+s/MiKTeX/fonts/type1/vntex/urwvn/utmr8v.pfb><C:/Users/hvphu/AppData/Local/Progr
+ams/MiKTeX/fonts/type1/urw/times/utmri8a.pfb><C:/Users/hvphu/AppData/Local/Prog
+rams/MiKTeX/fonts/type1/vntex/urwvn/utmri8v.pfb><C:/Users/hvphu/AppData/Local/P
+rograms/MiKTeX/fonts/type1/vntex/vnr/vntt10.pfb><C:/Users/hvphu/AppData/Local/P
+rograms/MiKTeX/fonts/type1/vntex/vnr/vntt12.pfb>
+Output written on thesis.pdf (65 pages, 12693275 bytes).
+PDF statistics:
+ 850 PDF objects out of 1000 (max. 8388607)
+ 175 named destinations out of 1000 (max. 500000)
+ 464 words of extra memory for PDF output out of 10000 (max. 10000000)
+>>>>>>> 5039b3984cbe925a0cc3890b9736ebff5e13c9ab:Báo cáo CV/thesis.log
 
