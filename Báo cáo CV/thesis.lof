@@ -22,6 +22,6 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {3.1}{\ignorespaces Quy trình thực nghiệm}}{37}{figure.66}%
 \contentsline {figure}{\numberline {3.2}{\ignorespaces Loss huấn luyện (trái) và AP trung bình của Q, N, D trên tập validation (phải) theo epoch của các kịch bản Faster R-CNN}}{42}{figure.77}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Ma trận nhầm lẫn giữa các bệnh của Faster R-CNN với cấu hình Augmentation domain trên tập test, tính trên các răng bệnh đã được phát hiện. Màu của mỗi ô thể hiện tỉ lệ theo hàng}}{45}{figure.82}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Nhãn thật (trái) và dự đoán của Faster R-CNN với cấu hình Augmentation domain có điểm tin cậy từ 0,5 trở lên (phải) trên hai ảnh đầu tiên của tập test}}{47}{figure.86}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Ma trận nhầm lẫn giữa các bệnh của Faster R-CNN với cấu hình Augmentation domain trên tập test, tính trên các răng bệnh đã được phát hiện. Màu của mỗi ô thể hiện tỉ lệ theo hàng}}{46}{figure.83}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Nhãn thật (trái) và dự đoán của Faster R-CNN với cấu hình Augmentation domain có điểm tin cậy từ 0,5 trở lên (phải) trên hai ảnh đầu tiên của tập test}}{48}{figure.87}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

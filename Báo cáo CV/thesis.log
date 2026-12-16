@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.13)  7 DEC 2026 19:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.13)  16 DEC 2026 13:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1116,7 +1116,7 @@ Class scrbook Info: loading recommended package `bookmark'.
 (scrbook)           `bookmarkpackage=false' before \begin{document} and
 (scrbook)           you can avoid this message adding:
 (scrbook)             \usepackage{bookmark}
-(scrbook)           before \begin{document} on input line 75.
+(scrbook)           before \begin{document} on input line 56.
 
 (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/bookmark\bookmark.sty
 Package: bookmark 2026-10-17 v1.33 PDF bookmarks (HO)
@@ -1130,7 +1130,7 @@ File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 File: bkm-pdftex.def 2026-10-17 v1.33 bookmark driver for pdfTeX (HO)
 \BKM@id=\count348
 ))
-LaTeX Font Info:    Trying to load font information for T5+ptm on input line 75
+LaTeX Font Info:    Trying to load font information for T5+ptm on input line 56
 .
  (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/vntex\t5ptm.fd
 File: t5utm.fd 2005/08/24 Fontinst v1.929 font definitions for T5/ptm.
@@ -1138,36 +1138,36 @@ File: t5utm.fd 2005/08/24 Fontinst v1.929 font definitions for T5/ptm.
 (thesis.aux)
 \openout1 = `thesis.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for T5/cmr/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 75.
-LaTeX Font Info:    ... okay on input line 75.
-Package scrbase Info: activating english \partname on input line 75.
-Package scrbase Info: activating english \chaptername on input line 75.
-Package scrbase Info: activating english \appendixname on input line 75.
-Package scrbase Info: activating english \figurename on input line 75.
-Package scrbase Info: activating english \tablename on input line 75.
-Package scrbase Info: activating english \contentsname on input line 75.
-Package scrbase Info: activating english \listfigurename on input line 75.
-Package scrbase Info: activating english \listtablename on input line 75.
-Package scrbase Info: activating english \bibname on input line 75.
-Package scrbase Info: activating english \indexname on input line 75.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for T5/cmr/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 56.
+LaTeX Font Info:    ... okay on input line 56.
+Package scrbase Info: activating english \partname on input line 56.
+Package scrbase Info: activating english \chaptername on input line 56.
+Package scrbase Info: activating english \appendixname on input line 56.
+Package scrbase Info: activating english \figurename on input line 56.
+Package scrbase Info: activating english \tablename on input line 56.
+Package scrbase Info: activating english \contentsname on input line 56.
+Package scrbase Info: activating english \listfigurename on input line 56.
+Package scrbase Info: activating english \listtablename on input line 56.
+Package scrbase Info: activating english \bibname on input line 56.
+Package scrbase Info: activating english \indexname on input line 56.
 
 (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
 ii
@@ -1228,43 +1228,43 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-Package hyperref Info: Link coloring OFF on input line 75.
-LaTeX Font Info:    Calculating math sizes for size <14> on input line 87.
+Package hyperref Info: Link coloring OFF on input line 56.
+LaTeX Font Info:    Calculating math sizes for size <14> on input line 68.
 LaTeX Font Info:    Trying to load font information for OT1+ztmcm on input line
- 87.
+ 68.
 (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ztmcm.fd
 File: ot1ztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OT1/ztmcm.
 )
 LaTeX Font Info:    Trying to load font information for OML+ztmcm on input line
- 87.
+ 68.
 
 (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omlztmcm.fd
 File: omlztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OML/ztmcm.
 )
 LaTeX Font Info:    Trying to load font information for OMS+ztmcm on input line
- 87.
+ 68.
 
 (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omsztmcm.fd
 File: omsztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMS/ztmcm.
 )
 LaTeX Font Info:    Trying to load font information for OMX+ztmcm on input line
- 87.
+ 68.
 
 (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omxztmcm.fd
 File: omxztmcm.fd 2000/01/03 Fontinst v1.801 font definitions for OMX/ztmcm.
 )
-LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 8
-7.
+LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 6
+8.
 
 (C:\Users\hvphu\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ptm.fd
 File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
 )
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <14> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 68.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10.36008> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 68.
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8.40009> not available
-(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 87.
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 68.
 
 [1
 
@@ -1338,13 +1338,13 @@ chapter 1.
 
 
 ] [6]
-<img/toan_canh_goc.png, id=284, 2007.5pt x 879.285pt>
+<img/toan_canh_goc.png, id=287, 2007.5pt x 879.285pt>
 File: img/toan_canh_goc.png Graphic file (type png)
 <use img/toan_canh_goc.png>
 Package pdftex.def Info: img/toan_canh_goc.png  used on input line 52.
 (pdftex.def)             Requested size: 441.01773pt x 193.16154pt.
  [7 <./img/toan_canh_goc.png (PNG copy)>] [8]
-<img/fdi_xquang.png, id=296, 2007.5pt x 916.42375pt>
+<img/fdi_xquang.png, id=299, 2007.5pt x 916.42375pt>
 File: img/fdi_xquang.png Graphic file (type png)
 <use img/fdi_xquang.png>
 Package pdftex.def Info: img/fdi_xquang.png  used on input line 94.
@@ -1393,48 +1393,48 @@ Underfull \hbox (badness 10000) in paragraph at lines 117--118
 []|\T5/ptm/m/n/11.86258 Vòng th§u quang
  []
 
-<img/benh_can_canh.png, id=306, 1458.19781pt x 443.40656pt>
+<img/benh_can_canh.png, id=309, 1458.19781pt x 443.40656pt>
 File: img/benh_can_canh.png Graphic file (type png)
 <use img/benh_can_canh.png>
 Package pdftex.def Info: img/benh_can_canh.png  used on input line 124.
 (pdftex.def)             Requested size: 441.01773pt x 134.09875pt.
 [10 <./img/benh_can_canh.png (PNG copy)>]
-<img/bai_toan.png, id=312, 1043.9pt x 416.55624pt>
+<img/bai_toan.png, id=315, 1043.9pt x 416.55624pt>
 File: img/bai_toan.png Graphic file (type png)
 <use img/bai_toan.png>
 Package pdftex.def Info: img/bai_toan.png  used on input line 144.
 (pdftex.def)             Requested size: 374.86775pt x 149.58511pt.
  [11]
-<img/muc_nhan.png, id=322, 2007.5pt x 2997.1975pt>
+<img/muc_nhan.png, id=325, 2007.5pt x 2997.1975pt>
 File: img/muc_nhan.png Graphic file (type png)
 <use img/muc_nhan.png>
 Package pdftex.def Info: img/muc_nhan.png  used on input line 176.
 (pdftex.def)             Requested size: 344.85443pt x 514.88026pt.
  [12 <./img/bai_toan.png (PNG copy)>] [13 <./img/muc_nhan.png (PNG copy)>] [14]
-<img/phan_bo_nhan.png, id=340, 578.16pt x 289.08pt>
+<img/phan_bo_nhan.png, id=343, 578.16pt x 289.08pt>
 File: img/phan_bo_nhan.png Graphic file (type png)
 <use img/phan_bo_nhan.png>
 Package pdftex.def Info: img/phan_bo_nhan.png  used on input line 212.
 (pdftex.def)             Requested size: 352.81552pt x 176.4047pt.
  [15 <./img/phan_bo_nhan.png>]
-<img/vi_tri_benh.png, id=349, 794.97pt x 433.62pt>
+<img/vi_tri_benh.png, id=352, 794.97pt x 433.62pt>
 File: img/vi_tri_benh.png Graphic file (type png)
 <use img/vi_tri_benh.png>
 Package pdftex.def Info: img/vi_tri_benh.png  used on input line 221.
 (pdftex.def)             Requested size: 441.01773pt x 240.5627pt.
-<img/kich_thuoc_box.png, id=351, 794.97pt x 289.08pt>
+<img/kich_thuoc_box.png, id=354, 794.97pt x 289.08pt>
 File: img/kich_thuoc_box.png Graphic file (type png)
 <use img/kich_thuoc_box.png>
 Package pdftex.def Info: img/kich_thuoc_box.png  used on input line 230.
 (pdftex.def)             Requested size: 441.01773pt x 160.37512pt.
 
 [16 <./img/vi_tri_benh.png>] [17 <./img/kich_thuoc_box.png>]
-<img/toan_canh.png, id=371, 1294.08469pt x 572.89032pt>
+<img/toan_canh.png, id=374, 1294.08469pt x 572.89032pt>
 File: img/toan_canh.png Graphic file (type png)
 <use img/toan_canh.png>
 Package pdftex.def Info: img/toan_canh.png  used on input line 270.
 (pdftex.def)             Requested size: 291.0733pt x 128.85979pt.
-<img/zoom_rang44.png, id=372, 240.14719pt x 385.44pt>
+<img/zoom_rang44.png, id=375, 240.14719pt x 385.44pt>
 File: img/zoom_rang44.png Graphic file (type png)
 <use img/zoom_rang44.png>
 Package pdftex.def Info: img/zoom_rang44.png  used on input line 271.
@@ -1456,56 +1456,56 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8.01682> not available
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6.50014> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 97.
  [24] [25] [26] [27] [28] [29]
-<img/tang_cuong_hinh_hoc.png, id=452, 1011.78pt x 592.614pt>
+<img/tang_cuong_hinh_hoc.png, id=463, 1011.78pt x 592.614pt>
 File: img/tang_cuong_hinh_hoc.png Graphic file (type png)
 <use img/tang_cuong_hinh_hoc.png>
 Package pdftex.def Info: img/tang_cuong_hinh_hoc.png  used on input line 203.
 (pdftex.def)             Requested size: 441.01773pt x 258.30948pt.
- [30 <./img/tang_cuong_hinh_hoc.png>] [31]
-<img/ghep_rang.png, id=467, 1405.25pt x 946.53625pt>
+ [30 <./img/tang_cuong_hinh_hoc.png>] [31] [32]
+<img/ghep_rang.png, id=482, 1405.25pt x 946.53625pt>
 File: img/ghep_rang.png Graphic file (type png)
 <use img/ghep_rang.png>
 Package pdftex.def Info: img/ghep_rang.png  used on input line 241.
 (pdftex.def)             Requested size: 441.01773pt x 297.04839pt.
- [32] [33 <./img/ghep_rang.png (PNG copy)>]) (chapter/chuong3.tex
+ [33 <./img/ghep_rang.png (PNG copy)>]) (chapter/chuong3.tex
 [34] [35]
 chapter 3.
 [36
 
 
 ] [37] [38] [39] [40] [41]
-<img/duong_cong_frcnn.png, id=528, 867.24pt x 289.08pt>
+<img/duong_cong_frcnn.png, id=539, 867.24pt x 289.08pt>
 File: img/duong_cong_frcnn.png Graphic file (type png)
 <use img/duong_cong_frcnn.png>
 Package pdftex.def Info: img/duong_cong_frcnn.png  used on input line 134.
 (pdftex.def)             Requested size: 441.01773pt x 147.00539pt.
- [42 <./img/duong_cong_frcnn.png>] [43]
-<img/ma_tran_nham_lan.png, id=543, 491.436pt x 380.8629pt>
+ [42 <./img/duong_cong_frcnn.png>] [43] [44]
+<img/ma_tran_nham_lan.png, id=560, 491.436pt x 380.8629pt>
 File: img/ma_tran_nham_lan.png Graphic file (type png)
 <use img/ma_tran_nham_lan.png>
-Package pdftex.def Info: img/ma_tran_nham_lan.png  used on input line 194.
+Package pdftex.def Info: img/ma_tran_nham_lan.png  used on input line 217.
 (pdftex.def)             Requested size: 317.5333pt x 246.09926pt.
- [44]
-[45 <./img/ma_tran_nham_lan.png>] [46]
-<img/du_doan.png, id=561, 1300.86pt x 578.16pt>
+
+[45] [46 <./img/ma_tran_nham_lan.png>] [47]
+<img/du_doan.png, id=578, 1300.86pt x 578.16pt>
 File: img/du_doan.png Graphic file (type png)
 <use img/du_doan.png>
-Package pdftex.def Info: img/du_doan.png  used on input line 232.
+Package pdftex.def Info: img/du_doan.png  used on input line 257.
 (pdftex.def)             Requested size: 441.01773pt x 196.00719pt.
- [47 <./img/du_doan.png>] [48])
-(chapter/ket_luan.tex [49] [50
+ [48 <./img/du_doan.png>] [49])
+(chapter/ket_luan.tex [50] [51
 
 
-]) (thesis.bbl [51]
+]) (thesis.bbl [52]
 Underfull \hbox (badness 6493) in paragraph at lines 46--50
 \T5/ptm/m/n/13 A. Mehl, and B. Menze, ``DEN-TEX: An ab-nor-mal tooth de-tec-tio
 n
  []
 
-[52
+[53
 
 
-] [53]) [54] (thesis.aux)
+] [54]) [55] (thesis.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
@@ -1517,11 +1517,11 @@ LaTeX Font Warning: Size substitutions with differences
 
  ) 
 Here is how much of TeX's memory you used:
- 29547 strings out of 467870
- 593569 string characters out of 5418354
- 1146864 words of memory out of 5000000
- 57732 multiletter control sequences out of 15000+600000
- 729717 words of font info for 178 fonts, out of 8000000 for 9000
+ 29544 strings out of 467870
+ 593399 string characters out of 5418354
+ 1146634 words of memory out of 5000000
+ 57729 multiletter control sequences out of 15000+600000
+ 730028 words of font info for 179 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  108i,20n,118p,11211b,816s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/hvphu/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
@@ -1537,9 +1537,9 @@ ams/MiKTeX/fonts/type1/urw/times/utmri8a.pfb><C:/Users/hvphu/AppData/Local/Prog
 rams/MiKTeX/fonts/type1/vntex/urwvn/utmri8v.pfb><C:/Users/hvphu/AppData/Local/P
 rograms/MiKTeX/fonts/type1/vntex/vnr/vntt10.pfb><C:/Users/hvphu/AppData/Local/P
 rograms/MiKTeX/fonts/type1/vntex/vnr/vntt12.pfb>
-Output written on thesis.pdf (64 pages, 12688080 bytes).
+Output written on thesis.pdf (65 pages, 12693275 bytes).
 PDF statistics:
- 839 PDF objects out of 1000 (max. 8388607)
+ 850 PDF objects out of 1000 (max. 8388607)
  175 named destinations out of 1000 (max. 500000)
  464 words of extra memory for PDF output out of 10000 (max. 10000000)
 

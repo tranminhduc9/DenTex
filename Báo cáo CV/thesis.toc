@@ -40,9 +40,9 @@
 \contentsline {subsection}{\numberline {3.2.1}So sánh các kịch bản}{40}{subsection.74}%
 \contentsline {subsection}{\numberline {3.2.2}Quá trình huấn luyện}{42}{subsection.76}%
 \contentsline {subsection}{\numberline {3.2.3}Kết quả theo từng bệnh}{43}{subsection.78}%
-\contentsline {subsection}{\numberline {3.2.4}Phân tích lỗi}{44}{subsection.81}%
-\contentsline {subsection}{\numberline {3.2.5}Đánh giá mức ảnh}{46}{subsection.83}%
-\contentsline {subsection}{\numberline {3.2.6}Ví dụ dự đoán}{47}{subsection.85}%
-\contentsline {section}{\numberline {3.3}Thảo luận}{48}{section.87}%
-\contentsline {chapter}{Kết luận}{50}{chapter*.88}%
+\contentsline {subsection}{\numberline {3.2.4}Phân tích lỗi}{45}{subsection.82}%
+\contentsline {subsection}{\numberline {3.2.5}Đánh giá mức ảnh}{47}{subsection.84}%
+\contentsline {subsection}{\numberline {3.2.6}Ví dụ dự đoán}{48}{subsection.86}%
+\contentsline {section}{\numberline {3.3}Thảo luận}{49}{section.88}%
+\contentsline {chapter}{Kết luận}{51}{chapter*.89}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

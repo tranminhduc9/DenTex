@@ -11,6 +11,7 @@
 \contentsline {table}{\numberline {3.2}{\ignorespaces Thông số huấn luyện của hai mô hình}}{39}{table.70}%
 \contentsline {table}{\numberline {3.3}{\ignorespaces Kết quả của các kịch bản trên tập test gồm 250 ảnh}}{41}{table.75}%
 \contentsline {table}{\numberline {3.4}{\ignorespaces AP theo từng bệnh của Faster R-CNN trên tập test}}{43}{table.79}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces F1 theo từng bệnh của Faster R-CNN tại ngưỡng điểm 0,5 và IoU $\geq 0{,}5$}}{43}{table.80}%
-\contentsline {table}{\numberline {3.6}{\ignorespaces Đánh giá mức ảnh của Faster R-CNN với cấu hình Augmentation domain}}{46}{table.84}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces F1 theo từng bệnh của Faster R-CNN tại ngưỡng điểm 0,5 và IoU $\geq 0{,}5$}}{44}{table.80}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces F1 end-to-end theo từng bệnh và AP ghép đồng thời của DINO-R50 trên tập test}}{45}{table.81}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Đánh giá mức ảnh của Faster R-CNN với cấu hình Augmentation domain}}{48}{table.85}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 
