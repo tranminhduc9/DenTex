@@ -1,273 +1,1210 @@
 \chapter{Cơ sở lý thuyết và phương pháp đề xuất}
 \label{chap:phuong-phap}
 
-Để giải quyết bài toán đã phát biểu ở Chương~\ref{chap:bai-toan}, trước hết cần hiểu rõ cách các mô hình phát hiện đối tượng hiện nay trích xuất đặc trưng từ ảnh, tìm ra vị trí của đối tượng và gán nhãn cho đối tượng đó. Những kiến thức này là căn cứ để lựa chọn mô hình và để mở rộng mô hình cho ba nhãn Q, N, D của bài toán.
+Dựa trên hướng tiếp cận đã trình bày ở Chương~\ref{chap:bai-toan},
+chương này trình bày cơ sở lý thuyết và phương pháp giải quyết
+bài toán phát hiện và chẩn đoán răng bệnh trên ảnh X-quang
+toàn cảnh.
 
-Chương này gồm hai phần. Phần đầu trình bày các kiến thức nền tảng theo thứ tự từ tổng quát đến cụ thể, bắt đầu từ mạng nơ-ron tích chập, ResNet-50 và Feature Pyramid Network, sau đó là hai mô hình phát hiện đối tượng Faster R-CNN và DINO. Phần sau trình bày phương pháp đề xuất của nhóm, gồm cách mở rộng hai mô hình để dự đoán đồng thời Q, N, D, hai mức tăng cường dữ liệu dành cho ảnh X-quang và kỹ thuật Repeat Factor Sampling.
+Phần đầu giới thiệu các kiến trúc mạng trích xuất đặc trưng
+và hai mô hình phát hiện đối tượng Faster R-CNN và DINO.
+Trên cơ sở đó, phần sau trình bày cách điều chỉnh hai mô hình
+để dự đoán đồng thời ba nhãn Q, N, D, các phương pháp tăng
+cường dữ liệu phù hợp với đặc điểm nha khoa và kỹ thuật
+lấy mẫu lại nhằm giảm sự mất cân bằng giữa các lớp bệnh.
 
-\section{Backbone và đặc trưng đa tỉ lệ}
 
-Mọi mô hình phát hiện đối tượng đều bắt đầu bằng việc biến ảnh đầu vào thành các feature map, sao cho những thông tin hữu ích như cạnh, kết cấu hay hình dạng của vật thể được làm nổi bật. Phần mạng đảm nhận việc này được gọi là backbone. Với bài toán của báo cáo, backbone cần nhìn rõ được những vùng tổn thương rất nhỏ, đồng thời nắm được bố cục của cả cung hàm để biết một chiếc răng là răng số mấy. Mục này trình bày ba thành phần tạo nên backbone của cả hai mô hình được sử dụng. Đầu tiên là mạng nơ-ron tích chập, khối xây dựng cơ bản, sau đó là ResNet-50, mạng tích chập cụ thể được chọn làm backbone, và cuối cùng là Feature Pyramid Network, giúp kết hợp đặc trưng ở nhiều tỉ lệ khác nhau.
+\section{Mạng trích xuất đặc trưng}
+\label{sec:feature-extraction}
+
+Ảnh X-quang ban đầu được biểu diễn dưới dạng một ma trận
+các giá trị điểm ảnh. Mặc dù những giá trị này chứa thông tin
+về hình dạng, cấu trúc và tình trạng của các mô trong cơ thể,
+việc xác định trực tiếp vị trí và loại bệnh của từng răng
+từ các giá trị điểm ảnh là một bài toán phức tạp.
+
+Do đó, thay vì làm việc trực tiếp với ảnh đầu vào, các mô hình
+phát hiện đối tượng thường sử dụng một mạng nơ-ron để
+chuyển đổi ảnh thành các biểu diễn đặc trưng
+(feature representation). Phần mạng đảm nhận nhiệm vụ
+này được gọi là mạng trích xuất đặc trưng, hay backbone.
+Những đặc trưng thu được sau đó được sử dụng để xác định
+vị trí và phân loại các đối tượng trong ảnh.
+
+Đối với bài toán phát hiện và chẩn đoán răng bệnh, mạng
+trích xuất đặc trưng cần khai thác đồng thời hai nhóm
+thông tin:
+
+\begin{itemize}
+    \item \textbf{Đặc trưng cục bộ:} các thông tin về cạnh,
+    kết cấu, mức xám và hình dạng của từng vùng ảnh, giúp
+    nhận biết những dấu hiệu bất thường bên trong hoặc
+    xung quanh răng.
+
+    \item \textbf{Đặc trưng toàn cục:} các thông tin về
+    cấu trúc cung hàm, vị trí tương đối và mối quan hệ
+    giữa các răng, giúp xác định số hiệu của từng răng.
+\end{itemize}
+
+Trong báo cáo này, cả Faster R-CNN và DINO-R50 đều sử dụng
+ResNet-50 làm backbone để trích xuất đặc trưng từ ảnh
+X-quang. Faster R-CNN sử dụng thêm Feature Pyramid Network
+(FPN) để kết hợp các đặc trưng ở nhiều tỉ lệ, trong khi
+DINO-R50 khai thác các đặc trưng đa tỉ lệ thông qua kiến
+trúc Transformer.
+
+Để hiểu được cách các đặc trưng này được hình thành và
+sử dụng, mục này lần lượt trình bày mạng nơ-ron tích chập,
+kiến trúc ResNet-50 và Feature Pyramid Network.
+
 
 \subsection{Mạng nơ-ron tích chập}
+\label{subsec:cnn}
 
-Mạng nơ-ron tích chập (Convolutional Neural Network -- CNN) \cite{lecun1998gradient} là kiến trúc nền tảng của hầu hết các mô hình thị giác máy tính. Thay vì nối mỗi điểm ảnh với mọi nơ-ron như mạng kết nối đầy đủ, CNN dùng các bộ lọc tích chập có kích thước nhỏ trượt trên toàn bộ ảnh. Cách làm này dựa trên hai ý tưởng. Ý tưởng thứ nhất là kết nối cục bộ, tức là mỗi nơ-ron chỉ nhìn một vùng nhỏ của ảnh. Ý tưởng thứ hai là chia sẻ trọng số, tức là cùng một bộ lọc được dùng ở mọi vị trí, nhờ đó số tham số giảm đi rất nhiều và một mẫu học được ở vị trí này cũng được nhận ra ở vị trí khác.
+Mạng nơ-ron tích chập (Convolutional Neural Network -- CNN)
+là một kiến trúc mạng nơ-ron được thiết kế để xử lý dữ liệu
+có cấu trúc không gian, đặc biệt là dữ liệu ảnh.
 
-Khi nhiều tầng tích chập được xếp chồng lên nhau, các tầng đầu học được những đặc trưng đơn giản như cạnh và kết cấu, còn các tầng sau học được những đặc trưng phức tạp hơn như hình dạng của cả một chiếc răng. Sau mỗi lần giảm độ phân giải, mỗi điểm trên feature map ứng với một vùng ảnh rộng hơn, vùng này được gọi là vùng tiếp nhận (receptive field).
+Khác với dữ liệu dạng bảng, trong đó mỗi thuộc tính thường
+được xem xét riêng biệt, các điểm ảnh lân cận trong một
+ảnh thường có mối liên hệ chặt chẽ với nhau. Chẳng hạn,
+trên ảnh X-quang nha khoa, sự thay đổi mức xám giữa các
+điểm ảnh lân cận có thể biểu thị ranh giới giữa men răng
+và ngà răng, hoặc sự xuất hiện của một vùng tổn thương.
+
+CNN khai thác đặc điểm này thông qua hai nguyên lý chính:
+
+\begin{itemize}
+    \item \textbf{Kết nối cục bộ:}
+    mỗi nơ-ron chỉ tiếp nhận thông tin từ một vùng nhỏ
+    của đầu vào, thay vì kết nối với toàn bộ các điểm ảnh.
+
+    \item \textbf{Chia sẻ trọng số:}
+    cùng một bộ lọc được sử dụng tại nhiều vị trí khác nhau
+    trên ảnh. Điều này giúp giảm số lượng tham số của mạng
+    và cho phép nhận biết một đặc trưng tại nhiều vị trí
+    khác nhau.
+\end{itemize}
+
+Hai nguyên lý trên được thực hiện thông qua phép tích chập,
+là phép toán cơ bản trong mạng CNN.
+
+
+\paragraph{Phép tích chập.}
+
+Phép tích chập sử dụng một ma trận trọng số
+có kích thước nhỏ, được gọi là bộ lọc hoặc nhân
+tích chập (kernel), để trích xuất thông tin từ ảnh.
+
+Bộ lọc được dịch chuyển lần lượt qua các vùng của ảnh đầu
+vào. Tại mỗi vị trí, các phần tử của bộ lọc được nhân với
+các phần tử tương ứng trong vùng ảnh, sau đó cộng lại để
+tạo thành một giá trị đầu ra. Tập hợp các giá trị thu được
+khi bộ lọc di chuyển trên toàn bộ ảnh tạo thành một bản đồ
+đặc trưng.
+
+Xét ảnh đầu vào một kênh có kích thước $H \times W$,
+được biểu diễn bởi ma trận
+
+\begin{equation}
+    X \in \mathbb{R}^{H \times W},
+\end{equation}
+
+và một bộ lọc có kích thước $K_h \times K_w$,
+
+\begin{equation}
+    W \in \mathbb{R}^{K_h \times K_w}.
+\end{equation}
+
+Trong trường hợp bộ lọc dịch chuyển mỗi lần một điểm ảnh
+và không bổ sung phần đệm ở biên, giá trị tại vị trí
+$(i,j)$ của bản đồ đặc trưng đầu ra được tính như sau:
+
+\begin{equation}
+    Y_{i,j}
+    =
+    \sum_{u=0}^{K_h-1}
+    \sum_{v=0}^{K_w-1}
+    W_{u,v} X_{i+u,j+v}
+    + b,
+    \label{eq:convolution}
+\end{equation}
+
+trong đó $b$ là hệ số điều chỉnh (bias) của bộ lọc.
+
+Hình~\ref{fig:convolution-example} minh họa phép tích chập
+giữa ảnh đầu vào $4 \times 4$ và bộ lọc $3 \times 3$,
+tạo ra bản đồ đặc trưng $2 \times 2$.
+
+
+\begin{figure}[!htbp]
+    \centering
+
+    \begin{tikzpicture}[
+        cell/.style={
+            draw=black!65,
+            minimum size=0.62cm,
+            inner sep=0pt,
+            font=\small
+        },
+        >=stealth
+    ]
+
+        % Anh dau vao
+        \foreach \r in {0,...,3}{
+            \foreach \c/\v in {0/1,1/1,2/1,3/4}{
+                \node[
+                    cell,
+                    fill=blue!8
+                ] at (0.62*\c,-0.62*\r) {\v};
+            }
+        }
+
+        % Vung anh dang duoc tinh tich chap
+        \draw[
+            blue!75!black,
+            very thick
+        ]
+        (-0.31,0.31) rectangle (1.55,-1.55);
+
+        \node[font=\small\bfseries]
+            at (0.93,0.85) {Ảnh đầu vào};
+
+        \node[font=\small]
+            at (0.93,-2.55) {$4 \times 4$};
+
+        % Dau tich chap
+        \node[font=\Large]
+            at (2.65,-0.93) {$*$};
+
+        % Kernel
+        \foreach \r in {0,...,2}{
+            \foreach \c/\v in {0/-1,1/0,2/1}{
+                \node[
+                    cell,
+                    fill=orange!15
+                ] at (3.55+0.62*\c,-0.31-0.62*\r)
+                {\v};
+            }
+        }
+
+        \node[font=\small\bfseries]
+            at (4.17,0.85) {Bộ lọc};
+
+        \node[font=\small]
+            at (4.17,-2.55) {$3 \times 3$};
+
+        % Mui ten
+        \draw[->,thick]
+            (5.3,-0.93) -- (6.15,-0.93);
+
+        % Feature map
+        \foreach \r in {0,...,1}{
+            \foreach \c/\v in {0/0,1/9}{
+                \node[
+                    cell,
+                    fill=green!15
+                ] at (6.65+0.62*\c,-0.62-0.62*\r)
+                {\v};
+            }
+        }
+
+        \draw[green!50!black,very thick]
+            (6.34,-0.31) rectangle (6.96,-0.93);
+
+        \node[font=\small\bfseries]
+            at (6.96,0.85) {Bản đồ đặc trưng};
+
+        \node[font=\small]
+            at (6.96,-2.55) {$2 \times 2$};
+
+    \end{tikzpicture}
+
+    \caption{Minh họa phép tích chập trên ảnh đầu vào
+    với bộ lọc kích thước $3 \times 3$}
+    \label{fig:convolution-example}
+\end{figure}
+
+Trong ví dụ trên, bộ lọc có khả năng nhận biết sự thay đổi
+cường độ điểm ảnh theo chiều ngang. Tại những vùng có giá
+trị điểm ảnh đồng nhất, kết quả đầu ra bằng 0. Ngược lại,
+tại những vùng có sự thay đổi cường độ giữa hai phía,
+bộ lọc tạo ra giá trị đầu ra khác 0.
+
+Trong xử lý ảnh truyền thống, các trọng số của bộ lọc
+thường được xác định trước để thực hiện một nhiệm vụ cụ
+thể, chẳng hạn như phát hiện cạnh hoặc làm trơn ảnh.
+Trong CNN, các trọng số này được học tự động thông qua
+quá trình huấn luyện, sao cho những đặc trưng được trích
+xuất có ích đối với nhiệm vụ cần giải quyết.
+\paragraph{Bản đồ đặc trưng.}
+
+Mỗi bộ lọc tích chập tạo ra một bản đồ đặc trưng
+(feature map), biểu diễn mức độ đáp ứng của bộ lọc
+tại các vị trí khác nhau trên ảnh. Các bộ lọc khác nhau
+có thể học được những đặc trưng khác nhau như cạnh,
+kết cấu và sự thay đổi cường độ điểm ảnh.
+
+Với đầu vào $X \in \mathbb{R}^{C_{\mathrm{in}} \times H \times W}$,
+một tầng tích chập sử dụng $C_{\mathrm{out}}$ bộ lọc,
+mỗi bộ lọc có kích thước
+$C_{\mathrm{in}} \times K_h \times K_w$.
+Khi stride bằng 1 và không sử dụng padding, giá trị
+tại vị trí $(i,j)$ của kênh đầu ra thứ $m$ được tính bởi
+
+\begin{equation}
+    Y_{m,i,j}
+    =
+    \sum_{c=0}^{C_{\mathrm{in}}-1}
+    \sum_{u=0}^{K_h-1}
+    \sum_{v=0}^{K_w-1}
+    W_{m,c,u,v} X_{c,i+u,j+v}
+    + b_m.
+    \label{eq:multi-channel-convolution}
+\end{equation}
+
+Đầu ra là một tensor đặc trưng
+$Y \in \mathbb{R}^{C_{\mathrm{out}} \times H' \times W'}$,
+trong đó mỗi kênh biểu diễn một đặc trưng được học
+từ đầu vào.
+
+
+\paragraph{Stride và Padding.}
+
+Kích thước của bản đồ đặc trưng phụ thuộc vào kích thước
+bộ lọc và hai tham số:
+
+\begin{itemize}
+    \item \textbf{Stride ($S$):} bước dịch chuyển của
+    bộ lọc trên đầu vào.
+
+    \item \textbf{Padding ($P$):} số hàng và cột được
+    bổ sung tại mỗi biên của đầu vào, thường bằng 0
+    về giá trị điểm ảnh.
+\end{itemize}
+
+Kích thước không gian
+của đầu ra được xác định bởi:
+
+\begin{equation}
+    H' = \left\lfloor
+    \frac{H+2P-K_h}{S}
+    \right\rfloor + 1, \quad
+    W' = \left\lfloor
+    \frac{W+2P-K_w}{S}
+    \right\rfloor + 1.
+    \label{eq:conv-output-size}
+\end{equation}
+
+Ví dụ, với đầu vào $256 \times 256$, bộ lọc
+$3 \times 3$ và padding bằng 1, stride bằng 1
+giữ nguyên kích thước đầu ra, trong khi stride bằng 2
+giảm kích thước xuống còn $128 \times 128$.
+
+
+\paragraph{Vùng tiếp nhận.}
+
+Vùng tiếp nhận là vùng trên ảnh đầu vào
+có khả năng ảnh hưởng đến giá trị của một phần tử trên
+bản đồ đặc trưng. Khi nhiều tầng tích chập được xếp chồng,
+vùng tiếp nhận dần mở rộng, cho phép mạng khai thác
+thông tin từ những vùng ảnh lớn hơn.
+
+Chẳng hạn, với hai tầng tích chập liên tiếp sử dụng
+bộ lọc $3 \times 3$ và stride bằng 1, vùng tiếp nhận
+của một phần tử ở tầng thứ hai là $5 \times 5$,
+như minh họa ở Hình~\ref{fig:receptive-field}.
+
+Hình~\ref{fig:receptive-field} minh họa sự mở rộng của
+vùng tiếp nhận khi sử dụng hai tầng tích chập liên tiếp
+với bộ lọc $3 \times 3$ và stride bằng 1.
+
+
+\begin{figure}[!htbp]
+    \centering
+
+    \begin{tikzpicture}[
+        >=stealth,
+        every node/.style={font=\small}
+    ]
+
+        % Anh dau vao: 5x5
+        \fill[blue!12] (0,0) rectangle (2.5,2.5);
+        \draw[step=0.5,black!55]
+            (0,0) grid (2.5,2.5);
+        \draw[blue!75!black,very thick]
+            (0,0) rectangle (2.5,2.5);
+
+        \node[font=\small\bfseries]
+            at (1.25,3.05) {Ảnh đầu vào};
+
+        \node at (1.25,-0.45) {$5 \times 5$};
+
+        % Conv 1
+        \draw[->,thick]
+            (2.75,1.25) -- (4.05,1.25);
+
+        \node[above] at (3.4,1.25)
+            {Conv 1};
+
+        \node[below] at (3.4,1.25)
+            {$3 \times 3$};
+
+        % Feature map 1: 3x3
+        \fill[orange!18]
+            (4.3,0.5) rectangle (5.8,2);
+
+        \draw[step=0.5,black!55]
+            (4.3,0.5) grid (5.8,2);
+
+        \draw[orange!85!black,very thick]
+            (4.3,0.5) rectangle (5.8,2);
+
+        \node[font=\small\bfseries]
+            at (5.05,3.05) {Tầng thứ nhất};
+
+        \node at (5.05,-0.45) {$3 \times 3$};
+
+        % Conv 2
+        \draw[->,thick]
+            (6.05,1.25) -- (7.35,1.25);
+
+        \node[above] at (6.7,1.25)
+            {Conv 2};
+
+        \node[below] at (6.7,1.25)
+            {$3 \times 3$};
+
+        % Feature map 2: 1x1
+        \fill[green!25]
+            (7.65,1) rectangle (8.15,1.5);
+
+        \draw[green!50!black,very thick]
+            (7.65,1) rectangle (8.15,1.5);
+
+        \node[font=\small\bfseries]
+            at (7.9,3.05) {Tầng thứ hai};
+
+        \node at (7.9,-0.45) {$1 \times 1$};
+
+        % Receptive field
+        \draw[
+            blue!70!black,
+            dashed,
+            thick,
+            <-> 
+        ]
+            (1.25,-0.85) -- (7.9,-0.85);
+
+        \node[below,blue!70!black]
+            at (4.575,-0.85)
+            {Vùng tiếp nhận trên ảnh đầu vào:
+            $5 \times 5$};
+
+    \end{tikzpicture}
+
+    \caption{Minh họa sự mở rộng của vùng tiếp nhận qua
+    hai tầng tích chập liên tiếp, mỗi tầng sử dụng bộ lọc
+    $3 \times 3$, stride bằng 1 và không sử dụng padding}
+    \label{fig:receptive-field}
+\end{figure}
+
+
+
+\paragraph{Trích xuất đặc trưng qua nhiều tầng.}
+
+CNN kết hợp nhiều tầng tích chập, hàm kích hoạt phi tuyến
+và các phép giảm kích thước không gian để học đặc trưng
+ở nhiều mức độ khác nhau. Các tầng nông thường học
+những đặc trưng cục bộ như cạnh, kết cấu và mức xám,
+trong khi các tầng sâu học những đặc trưng phức tạp hơn
+về hình dạng và cấu trúc của đối tượng.
+
+Đối với ảnh X-quang nha khoa, đặc trưng ở tầng nông
+giúp bảo toàn các dấu hiệu bệnh lý nhỏ, trong khi
+đặc trưng ở tầng sâu cung cấp thông tin về hình dạng
+răng và cấu trúc cung hàm.
 
 \subsection{ResNet-50}
 
-Về nguyên tắc, mạng càng sâu thì càng học được nhiều đặc trưng phức tạp. Tuy nhiên, khi chỉ xếp chồng thêm các tầng, việc huấn luyện trở nên khó khăn và sai số trên chính tập huấn luyện có thể tăng lên. ResNet \cite{he2016resnet} giải quyết vấn đề này bằng kết nối tắt (residual connection), trong đó đầu vào của một khối được cộng thẳng vào đầu ra của khối đó. Khi đó, mỗi khối chỉ cần học phần thay đổi so với đầu vào, và gradient có thể truyền ngược qua kết nối tắt một cách dễ dàng, nhờ đó các mạng rất sâu vẫn huấn luyện được.
+Về nguyên tắc, việc tăng độ sâu của mạng nơ-ron tích chập
+cho phép mô hình học các biểu diễn đặc trưng phức tạp hơn
+thông qua nhiều phép biến đổi liên tiếp. Tuy nhiên, việc
+xếp chồng thêm các tầng không phải lúc nào cũng cải thiện
+hiệu quả của mô hình. Khi độ sâu tăng lên, quá trình tối
+ưu trở nên khó khăn hơn và sai số trên chính tập huấn luyện
+có thể tăng lên. Hiện tượng này được gọi là vấn đề suy giảm
+hiệu năng.
 
-ResNet-50 là phiên bản có 50 tầng, gồm bốn giai đoạn (stage) nối tiếp nhau. Đầu ra của bốn giai đoạn là bốn feature map, ký hiệu C2 đến C5, có độ phân giải lần lượt bằng $1/4$, $1/8$, $1/16$ và $1/32$ so với ảnh đầu vào. ResNet-50 là backbone của cả hai mô hình được sử dụng trong báo cáo.
+Để giải quyết vấn đề trên, He và cộng sự
+\cite{he2016resnet} đề xuất Residual Network (ResNet),
+trong đó các tầng tích chập được tổ chức thành những khối
+có kết nối tắt, cho phép thông tin
+được truyền trực tiếp từ đầu vào đến đầu ra của mỗi khối.
+
+\paragraph{Cơ chế học phần dư.}
+
+Giả sử $\mathbf{x}$ là đầu vào của một khối mạng và
+$\mathcal{H}(\mathbf{x})$ là ánh xạ mà khối mạng cần học.
+Thay vì trực tiếp học ánh xạ $\mathcal{H}(\mathbf{x})$,
+ResNet học một hàm phần dư được
+định nghĩa như sau:
+
+\begin{equation}
+    \mathcal{F}(\mathbf{x})
+    = \mathcal{H}(\mathbf{x}) - \mathbf{x}.
+\end{equation}
+
+Khi đó, ánh xạ cần học có thể được biểu diễn dưới dạng:
+
+\begin{equation}
+    \mathcal{H}(\mathbf{x})
+    = \mathcal{F}(\mathbf{x}) + \mathbf{x}.
+\end{equation}
+
+Trong đó, $\mathcal{F}(\mathbf{x})$ là kết quả của
+các phép biến đổi trên nhánh tích chập, còn $\mathbf{x}$
+được truyền trực tiếp qua kết nối tắt. Phép cộng được
+thực hiện theo từng phần tử giữa hai tensor.
+
+Ý tưởng của cơ chế này là thay vì yêu cầu mỗi khối mạng
+học lại toàn bộ biểu diễn từ đầu vào, mạng chỉ cần học
+phần biến đổi cần thiết để bổ sung hoặc điều chỉnh biểu
+diễn hiện có. Trong trường hợp đầu vào đã là một biểu
+diễn phù hợp, khối mạng có thể tiến gần đến ánh xạ đồng
+nhất bằng cách đưa hàm phần dư về gần giá trị không.
+
+\paragraph{Cấu trúc Bottleneck Block.}
+
+Khác với ResNet-18 và ResNet-34, ResNet-50 sử dụng
+khối phần dư dạng bottleneck gồm ba tầng tích chập,
+như minh họa ở Hình~\ref{fig:resnet_bottleneck}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+        {figures/resnet50_bottleneck.png}
+    \caption{Cấu trúc Bottleneck Block trong ResNet-50
+    \cite{he2016resnet}}
+    \label{fig:resnet_bottleneck}
+\end{figure}
+
+Ba tầng tích chập trên nhánh chính lần lượt thực hiện:
+
+\begin{itemize}
+    \item Tích chập $1 \times 1$: giảm số kênh đặc trưng.
+    \item Tích chập $3 \times 3$: trích xuất đặc trưng
+    không gian.
+    \item Tích chập $1 \times 1$: mở rộng số kênh
+    về kích thước đầu ra của khối.
+\end{itemize}
+
+Đầu ra của khối được xác định bởi
+
+\begin{equation}
+    \mathbf{y}
+    = \operatorname{ReLU}
+    \left(
+        \mathcal{F}(\mathbf{x};\mathbf{W})
+        + \mathcal{S}(\mathbf{x})
+    \right),
+\end{equation}
+
+trong đó $\mathcal{F}$ là ánh xạ của nhánh chính và
+$\mathcal{S}$ là ánh xạ của nhánh kết nối tắt.
+Khi kích thước đầu vào và đầu ra khác nhau,
+nhánh kết nối tắt sử dụng tích chập $1 \times 1$
+để đảm bảo hai nhánh có cùng kích thước.
+
+
+\paragraph{Kiến trúc tổng thể của ResNet-50.}
+
+ResNet-50 gồm một tầng tích chập $7 \times 7$,
+một tầng Max Pooling và bốn giai đoạn chứa lần lượt
+3, 4, 6 và 3 bottleneck block. Kiến trúc tổng thể
+được minh họa ở Hình~\ref{fig:resnet50}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+        {figures/resnet50_architecture.png}
+    \caption{Kiến trúc ResNet-50 \cite{he2016resnet}}
+    \label{fig:resnet50}
+\end{figure}
+
+Khi sử dụng ResNet-50 làm mạng trích xuất đặc trưng (backbone), 
+phần phân loại ảnh ở cuối mạng được loại bỏ. 
+Qua mỗi giai đoạn, độ phân giải không gian giảm dần
+trong khi số kênh và vùng tiếp nhận tăng lên.
+Các đặc trưng tầng nông giữ được nhiều chi tiết
+không gian, còn các đặc trưng tầng sâu chứa nhiều
+thông tin ngữ nghĩa hơn. Đây là cơ sở để khai thác
+đặc trưng đa tỉ lệ trong các mô hình phát hiện đối tượng.
+
+\paragraph{Vai trò của ResNet-50 trong bài toán nghiên cứu.}
+
+Khi sử dụng ResNet-50 làm backbone, phần phân loại cuối
+mạng được loại bỏ, thay vào đó các bản đồ đặc trưng từ
+những giai đoạn tích chập được đưa vào mô hình phát hiện
+đối tượng.
+
+Khả năng trích xuất đặc trưng ở nhiều mức độ giúp mô hình
+khai thác đồng thời các dấu hiệu bệnh lý nhỏ và thông tin
+về cấu trúc cung hàm. Vì vậy, ResNet-50 được sử dụng làm
+backbone cho cả hai mô hình Faster R-CNN và DINO trong
+báo cáo.
 
 \subsection{Feature Pyramid Network}
+\label{subsec:fpn}
 
-Các feature map của backbone có một điểm mâu thuẫn. Feature map ở tầng nông có độ phân giải cao nên giữ được vị trí chính xác, nhưng chứa ít thông tin ngữ nghĩa. Ngược lại, feature map ở tầng sâu giàu thông tin ngữ nghĩa nhưng đã mất nhiều chi tiết. Feature Pyramid Network (FPN) \cite{lin2017fpn} kết hợp hai loại feature map này bằng cách thêm một đường đi từ trên xuống, như minh hoạ ở Hình~\ref{fig:fpn}.
+Feature Pyramid Network (FPN) \cite{lin2017fpn}
+là kiến trúc kết hợp các bản đồ đặc trưng ở nhiều
+tỉ lệ khác nhau, nhằm khai thác đồng thời thông tin
+không gian của tầng nông và thông tin ngữ nghĩa
+của tầng sâu.
 
 \begin{figure}[!htbp]
-  \centering
-  \begin{tikzpicture}[x=1cm, y=0.7cm]
-    \foreach \k/\w/\c in {0/3.0/2, 1/2.3/3, 2/1.6/4, 3/0.9/5} {
-      \draw[fill=gray!15] (-\w/2-2, \k*1.1) rectangle (\w/2-2, \k*1.1+0.6);
-      \node[font=\scriptsize] at (-2, \k*1.1+0.3) {C\c};
-      \draw[fill=blue!12] (-\w/2+2.5, \k*1.1) rectangle (\w/2+2.5, \k*1.1+0.6);
-      \node[font=\scriptsize] at (2.5, \k*1.1+0.3) {P\c};
-      \draw[-{Stealth}, black!70] (\w/2-2+0.1, \k*1.1+0.3) -- (-\w/2+2.5-0.1, \k*1.1+0.3);
-    }
-    \foreach \k in {0,1,2} {
-      \draw[-{Stealth}, black!60] (-2, \k*1.1+0.62) -- (-2, \k*1.1+1.08);
-      \draw[-{Stealth}, blue!70!black] (2.5, \k*1.1+1.08) -- (2.5, \k*1.1+0.62);
-    }
-    \node[font=\footnotesize] at (-2,-0.7) {Bottom-up (backbone)};
-    \node[font=\footnotesize] at (2.5,-0.7) {Top-down (pyramid)};
-    \node[font=\scriptsize] at (0.25,4.1) {lateral};
-  \end{tikzpicture}
-  \caption{Kiến trúc Feature Pyramid Network}
-  \label{fig:fpn}
+    \centering
+    \includegraphics[width=0.58\textwidth]{figures/fpn_architecture.png}
+    \caption{Kết nối ngang và nhánh từ trên xuống của FPN (Hình~3 trong \cite{lin2017fpn})}
+    \label{fig:fpn_architecture}
 \end{figure}
 
-Đường đi từ dưới lên (bottom-up) chính là backbone, tạo ra các feature map C2 đến C5. Trên đường đi từ trên xuống (top-down), feature map sâu được phóng to dần rồi cộng với feature map có cùng kích thước của backbone thông qua kết nối bên (lateral connection). Kết quả là một tháp đặc trưng P2 đến P5, trong đó mọi mức vừa giàu ngữ nghĩa vừa giữ được vị trí. Với ảnh X-quang răng, điều này rất quan trọng, bởi muốn thấy tổn thương thì cần chi tiết nhỏ, còn muốn biết đó là răng số mấy thì phải nhìn được cả cung hàm.
+Như minh họa ở Hình~\ref{fig:fpn_architecture},
+FPN gồm ba thành phần chính:
+\begin{itemize}
+    \item \textbf{Nhánh từ dưới lên (Bottom-up):}
+    trích xuất các bản đồ đặc trưng $C_2$ đến $C_5$
+    từ mạng trích xuất đặc trưng.
 
+    \item \textbf{Nhánh từ trên xuống (Top-down):}
+    tăng độ phân giải của các bản đồ đặc trưng
+    tầng sâu bằng phép lấy mẫu tăng (upsampling).
+
+    \item \textbf{Kết nối ngang (Lateral connection):}
+    sử dụng tích chập $1 \times 1$ để điều chỉnh
+    số kênh và kết hợp các bản đồ đặc trưng
+    có cùng độ phân giải.
+\end{itemize}
+
+Nhờ sự kết hợp này, các bản đồ đặc trưng có độ phân
+giải cao được bổ sung thông tin ngữ nghĩa từ các tầng
+sâu mà vẫn duy trì được các chi tiết không gian của
+tầng nông. Thay vì chỉ sử dụng đặc trưng ở tầng cuối
+cùng, FPN tạo ra một tập các bản đồ đặc trưng
+$P_2, P_3, P_4, P_5$ ở nhiều độ phân giải khác nhau,
+giúp mô hình phát hiện các đối tượng có kích thước
+khác nhau trên ảnh.
+
+Đối với bài toán phát hiện răng bệnh, việc giảm độ
+phân giải qua các tầng tích chập có thể làm mất những
+dấu hiệu bệnh lý nhỏ như vùng sâu răng hoặc tổn thương
+quanh chóp. FPN giúp hạn chế vấn đề này bằng cách
+kết hợp thông tin chi tiết về tổn thương với thông tin
+ngữ nghĩa về hình dạng và cấu trúc của răng. 
 \section{Faster R-CNN}
+\label{sec:faster-rcnn}
 
-Sau khi backbone và FPN đã tạo ra các feature map, mô hình phát hiện đối tượng cần dựa vào đó để tìm ra vị trí và gán nhãn cho từng đối tượng. Faster R-CNN \cite{ren2015faster} là một trong những mô hình phổ biến nhất cho việc này, và thuộc nhóm mô hình phát hiện đối tượng hai giai đoạn (two-stage). Ý tưởng chính của mô hình là trước tiên tìm ra những vùng có khả năng chứa đối tượng, sau đó mới xem xét kỹ từng vùng. Quá trình này được minh hoạ ở Hình~\ref{fig:faster-rcnn}.
+Faster R-CNN \cite{ren2015faster} là mô hình phát hiện
+đối tượng hai giai đoạn (two-stage detector). Thay vì
+trực tiếp phân loại và xác định vị trí của các đối tượng
+trên toàn bộ ảnh, mô hình trước tiên xác định những vùng
+có khả năng chứa đối tượng, sau đó phân tích từng vùng
+để dự đoán lớp và tinh chỉnh hộp giới hạn.
 
 \begin{figure}[!htbp]
-  \centering
-  \begin{tikzpicture}[node distance=0.45cm]
-    \node[blk] (img) {Ảnh};
-    \node[blk, right=of img] (bb) {ResNet-50\\+ FPN};
-    \node[blk, right=of bb] (rpn) {RPN};
-    \node[blk, right=of rpn] (roi) {RoIAlign};
-    \node[blk, right=of roi] (head) {RoI head};
-    \node[hot, right=of head, yshift=0.55cm] (cls) {Lớp};
-    \node[hot, right=of head, yshift=-0.55cm] (reg) {Hộp giới hạn};
-    \draw[arr] (img) -- (bb); \draw[arr] (bb) -- (rpn); \draw[arr] (rpn) -- (roi);
-    \draw[arr] (bb.south) to[bend right=20] (roi.south);
-    \draw[arr] (roi) -- (head); \draw[arr] (head) -- (cls.west); \draw[arr] (head) -- (reg.west);
-  \end{tikzpicture}
-  \caption{Pipeline của Faster R-CNN}
-  \label{fig:faster-rcnn}
+    \centering
+    \includegraphics[width=0.56\textwidth]
+        {figures/faster_rcnn_architecture.png}
+    \caption{Kiến trúc Faster R-CNN nguyên bản
+    (Hình~2 trong \cite{ren2015faster})}
+    \label{fig:faster-rcnn}
 \end{figure}
 
-Ở giai đoạn thứ nhất, mạng đề xuất vùng (Region Proposal Network -- RPN) đặt sẵn các anchor với nhiều kích thước và tỉ lệ khác nhau tại mỗi vị trí trên feature map. Với mỗi anchor, RPN dự đoán anchor đó có chứa đối tượng hay không và cần dịch chuyển, co giãn bao nhiêu để khớp với đối tượng. Những vùng có điểm cao nhất được giữ lại làm vùng đề xuất (Region of Interest -- RoI).
+Dựa trên kiến trúc trong Hình~\ref{fig:faster-rcnn},
+phiên bản Faster R-CNN sử dụng trong báo cáo gồm
+các thành phần chính sau:
 
-Ở giai đoạn thứ hai, do các RoI có kích thước khác nhau, phép RoIAlign cắt phần feature map ứng với mỗi RoI và đưa về cùng một kích thước cố định. Sau đó, RoI head phân loại từng vùng vào một trong các lớp đối tượng hoặc nền (background), đồng thời tinh chỉnh lại hộp giới hạn. Cuối cùng, do một đối tượng có thể được dự đoán bởi nhiều hộp gần giống nhau, thuật toán loại bỏ hộp trùng (Non-Maximum Suppression -- NMS) giữ lại hộp có điểm cao nhất và loại các hộp chồng lấn nhiều với hộp đó. Nhờ cấu trúc hai giai đoạn rõ ràng, Faster R-CNN cho độ chính xác cao và dễ dàng được bổ sung thêm các nhánh dự đoán mới trên RoI head.
+\begin{itemize}
+    \item \textbf{Mạng trích xuất đặc trưng:}
+    chuyển đổi ảnh đầu vào thành các bản đồ đặc trưng
+    đa tỉ lệ, cung cấp thông tin cho cả hai giai đoạn
+    phát hiện đối tượng.
+
+    \item \textbf{Mạng đề xuất vùng
+    (Region Proposal Network -- RPN):}
+    tại mỗi vị trí trên bản đồ đặc trưng, mô hình đặt
+    các hộp tham chiếu (anchor box) có kích thước và
+    tỉ lệ khác nhau. RPN dự đoán khả năng chứa đối
+    tượng của từng hộp và điều chỉnh tọa độ để tạo
+    ra các vùng đề xuất.
+
+    \item \textbf{Trích xuất đặc trưng vùng (RoIAlign):}
+    sử dụng tọa độ của các vùng đề xuất để lấy đặc
+    trưng tương ứng từ các bản đồ đặc trưng. Phép
+    nội suy song tuyến tính được sử dụng để đưa
+    đặc trưng của các vùng có kích thước khác nhau
+    về cùng một kích thước cố định.
+
+    \item \textbf{Đầu dự đoán (RoI Head):}
+    sử dụng đặc trưng của từng vùng để thực hiện
+    đồng thời hai nhiệm vụ: phân loại đối tượng
+    và hồi quy tọa độ hộp giới hạn.
+\end{itemize}
+
+
+\paragraph{Hồi quy hộp giới hạn.}
+
+Thay vì dự đoán trực tiếp tọa độ của hộp giới hạn,
+Faster R-CNN học các độ lệch tương đối so với hộp
+tham chiếu. Gọi $(x_a,y_a,w_a,h_a)$ là tọa độ tâm,
+chiều rộng và chiều cao của hộp tham chiếu.
+Hộp dự đoán $(x,y,w,h)$ được xác định bởi
+
+\begin{equation}
+    \begin{aligned}
+        x &= x_a + w_a t_x, \\
+        y &= y_a + h_a t_y, \\
+        w &= w_a \exp(t_w), \\
+        h &= h_a \exp(t_h),
+    \end{aligned}
+    \label{eq:bbox-regression}
+\end{equation}
+
+trong đó $(t_x,t_y,t_w,t_h)$ là các độ lệch do
+mô hình dự đoán. Cơ chế này được sử dụng ở cả RPN
+và RoI Head để tinh chỉnh vị trí và kích thước
+của hộp giới hạn.
+
+
+\paragraph{Hàm mất mát.}
+
+Faster R-CNN được huấn luyện đồng thời trên hai
+nhiệm vụ phân loại và hồi quy hộp giới hạn.
+Hàm mất mát tổng được biểu diễn bởi
+
+\begin{equation}
+    \mathcal{L}_{\mathrm{det}}
+    =
+    \underbrace{
+        \mathcal{L}_{\mathrm{RPN}}^{\mathrm{cls}}
+        + \mathcal{L}_{\mathrm{RPN}}^{\mathrm{reg}}
+    }_{\text{Giai đoạn đề xuất vùng}}
+    +
+    \underbrace{
+        \mathcal{L}_{\mathrm{RoI}}^{\mathrm{cls}}
+        + \mathcal{L}_{\mathrm{RoI}}^{\mathrm{reg}}
+    }_{\text{Giai đoạn phát hiện}},
+    \label{eq:faster-rcnn-loss}
+\end{equation}
+
+
+\paragraph{Loại bỏ các hộp giới hạn trùng lặp.}
+
+Do nhiều hộp giới hạn có thể cùng dự đoán một
+đối tượng, Faster R-CNN sử dụng thuật toán
+Non-Maximum Suppression (NMS) để loại bỏ các
+dự đoán trùng lặp. Mức độ chồng lấn giữa hai
+hộp $A$ và $B$ được đo bằng Intersection over
+Union (IoU):
+
+\begin{equation}
+    \operatorname{IoU}(A,B)
+    =
+    \frac{|A \cap B|}{|A \cup B|}.
+    \label{eq:nms-iou}
+\end{equation}
+
+NMS lần lượt giữ lại hộp có điểm tin cậy cao nhất
+và loại bỏ các hộp còn lại có IoU với hộp đó vượt
+quá một ngưỡng $\tau$ cho trước. Đầu ra cuối cùng
+của mô hình gồm các hộp giới hạn, nhãn đối tượng
+và điểm tin cậy tương ứng.
+
+
+\paragraph{Vai trò trong bài toán nghiên cứu.}
+
+Kiến trúc hai giai đoạn cho phép Faster R-CNN tập
+trung phân tích đặc trưng của từng vùng nghi ngờ
+chứa răng bệnh, thay vì dự đoán trực tiếp trên
+toàn bộ ảnh. Đồng thời, cấu trúc RoI Head cho phép
+bổ sung các nhánh dự đoán số hiệu răng bên cạnh
+nhánh phân loại bệnh, tạo cơ sở cho phương pháp
+học đa nhiệm được trình bày ở phần sau.
 
 \section{DETR và DINO}
+\label{sec:detr-dino}
 
-Faster R-CNN đại diện cho hướng tiếp cận dựa trên anchor, trong đó mô hình phải đặt sẵn rất nhiều anchor và cần thêm bước NMS để loại bỏ các dự đoán trùng lặp. Bên cạnh hướng này, những năm gần đây xuất hiện một hướng tiếp cận khác dựa trên Transformer, trong đó mô hình dự đoán trực tiếp tập các đối tượng trong ảnh. DINO, mô hình thứ hai được sử dụng trong báo cáo, thuộc hướng tiếp cận này. Để hiểu được DINO, mục này trước hết trình bày ý tưởng dự đoán tập hợp của mô hình DETR, sau đó trình bày các ý tưởng chính giúp DINO khắc phục những điểm yếu của DETR.
+Khác với Faster R-CNN sử dụng các vùng đề xuất, DETR
+tiếp cận bài toán phát hiện đối tượng dưới dạng dự đoán
+tập hợp dựa trên kiến trúc Transformer.
+DINO kế thừa và cải tiến hướng tiếp cận này nhằm tăng
+tốc độ hội tụ và cải thiện khả năng phát hiện đối tượng.
 
-\subsection{Dự đoán tập hợp và ghép cặp Hungarian}
+\subsection{DETR}
 
-DETR (DEtection TRansformer) \cite{carion2020detr} tiếp cận bài toán phát hiện đối tượng theo một cách khác. Thay vì đặt anchor rồi loại bỏ các hộp trùng, DETR xem bài toán là dự đoán một tập hợp (set prediction). Mô hình dùng một số lượng cố định các truy vấn (query), mỗi query dự đoán tối đa một đối tượng. Các query trao đổi thông tin với nhau và với feature map của ảnh thông qua cơ chế chú ý (attention) của Transformer \cite{vaswani2017attention}.
-
-Trong quá trình huấn luyện, cần xác định query nào chịu trách nhiệm cho đối tượng nào. DETR dùng thuật toán ghép cặp Hungarian \cite{kuhn1955hungarian} để ghép một-một mỗi đối tượng thật với một query, sao cho tổng chi phí ghép là nhỏ nhất, trong đó chi phí được tính từ độ sai khác về lớp và về hộp giới hạn. Những query không được ghép sẽ học cách dự đoán ``không có đối tượng''. Do mỗi đối tượng chỉ có đúng một query chịu trách nhiệm, mô hình không cần anchor và không cần NMS. Tuy nhiên, DETR hội tụ rất chậm và gặp khó khăn với các đối tượng nhỏ.
-
-\subsection{Các ý tưởng chính của DINO}
-
-DINO (DETR with Improved deNoising anchOr boxes) \cite{zhang2023dino} kế thừa cách tiếp cận của DETR và khắc phục các điểm yếu trên bằng một số ý tưởng chính. Pipeline của DINO được minh hoạ ở Hình~\ref{fig:dino}.
-
-\begin{figure}[!htbp]
-  \centering
-  \begin{tikzpicture}[node distance=0.45cm]
-    \node[blk] (img) {Ảnh};
-    \node[blk, right=of img] (bb) {ResNet-50\\4 tỉ lệ};
-    \node[blk, right=of bb] (enc) {Encoder\\$\times 6$};
-    \node[blk, right=of enc] (qs) {Chọn\\query};
-    \node[blk, right=of qs] (dec) {Decoder\\$\times 6$};
-    \node[hot, right=of dec] (out) {Lớp và\\hộp giới hạn};
-    \draw[arr] (img) -- (bb); \draw[arr] (bb) -- (enc); \draw[arr] (enc) -- (qs);
-    \draw[arr] (qs) -- (dec); \draw[arr] (dec) -- (out);
-  \end{tikzpicture}
-  \caption{Pipeline của DINO}
-  \label{fig:dino}
-\end{figure}
-
-Ảnh được đưa qua backbone ResNet-50 để lấy feature map ở bốn tỉ lệ, sau đó được đưa vào bộ mã hoá (encoder) gồm sáu tầng. Thay vì cho mỗi vị trí chú ý tới toàn bộ ảnh, vốn rất tốn kém với feature map độ phân giải cao, DINO dùng cơ chế chú ý biến dạng (deformable attention) \cite{zhu2021deformable}, trong đó mỗi vị trí chỉ lấy mẫu một vài điểm quanh vị trí tham chiếu và mô hình tự học vị trí của các điểm này. Tiếp theo, những vị trí có điểm cao nhất ở đầu ra của encoder được chọn để khởi tạo vị trí ban đầu cho các query, nhờ đó các query bắt đầu từ gần đối tượng thay vì từ các giá trị cố định. Bộ giải mã (decoder) gồm sáu tầng sau đó tinh chỉnh dần các hộp giới hạn qua từng tầng.
-
-Ý tưởng quan trọng nhất của DINO là học khử nhiễu có đối chứng (contrastive denoising). Khi huấn luyện, mô hình được đưa thêm các hộp giới hạn được tạo bằng cách làm nhiễu hộp thật. Với những hộp nhiễu ít, mô hình phải khôi phục lại hộp thật, còn với những hộp nhiễu nhiều, mô hình phải dự đoán là không có đối tượng. Do đáp án của các hộp nhiễu đã biết trước, phần học này không phụ thuộc vào kết quả ghép cặp Hungarian, giúp quá trình huấn luyện ổn định và hội tụ nhanh hơn, đồng thời giúp mô hình hạn chế dự đoán trùng lặp.
-
-\section{Phương pháp đề xuất}
-
-Các mục trên đã trình bày những mô hình và kỹ thuật được dùng làm nền tảng. Tuy nhiên, những mô hình này được thiết kế cho bài toán phát hiện đối tượng thông thường, nên chưa thể áp dụng trực tiếp cho bài toán có ba nhãn của báo cáo. Mục này trình bày cách nhóm điều chỉnh các mô hình trên cho phù hợp với bài toán. Trước hết, mục trình bày ý tưởng chung của việc dự đoán đồng thời ba nhãn Q, N, D. Tiếp theo là cách áp dụng ý tưởng này lần lượt cho Faster R-CNN và cho DINO-R50.
-
-\subsection{Tổng quan}
-
-Cả Faster R-CNN và DINO đều được thiết kế để gán một nhãn cho mỗi đối tượng, trong khi bài toán yêu cầu ba nhãn Q, N, D cho mỗi răng bệnh. Một cách làm đơn giản là gộp ba nhãn thành một nhãn duy nhất với $4 \times 8 \times 4 = 128$ lớp, nhưng khi đó mỗi lớp chỉ có rất ít mẫu. Thay vào đó, nhóm giữ nguyên phần phát hiện đối tượng của mỗi mô hình với nhãn chính là bệnh D, rồi thêm hai nhánh phân loại cho Q và N. Việc tách Q và N thay vì phân loại trực tiếp 32 số hiệu FDI giúp mỗi lớp có nhiều mẫu hơn, đồng thời phù hợp với phép lật ngang ảnh, khi chỉ có Q bị thay đổi còn N giữ nguyên. Ở bước dự đoán, Q và N được ghép lại thành số hiệu FDI, và cả ba nhãn dùng chung một điểm tin cậy là điểm của bệnh D.
-
-\subsection{Faster R-CNN Q/N/D}
-
-Mô hình Faster R-CNN Q/N/D được xây dựng từ Faster R-CNN với backbone ResNet-50 và FPN theo cài đặt của thư viện torchvision. Chỉ có backbone ResNet-50 được khởi tạo từ trọng số đã huấn luyện trên ImageNet, còn FPN, RPN và RoI head được khởi tạo ngẫu nhiên, nhờ đó mô hình không thừa hưởng kiến thức phát hiện đối tượng từ một bộ dữ liệu phát hiện khác như COCO \cite{lin2014coco}. Ba giai đoạn cuối của backbone được huấn luyện cùng phần còn lại của mô hình. Nhóm giữ nguyên cấu trúc RPN và RoI head của mô hình gốc, trong đó nhánh phân loại có bốn lớp bệnh và một lớp nền. Bên cạnh đó, hai nhánh phân loại mới được thêm vào, gồm nhánh Q với bốn lớp và nhánh N với tám lớp, như minh hoạ ở Hình~\ref{fig:frcnn-qnd}. Cả ba nhánh dùng chung đặc trưng của cùng một RoI.
+DETR (DEtection TRansformer) \cite{carion2020detr}
+là mô hình phát hiện đối tượng đầu cuối, không cần
+mạng đề xuất vùng hay thuật toán NMS.
 
 \begin{figure}[!htbp]
-  \centering
-  \begin{tikzpicture}[node distance=0.45cm]
-    \node[blk] (img) {Ảnh};
-    \node[blk, right=of img] (bb) {ResNet-50-FPN\\(ImageNet)};
-    \node[blk, right=of bb] (rpn) {RPN};
-    \node[blk, right=of rpn] (roi) {RoIAlign\\+ RoI head};
-    \node[hot, right=0.9cm of roi, yshift=1.05cm] (d) {Nhánh D (4 lớp) + hộp};
-    \node[hot, right=0.9cm of roi] (q) {Nhánh Q (4 lớp)};
-    \node[hot, right=0.9cm of roi, yshift=-1.05cm] (n) {Nhánh N (8 lớp)};
-    \draw[arr] (img) -- (bb); \draw[arr] (bb) -- (rpn); \draw[arr] (rpn) -- (roi);
-    \draw[arr] (roi.east) -- (d.west); \draw[arr] (roi.east) -- (q.west); \draw[arr] (roi.east) -- (n.west);
-  \end{tikzpicture}
-  \caption{Pipeline của Faster R-CNN Q/N/D}
-  \label{fig:frcnn-qnd}
+    \centering
+    \includegraphics[width=\textwidth]
+        {figures/detr_architecture.png}
+    \caption{Kiến trúc DETR
+    (Hình~2 trong \cite{carion2020detr})}
+    \label{fig:detr}
 \end{figure}
 
-Mô hình được huấn luyện theo hướng học đa nhiệm (multi-task learning). Hàm mất mát tổng gồm các hàm mất mát gốc của RPN và RoI head, cộng thêm hàm mất mát entropy chéo (cross-entropy) của nhánh Q và nhánh N. Hai hàm mất mát mới chỉ được tính trên những RoI được gán với một răng bệnh thật, bởi các vùng nền không có phần tư hàm hay số răng. Ở bước dự đoán, các hộp được lọc bằng NMS riêng cho từng bệnh và mỗi ảnh giữ tối đa 100 hộp. Nhãn Q và N của mỗi hộp được lấy từ chính RoI đã sinh ra hộp đó, nhờ vậy ba nhãn luôn thuộc về cùng một chiếc răng.
+Kiến trúc DETR gồm bốn thành phần chính:
 
-\subsection{DINO-R50 Q/N/D}
+\begin{itemize}
+    \item \textbf{Mạng trích xuất đặc trưng:}
+    chuyển đổi ảnh thành bản đồ đặc trưng, sau đó
+    chuyển thành chuỗi vector và bổ sung thông tin vị trí.
 
-Mô hình DINO-R50 Q/N/D được cài đặt bằng thư viện MMDetection, giữ nguyên kiến trúc DINO với backbone ResNet-50, feature map bốn tỉ lệ, sáu tầng encoder và sáu tầng decoder, nhưng giảm số query từ 900 xuống 300 do mỗi ảnh chỉ có tối đa khoảng 20 răng bệnh. Tương tự Faster R-CNN, chỉ backbone được khởi tạo từ trọng số ImageNet, còn encoder, decoder và các nhánh dự đoán được khởi tạo ngẫu nhiên. Lớp chính của mô hình là bệnh D. Hai nhánh Q và N được thêm vào trên đầu ra của decoder cuối cùng, như minh hoạ ở Hình~\ref{fig:dino-qnd}.
+    \item \textbf{Bộ mã hóa (Encoder):}
+    khai thác mối quan hệ giữa các vùng ảnh thông qua
+    cơ chế tự chú ý (self-attention).
+
+    \item \textbf{Bộ giải mã (Decoder):}
+    sử dụng các truy vấn đối tượng (object query)
+    để tìm kiếm và khai thác đặc trưng tương ứng
+    với các đối tượng trên ảnh.
+
+    \item \textbf{Đầu dự đoán:}
+    dự đoán lớp đối tượng và tọa độ hộp giới hạn
+    từ đặc trưng đầu ra của mỗi truy vấn.
+\end{itemize}
+
+\paragraph{Cơ chế chú ý.}
+
+Transformer sử dụng cơ chế chú ý
+\cite{vaswani2017attention} để tổng hợp thông tin
+dựa trên mức độ liên quan giữa các phần tử:
+
+\begin{equation}
+    \operatorname{Attention}(Q,K,V)
+    =
+    \operatorname{softmax}
+    \left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
+\end{equation}
+
+trong đó $Q$, $K$, $V$ lần lượt là các ma trận
+truy vấn, khóa và giá trị, còn $d_k$ là số chiều
+của vector khóa. Cơ chế này cho phép mô hình
+khai thác thông tin ngữ cảnh trên toàn bộ ảnh.
+
+\paragraph{Dự đoán tập hợp và ghép cặp Hungarian.}
+
+DETR sử dụng $N$ truy vấn để tạo ra $N$ dự đoán.
+Trong quá trình huấn luyện, thuật toán Hungarian
+\cite{kuhn1955hungarian} thực hiện ghép cặp một-một
+giữa $M$ đối tượng thật và các dự đoán ($M \leq N$)
+sao cho tổng chi phí ghép là nhỏ nhất:
+
+\begin{equation}
+    \hat{\sigma}
+    =
+    \arg\min_{\sigma}
+    \sum_{i=1}^{M}
+    \mathcal{C}(y_i,\hat{y}_{\sigma(i)}),
+\end{equation}
+
+trong đó $\sigma$ là ánh xạ đơn ánh và
+$\mathcal{C}$ là chi phí ghép, được tính dựa trên
+sai lệch về nhãn lớp và hộp giới hạn.
+
+Những truy vấn không được ghép sẽ học cách dự đoán
+lớp ``không có đối tượng''. Cơ chế này hạn chế các
+dự đoán trùng lặp mà không cần sử dụng NMS.
+Tuy nhiên, DETR nguyên bản có tốc độ hội tụ chậm
+và gặp khó khăn khi phát hiện các đối tượng nhỏ.
+
+
+\subsection{DINO}
+
+DINO (DETR with Improved deNoising anchOr boxes)
+\cite{zhang2023dino} kế thừa kiến trúc DETR,
+đồng thời sử dụng đặc trưng đa tỉ lệ và cải tiến
+quá trình khởi tạo truy vấn, huấn luyện và hồi quy
+hộp giới hạn.
 
 \begin{figure}[!htbp]
-  \centering
-  \begin{tikzpicture}[node distance=0.45cm]
-    \node[blk] (img) {Ảnh};
-    \node[blk, right=of img] (bb) {ResNet-50};
-    \node[blk, right=of bb] (enc) {Encoder\\$\times 6$};
-    \node[blk, right=of enc] (qs) {300\\query};
-    \node[blk, right=of qs] (dec) {Decoder\\$\times 6$};
-    \node[hot, right=0.9cm of dec, yshift=1.05cm] (d) {D (4 lớp) + hộp};
-    \node[hot, right=0.9cm of dec] (q) {Q (4 lớp)};
-    \node[hot, right=0.9cm of dec, yshift=-1.05cm] (n) {N (8 lớp)};
-    \draw[arr] (img) -- (bb); \draw[arr] (bb) -- (enc); \draw[arr] (enc) -- (qs); \draw[arr] (qs) -- (dec);
-    \draw[arr] (dec.east) -- (d.west); \draw[arr] (dec.east) -- (q.west); \draw[arr] (dec.east) -- (n.west);
-  \end{tikzpicture}
-  \caption{Pipeline của DINO-R50 Q/N/D}
-  \label{fig:dino-qnd}
+    \centering
+    \includegraphics[width=\textwidth]
+        {figures/dino_architecture.png}
+    \caption{Kiến trúc DINO
+    (Hình~2 trong \cite{zhang2023dino})}
+    \label{fig:dino}
 \end{figure}
 
-Khi huấn luyện, phép ghép cặp Hungarian vẫn chỉ dựa trên bệnh và hộp giới hạn như DINO gốc. Sau khi có kết quả ghép, nhánh Q và nhánh N được huấn luyện bằng hàm mất mát entropy chéo trên những query đã được ghép với một răng bệnh, còn các query dùng cho phần khử nhiễu không tham gia. Ở bước dự đoán, mỗi query chỉ giữ lại một bệnh có xác suất cao nhất, nhờ đó một chiếc răng không bị lặp lại với nhiều bệnh khác nhau. Các query sau đó được xếp theo điểm của bệnh này và được giữ lại toàn bộ mà không cần NMS, còn nhãn Q và N của mỗi dự đoán là lớp có xác suất cao nhất ở hai nhánh của query tương ứng.
+\paragraph{Cơ chế chú ý biến dạng.}
 
+Thay vì tính toán mức độ chú ý tại toàn bộ các vị trí
+trên bản đồ đặc trưng, DINO kế thừa cơ chế chú ý
+biến dạng (deformable attention) từ Deformable DETR
+\cite{zhu2021deformable}, chỉ lấy mẫu tại một số
+điểm quanh vị trí tham chiếu.
+
+Ở dạng giản lược, cơ chế này được biểu diễn bởi
+
+\begin{equation}
+    \operatorname{DA}(q,p,X)
+    =
+    \sum_{k=1}^{K}
+    A_k X(p+\Delta p_k),
+\end{equation}
+
+trong đó $p$ là vị trí tham chiếu, $\Delta p_k$
+là độ lệch của điểm lấy mẫu và $A_k$ là trọng số
+chú ý. Các độ lệch và trọng số được xác định
+từ truy vấn $q$. Cơ chế này giúp giảm chi phí tính toán và khai thác
+hiệu quả hơn các bản đồ đặc trưng đa tỉ lệ.
+
+\paragraph{Các cải tiến chính của DINO.}
+
+\begin{itemize}
+    \item \textbf{Lựa chọn truy vấn hỗn hợp:} khởi tạo hộp tham chiếu
+    từ các dự đoán có điểm cao của bộ mã hóa,
+    trong khi nội dung truy vấn vẫn được học.
+
+    \item \textbf{Khử nhiễu có đối chứng:} tạo các truy vấn dương
+    và âm từ hộp giới hạn thật để mô hình học cách
+    khôi phục đối tượng và loại bỏ dự đoán sai.
+
+    \item \textbf{Cơ chế nhìn trước hai bước:}
+    sử dụng gradient từ tầng giải mã tiếp theo để
+    cải thiện quá trình tinh chỉnh hộp giới hạn
+    của tầng trước.
+\end{itemize}
+
+\paragraph{Hàm mất mát.}
+
+Hàm mất mát tổng quát của DINO được biểu diễn bởi
+
+\begin{equation}
+    \mathcal{L}_{\mathrm{DINO}}
+    =
+    \mathcal{L}_{\mathrm{match}}
+    + \mathcal{L}_{\mathrm{dn}}
+    + \mathcal{L}_{\mathrm{aux}},
+\end{equation}
+
+trong đó $\mathcal{L}_{\mathrm{match}}$ là mất mát
+phát hiện dựa trên ghép cặp Hungarian,
+$\mathcal{L}_{\mathrm{dn}}$ là mất mát khử nhiễu
+và $\mathcal{L}_{\mathrm{aux}}$ là các thành phần
+mất mát phụ.
+
+Đối với bài toán nghiên cứu, đặc trưng đa tỉ lệ
+giúp DINO khai thác các dấu hiệu bệnh lý nhỏ,
+trong khi cơ chế chú ý cho phép mô hình tận dụng
+thông tin về vị trí tương đối giữa các răng và
+cấu trúc cung hàm.
+
+\section{Điều chỉnh kiến trúc mô hình cho bài toán nha khoa}
+
+Khác với bài toán phát hiện đối tượng thông thường,
+mỗi răng bệnh trong bài toán nghiên cứu cần được gán
+đồng thời ba nhãn Q, N và D. Việc gộp ba nhãn thành
+$4 \times 8 \times 4 = 128$ nhãn riêng biệt khiến số lượng mẫu
+của nhiều lớp trở nên hạn chế.
+
+Do đó, nhóm giữ nguyên nhánh phát hiện đối tượng
+với nhãn chính là bệnh D, đồng thời bổ sung hai
+nhánh phân loại Q và N sử dụng chung đặc trưng
+của đối tượng.
+
+Hai mô hình được huấn luyện theo hướng học đa nhiệm với hàm mất mát tổng quát:
+
+\begin{equation}
+    \mathcal{L}
+    = \mathcal{L}_{\mathrm{det}}
+    + \lambda_Q \mathcal{L}_Q
+    + \lambda_N \mathcal{L}_N,
+    \label{eq:multitask-loss}
+\end{equation}
+
+trong đó $\mathcal{L}_{\mathrm{det}}$ là hàm mất mát
+của mô hình phát hiện đối tượng,
+$\mathcal{L}_Q$ và $\mathcal{L}_N$ là hàm mất mát
+entropy chéo của hai nhánh bổ sung, còn $\lambda_Q$
+và $\lambda_N$ là các trọng số tương ứng.
+
+\textbf{Đối với Faster R-CNN}, hai nhánh phân loại
+Q (4 lớp) và N (8 lớp) được bổ sung vào RoI Head,
+sử dụng chung đặc trưng với nhánh phân loại bệnh
+và hồi quy hộp giới hạn.
+
+Hàm mất mát của hai nhánh Q và N chỉ được tính
+trên các RoI dương. Trong quá trình suy luận,
+các hộp giới hạn được lọc bằng NMS theo từng bệnh,
+đồng thời giữ lại nhãn Q và N của RoI tương ứng.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=0.45cm]
+        \node[blk] (img) {Ảnh};
+        \node[blk, right=of img] (bb) {ResNet-50\\+ FPN};
+        \node[blk, right=of bb] (rpn) {RPN};
+        \node[blk, right=of rpn] (roi) {RoIAlign\\+ RoI Head};
+
+        \node[hot, right=0.9cm of roi, yshift=1.05cm]
+            (d) {Nhánh D + hộp};
+        \node[hot, right=0.9cm of roi]
+            (q) {Nhánh Q (4 lớp)};
+        \node[hot, right=0.9cm of roi, yshift=-1.05cm]
+            (n) {Nhánh N (8 lớp)};
+
+        \draw[arr] (img) -- (bb);
+        \draw[arr] (bb) -- (rpn);
+        \draw[arr] (rpn) -- (roi);
+        \draw[arr] (bb.south) to[bend right=25] (roi.south);
+
+        \draw[arr] (roi.east) -- (d.west);
+        \draw[arr] (roi.east) -- (q.west);
+        \draw[arr] (roi.east) -- (n.west);
+    \end{tikzpicture}
+    \caption{Kiến trúc Faster R-CNN sau khi bổ sung
+    hai nhánh dự đoán Q và N}
+    \label{fig:frcnn-qnd}
+\end{figure}
+
+\textbf{Đối với DINO-R50}, hai nhánh phân loại
+Q và N được bổ sung trên đầu ra của tầng giải mã
+cuối cùng. Kiến trúc giữ nguyên sáu tầng mã hóa,
+sáu tầng giải mã và sử dụng 300 truy vấn đối tượng.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[node distance=0.45cm]
+        \node[blk] (img) {Ảnh};
+        \node[blk, right=of img] (bb) {ResNet-50};
+        \node[blk, right=of bb] (enc) {Encoder\\$\times 6$};
+        \node[blk, right=of enc] (qs) {300\\query};
+        \node[blk, right=of qs] (dec) {Decoder\\$\times 6$};
+
+        \node[hot, right=0.9cm of dec, yshift=1.05cm]
+            (d) {Nhánh D + hộp};
+        \node[hot, right=0.9cm of dec]
+            (q) {Nhánh Q (4 lớp)};
+        \node[hot, right=0.9cm of dec, yshift=-1.05cm]
+            (n) {Nhánh N (8 lớp)};
+
+        \draw[arr] (img) -- (bb);
+        \draw[arr] (bb) -- (enc);
+        \draw[arr] (enc) -- (qs);
+        \draw[arr] (qs) -- (dec);
+        \draw[arr] (enc.south) to[bend right=25] (dec.south);
+
+        \draw[arr] (dec.east) -- (d.west);
+        \draw[arr] (dec.east) -- (q.west);
+        \draw[arr] (dec.east) -- (n.west);
+    \end{tikzpicture}
+    \caption{Kiến trúc DINO-R50 sau khi bổ sung
+    hai nhánh dự đoán Q và N}
+    \label{fig:dino-qnd}
+\end{figure}
+
+Quá trình ghép cặp Hungarian vẫn dựa trên nhãn bệnh
+và hộp giới hạn. Hàm mất mát của hai nhánh Q và N
+chỉ được tính trên các truy vấn đã ghép với đối tượng
+thật, không bao gồm các truy vấn khử nhiễu.
+Khi suy luận, mỗi truy vấn giữ lại bệnh có điểm
+cao nhất mà không sử dụng NMS.
+
+
+Đầu ra cuối cùng của mỗi răng bệnh được biểu diễn bởi
+
+\begin{equation}
+    \hat{y}_i =
+    (\hat{b}_i,\hat{q}_i,\hat{n}_i,\hat{d}_i,s_i),
+\end{equation}
+
+trong đó $\hat{b}_i$ là hộp giới hạn,
+$\hat{q}_i$, $\hat{n}_i$, $\hat{d}_i$ là ba nhãn
+dự đoán và $s_i$ là điểm tin cậy của nhánh bệnh D.
 
 \section{Tăng cường dữ liệu cho ảnh X-quang}
 \label{sec:aug}
 
-Như đã phân tích ở Chương~\ref{chap:bai-toan}, dữ liệu có đầy đủ nhãn của bài toán chỉ gồm vài trăm ảnh và mất cân bằng mạnh giữa các bệnh. Với lượng dữ liệu ít như vậy, mô hình rất dễ ghi nhớ các ảnh huấn luyện thay vì học được những đặc điểm chung của từng bệnh. Tăng cường dữ liệu (data augmentation) \cite{shorten2019survey} là cách đơn giản và hiệu quả để khắc phục vấn đề này, bằng cách tạo ra những biến thể mới của dữ liệu huấn luyện. Mục này trước hết nêu các nguyên tắc mà nhóm đặt ra khi lựa chọn phép tăng cường cho ảnh X-quang nha khoa. Tiếp theo, mục trình bày hai mức tăng cường được sử dụng, gồm tăng cường hình học cơ bản được áp dụng ngẫu nhiên trong lúc huấn luyện, và domain augmentation bằng cách ghép răng để tạo ra một bộ dữ liệu huấn luyện mở rộng. Cuối cùng là kỹ thuật Repeat Factor Sampling nhằm giảm mất cân bằng giữa các bệnh.
+Như đã trình bày ở Chương~\ref{chap:bai-toan},
+bộ dữ liệu DENTEX có hai hạn chế chính là số lượng
+ảnh được gán nhãn còn ít và sự mất cân bằng giữa
+các lớp bệnh. Để giải quyết những hạn chế này,
+nhóm sử dụng các phương pháp tăng cường dữ liệu
+(data augmentation) \cite{shorten2019survey}
+kết hợp với kỹ thuật lấy mẫu lại.
 
-\subsection{Nguyên tắc}
+Khác với ảnh tự nhiên, ảnh X-quang toàn cảnh có
+cấu trúc giải phẫu đặc trưng và số hiệu răng phụ
+thuộc vào vị trí trên cung hàm. Do đó, các phép
+tăng cường cần đảm bảo tính hợp lý về mặt giải
+phẫu và tính chính xác của các nhãn Q, N, D.
 
-Khác với ảnh tự nhiên, ảnh X-quang toàn cảnh có một bố cục giải phẫu cố định, và nhãn của mỗi răng lại phụ thuộc vào vị trí của răng đó trên ảnh. Vì vậy, với bài toán của báo cáo, mọi phép tăng cường phải giữ đúng nhãn Q, N, D và giữ đúng cấu trúc giải phẫu của cung hàm. Từ yêu cầu này, nhóm đặt ra một số nguyên tắc. Lật ngang được phép nhưng phải đổi nhãn phần tư hàm. Lật dọc và xoay với góc lớn không được dùng, bởi chúng đảo vị trí hàm trên và hàm dưới, tạo ra những ảnh không thể có trong thực tế. Các phép như ghép nhiều ảnh (mosaic), trộn ảnh (mixup) hay xoá ngẫu nhiên một vùng ảnh (cutout) cũng không được dùng, vì chúng phá vỡ bố cục của cung hàm vốn cần cho việc đánh số răng, hoặc có thể xoá mất những tổn thương nhỏ. Tương tự, phép dán ngẫu nhiên đối tượng từ ảnh này sang ảnh khác (copy-paste) chỉ được dùng khi chiếc răng được dán vào đúng vị trí giải phẫu của nó. Các phép tăng cường chỉ được áp dụng trên tập train, còn tập validation và test luôn được giữ nguyên.
 
 \subsection{Tăng cường hình học cơ bản}
 \label{sec:aug-co-ban}
 
-Mức tăng cường thứ nhất gồm các phép biến đổi hình học được áp dụng ngẫu nhiên mỗi khi một ảnh được đưa vào mô hình trong lúc huấn luyện, nên mỗi epoch mô hình thấy một phiên bản khác nhau của cùng một ảnh. Các phép biến đổi và tham số được tóm tắt trong Bảng~\ref{tab:aug} và minh hoạ ở Hình~\ref{fig:aug-hinh-hoc}. Cùng một bộ tham số được dùng cho cả hai mô hình, chỉ khác ở kích thước ảnh cuối cùng do hai mô hình làm việc ở độ phân giải khác nhau.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Các phép tăng cường hình học cơ bản và tham số}
-  \label{tab:aug}
-  \small
-  \begin{tabular}{p{3.6cm}p{8.0cm}c}
-    \toprule
-    Phép biến đổi & Tham số & Xác suất \\
-    \midrule
-    Lật ngang & Đổi Q1 với Q2, Q3 với Q4; giữ nguyên số răng và bệnh & 0,5 \\
-    Cắt ngẫu nhiên & Thu ảnh về cạnh ngắn 320, 384 hoặc 448 điểm ảnh, chọn vùng có cạnh từ 320 đến 512 điểm ảnh ở thang đó & 0,5 \\
-    Thay đổi kích thước & Cạnh ngắn chọn ngẫu nhiên trong \{600, 700, 800\} với Faster R-CNN và \{384, 448, 512\} với DINO-R50 & 1 \\
-    Xoay và shear & Xoay $\pm 8^\circ$, shear theo chiều ngang $\pm 6^\circ$ quanh tâm ảnh & 0,5 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Phép lật ngang mô phỏng tính gần đối xứng giữa hai bên cung hàm. Chẳng hạn, ở Hình~\ref{fig:aug-hinh-hoc}b, sau khi lật, răng 46 nằm ở vị trí của răng 36, nên nhãn phần tư hàm được đổi theo trong khi số răng và bệnh giữ nguyên. Phép cắt ngẫu nhiên buộc mô hình nhìn thấy từng phần của cung hàm ở nhiều tỉ lệ khác nhau, đồng thời làm tăng kích thước tương đối của các chiếc răng. Phép xoay và shear với góc nhỏ mô phỏng tư thế đầu khác nhau của bệnh nhân khi chụp. Sau khi cắt, xoay hoặc shear, hộp giới hạn mới là hộp nhỏ nhất bao bốn góc của hộp cũ sau biến đổi, được cắt theo biên của ảnh, và những hộp không còn nằm trong ảnh bị loại bỏ. Nhóm không sử dụng các phép tăng cường cường độ như thay đổi độ sáng, độ tương phản hay thêm nhiễu.
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\textwidth]{tang_cuong_hinh_hoc}
-  \caption{Minh hoạ tăng cường hình học cơ bản trên một ảnh của tập train: ảnh gốc, lật ngang có đổi phần tư hàm, cắt ngẫu nhiên, xoay và shear. Số trên mỗi hộp là số hiệu FDI, màu của hộp ứng với bệnh}
-  \label{fig:aug-hinh-hoc}
-\end{figure}
-
-\subsection{Domain augmentation bằng ghép răng}
-\label{sec:aug-domain}
-
-Tăng cường hình học cơ bản tạo ra nhiều biến thể của mỗi ảnh nhưng không tạo thêm được tổn thương mới, nên số mẫu của các bệnh hiếm như Periapical Lesion vẫn rất ít. Để khắc phục điều này, mức tăng cường thứ hai tạo ra những ảnh huấn luyện mới bằng cách lấy một chiếc răng bệnh thật trên ảnh này rồi ghép vào đúng vị trí răng tương ứng trên một ảnh khác. Do được thiết kế dựa trên đặc thù của ảnh X-quang nha khoa và hệ đánh số FDI, nhóm gọi đây là domain augmentation. Bộ dữ liệu mở rộng được tạo một lần trước khi huấn luyện, gồm ba nhánh như minh hoạ ở Hình~\ref{fig:aug-domain-nhanh}.
-
-\begin{figure}[!htbp]
-  \centering
-  \begin{tikzpicture}[node distance=0.5cm]
-    \node[blk] (src) {Tập train gốc\\704 ảnh};
-    \node[blk, right=1.3cm of src] (b) {\texttt{basic\_aug}: lật, cắt\\400 ảnh};
-    \node[blk, above=0.35cm of b] (a) {\texttt{no\_aug}: giữ nguyên\\704 ảnh};
-    \node[blk, below=0.35cm of b] (c) {\texttt{domain\_aug}: ghép răng\\200 ảnh};
-    \node[hot, right=1.3cm of b] (out) {Tập train mở rộng\\1.304 ảnh};
-    \draw[arr] (src.east) -- (a.west); \draw[arr] (src.east) -- (b.west); \draw[arr] (src.east) -- (c.west);
-    \draw[arr] (a.east) -- (out.west); \draw[arr] (b.east) -- (out.west); \draw[arr] (c.east) -- (out.west);
-  \end{tikzpicture}
-  \caption{Ba nhánh của bộ dữ liệu huấn luyện mở rộng}
-  \label{fig:aug-domain-nhanh}
-\end{figure}
-
-Nhánh \texttt{no\_aug} gồm toàn bộ 704 ảnh train gốc, sau khi đã loại ảnh trùng với tập test. Nhánh \texttt{basic\_aug} gồm 400 ảnh được tạo sẵn bằng lật ngang và cắt ngẫu nhiên theo cách tương tự Mục~\ref{sec:aug-co-ban}, trong đó mỗi ảnh có ít nhất một phép biến đổi và được lưu ở độ phân giải gốc. Với nhánh này, polygon của mỗi chiếc răng được cắt theo vùng ảnh giữ lại, và nhãn của những chiếc răng còn lại dưới 50\% diện tích bị loại bỏ. Nhánh \texttt{domain\_aug} gồm 200 ảnh được tạo bằng cách ghép răng qua bốn bước sau.
+Tăng cường hình học nhằm tạo ra các biến thể khác
+nhau của cùng một ảnh, giúp mô hình giảm sự phụ
+thuộc vào kích thước, vị trí và hướng của đối
+tượng. Các phép biến đổi được sử dụng bao gồm:
 
 \begin{itemize}
-  \item \textbf{Xây dựng tooth bank.} Mọi chiếc răng bệnh trên các ảnh train được cắt ra theo đúng polygon do bác sĩ khoanh, rồi được lưu lại cùng với bệnh và số hiệu FDI của chiếc răng đó. Tooth bank chỉ được xây dựng từ tập train, không bao giờ dùng ảnh của tập validation hay test.
-  \item \textbf{Ghép răng.} Trên mỗi ảnh đích, từ một đến ba chiếc răng bệnh đã được gán nhãn được thay bằng những chiếc răng lấy từ ngân hàng của một ảnh khác. Răng được ghép phải có cùng số hiệu FDI với răng bị thay, hoặc là răng đối xứng ở bên kia cung hàm, chẳng hạn 36 và 46, khi đó răng được lật ngang trước khi ghép. Răng không bao giờ được lấy từ hàm đối diện, và răng mọc ngầm chỉ được ghép vào vị trí răng khôn. Bệnh của răng được ghép có thể khác bệnh của răng bị thay, và răng nguồn được chọn với xác suất tỉ lệ nghịch với tần suất của bệnh, nên các bệnh hiếm được ưu tiên. Chiếc răng được co giãn, căn chỉnh theo răng đích, khớp độ sáng với vùng xung quanh rồi được hoà trộn ở đường biên. Hộp giới hạn, polygon và bệnh của răng đích được cập nhật theo chiếc răng vừa ghép, còn số hiệu FDI được giữ nguyên.
-  \item \textbf{Kiểm tra chất lượng.} Với mỗi ảnh ghép, nhóm tính một seam score bằng cách so sánh độ lớn gradient trên đường biên của vùng ghép với gradient ở hai vành mỏng ngay bên trong và bên ngoài đường biên đó. Giá trị xấp xỉ 1 cho thấy đường nối gần như không nhìn thấy được. Những ảnh có seam score lớn hơn 2,5 bị loại bỏ.
-  \item \textbf{Chọn ảnh.} Mỗi ảnh ghép được gán một rarity score, bằng tổng rarity của các bệnh được ghép, trong đó rarity của bệnh $c$ là $N / (4 N_c)$, với $N$ là tổng số nhãn và $N_c$ là số nhãn của bệnh $c$ trên tập train gốc. Nhóm chọn 200 ảnh có rarity score cao nhất, với tối đa một ảnh ghép từ mỗi ảnh gốc.
+    \item \textbf{Lật ngang:} khai thác tính đối
+    xứng của cung hàm. Khi lật ảnh, nhãn phần tư
+    hàm được hoán đổi $Q_1 \leftrightarrow Q_2$
+    và $Q_3 \leftrightarrow Q_4$, trong khi nhãn
+    N và D được giữ nguyên.
+
+    \item \textbf{Cắt ảnh và thay đổi kích thước:}
+    giúp mô hình tiếp cận các đối tượng ở nhiều
+    tỉ lệ và phạm vi quan sát khác nhau.
+
+    \item \textbf{Xoay và biến dạng xiên (shear):}
+    mô phỏng sự thay đổi nhỏ về tư thế của bệnh
+    nhân trong quá trình chụp X-quang.
 \end{itemize}
 
-Hình~\ref{fig:aug-domain} minh hoạ ba ví dụ ghép răng lấy từ báo cáo kiểm tra chất lượng của bộ dữ liệu. Mỗi hàng gồm chiếc răng nguồn trong tooth bank kèm bệnh của nó, vùng răng đích trên ảnh gốc trước khi ghép (polygon màu xanh), cùng vùng đó sau khi ghép kèm seam score, và toàn bộ ảnh đã ghép với các hộp giới hạn của những chiếc răng bị thay. Có thể thấy chiếc răng ghép vào khớp khá tốt với hình dạng và độ sáng xung quanh, với seam score chỉ khoảng 0,96 đến 1,03. Trong ví dụ thứ hai, chiếc răng nguồn được lật ngang trước khi ghép vì nó lấy từ răng đối xứng ở bên kia cung hàm. Nhánh \texttt{domain\_aug} chứa 597 nhãn được tạo ra bằng cách ghép, phần lớn trong số đó biến một chiếc răng Caries thành Periapical Lesion hoặc Deep Caries, nhờ vậy số mẫu của hai bệnh hiếm này tăng lên đáng kể. Tuy nhiên, các mẫu mới thực chất chỉ là những tổn thương có sẵn được đặt vào vị trí mới, trong đó có chiếc răng nguồn được dùng lại tới 34 lần. Vì vậy, kỹ thuật này làm tăng số lần mô hình thấy các bệnh hiếm, nhưng không làm tăng sự đa dạng thực sự của các tổn thương. Khi huấn luyện trên bộ dữ liệu mở rộng, các phép tăng cường hình học cơ bản ở Mục~\ref{sec:aug-co-ban} vẫn tiếp tục được áp dụng ngẫu nhiên lên cả ba nhánh.
-
 \begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\textwidth]{ghep_rang}
-  \caption{Ba ví dụ ghép răng trong nhánh \texttt{domain\_aug}. Từ trái sang phải: răng nguồn và bệnh của nó, vùng răng đích trước khi ghép, vùng đó sau khi ghép kèm seam score, và toàn bộ ảnh đã ghép kèm rarity score. Nguồn: báo cáo kiểm tra chất lượng của bộ dữ liệu dentex-augmented-v2}
-  \label{fig:aug-domain}
+    \centering
+    \includegraphics[width=\textwidth]{tang_cuong_hinh_hoc}
+    \caption{Minh họa các phép tăng cường hình học
+    trên ảnh X-quang toàn cảnh}
+    \label{fig:aug-hinh-hoc}
 \end{figure}
 
-\subsection{Repeat Factor Sampling}
-\label{sec:rfs}
+Các hộp giới hạn được cập nhật tương ứng với
+phép biến đổi của ảnh. Những phép biến đổi có
+thể làm sai lệch cấu trúc giải phẫu hoặc làm
+mất thông tin bệnh lý sẽ không được áp dụng. 
+Các phép tăng cường hình học được áp dụng ngẫu
+nhiên trong quá trình huấn luyện, giúp mô hình
+tiếp cận nhiều biến thể của dữ liệu qua các
+epoch khác nhau.
 
-Bên cạnh việc tạo thêm mẫu, một cách khác để giảm mất cân bằng là thay đổi tần suất xuất hiện của các ảnh trong quá trình huấn luyện. Repeat Factor Sampling (RFS) \cite{gupta2019lvis} là kỹ thuật lấy mẫu lại, trong đó những ảnh chứa bệnh hiếm được lặp lại nhiều hơn trong mỗi epoch. Với mỗi bệnh $c$, gọi $f_c$ là tỉ lệ số ảnh huấn luyện có chứa bệnh đó. Hệ số lặp của bệnh $c$ và của một ảnh $I$ được tính như sau:
-\begin{equation}
-  r_c = \max\left(1, \sqrt{t / f_c}\right), \qquad r_I = \max_{c \in I} r_c,
-\end{equation}
-trong đó $t$ là ngưỡng tần suất, được chọn bằng 0,7. Nếu hệ số lặp không phải số nguyên, phần lẻ được dùng làm xác suất để ảnh được lặp thêm một lần. Bảng~\ref{tab:rfs} trình bày hệ số lặp của từng bệnh trên 704 ảnh train gốc.
+\subsection{Tăng cường dữ liệu bằng ghép răng}
+\label{sec:aug-domain}
 
-\begin{table}[!htbp]
-  \centering
-  \caption{Tỉ lệ ảnh có bệnh và hệ số lặp của từng bệnh trên tập train gốc với ngưỡng $t = 0{,}7$}
-  \label{tab:rfs}
-  \begin{tabular}{lcc}
-    \toprule
-    Bệnh & Tỉ lệ ảnh có bệnh $f_c$ & Hệ số lặp $r_c$ \\
-    \midrule
-    Caries & 0,884 & 1,00 \\
-    Deep Caries & 0,455 & 1,24 \\
-    Impacted & 0,361 & 1,39 \\
-    Periapical Lesion & 0,165 & 2,06 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+Việc tăng cường hình học giúp đa dạng hóa dữ liệu nhưng
+không trực tiếp giải quyết sự mất cân bằng giữa
+các lớp bệnh. Do đó, nhóm xây dựng phương pháp
+tăng cường đặc thù nha khoa bằng cách ghép răng
+bệnh giữa các ảnh X-quang, trong đó vị trí ghép
+được xác định dựa trên cấu trúc giải phẫu và hệ
+thống đánh số răng FDI.
 
-Theo Bảng~\ref{tab:rfs}, một ảnh chỉ có Caries luôn xuất hiện đúng một lần trong mỗi epoch, một ảnh có Impacted xuất hiện một lần và có 39\% khả năng xuất hiện thêm lần thứ hai, còn một ảnh có Periapical Lesion xuất hiện ít nhất hai lần. Tính theo kỳ vọng, số ảnh trong mỗi epoch tăng từ 704 lên khoảng 951 ảnh, số hộp Periapical Lesion tăng từ 158 lên khoảng 326, tương ứng tỉ lệ tăng từ 4,5\% lên 6,4\%, trong khi tỉ lệ của Caries giảm từ 62,0\% xuống 59,1\%. Mỗi lần xuất hiện, ảnh lại được tăng cường một cách ngẫu nhiên nên các bản lặp không giống hệt nhau. Trong báo cáo, RFS chỉ được sử dụng với mô hình DINO-R50, và khi huấn luyện trên bộ dữ liệu mở rộng, hệ số lặp được tính lại trên toàn bộ 1.304 ảnh.
+Quá trình thực hiện gồm bốn bước chính:
 
-Như vậy, chương này đã trình bày cơ sở lý thuyết và phương pháp đề xuất của báo cáo. Phần cơ sở lý thuyết gồm backbone ResNet-50 với FPN và hai mô hình phát hiện đối tượng Faster R-CNN và DINO. Trên nền tảng đó, nhóm mở rộng hai mô hình để dự đoán đồng thời phần tư hàm, số răng và bệnh, đồng thời xây dựng hai mức tăng cường dữ liệu giữ đúng nhãn của cung hàm, gồm tăng cường hình học cơ bản và domain augmentation bằng ghép răng theo số hiệu FDI, cùng với kỹ thuật RFS để giảm mất cân bằng giữa các bệnh. Chương~\ref{chap:thuc-nghiem} sẽ trình bày các thực nghiệm và kết quả của các phương pháp này.
+\begin{enumerate}
+    \item \textbf{Xây dựng ngân hàng răng
+    (Tooth Bank):} các răng bệnh trong tập huấn
+    luyện được trích xuất dựa trên đường bao
+    và lưu trữ cùng số hiệu FDI,
+    nhãn bệnh tương ứng.
+
+    \item \textbf{Lựa chọn răng nguồn và vị trí ghép:}
+    răng nguồn được lựa chọn từ ngân hàng răng,
+    ưu tiên các bệnh có tần suất xuất hiện thấp.
+    Răng chỉ được ghép vào vị trí có cùng số hiệu
+    FDI hoặc vị trí đối xứng trên cùng cung hàm.
+    Riêng răng mọc ngầm chỉ được ghép vào vị trí
+    răng khôn.
+
+    \item \textbf{Căn chỉnh và ghép răng:}
+    răng nguồn được điều chỉnh kích thước, hình dạng
+    và độ sáng để phù hợp với vùng răng đích.
+    Sau đó, vùng biên được hòa trộn nhằm hạn chế
+    sự khác biệt giữa răng ghép và vùng xung quanh.
+    Hộp giới hạn và nhãn bệnh được cập nhật,
+    trong khi số hiệu FDI của răng đích được giữ nguyên.
+
+    \item \textbf{Đánh giá và lựa chọn ảnh:}
+    các ảnh sau khi ghép được kiểm tra chất lượng
+    đường biên và mức độ đóng góp vào việc bổ sung
+    các lớp bệnh hiếm.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{ghep_rang}
+    \caption{Minh họa quá trình ghép răng:
+    răng nguồn, vùng răng đích trước và sau khi ghép,
+    và ảnh X-quang hoàn chỉnh}
+    \label{fig:aug-domain}
+\end{figure}
+
+Để đánh giá chất lượng ảnh ghép, nhóm sử dụng
+hai tiêu chí:
+
+\begin{itemize}
+    \item \textbf{Điểm chất lượng đường ghép:} 
+    đánh giá sự khác biệt về
+    gradient cường độ điểm ảnh tại đường biên
+    vùng ghép so với các vùng lân cận.
+    Giá trị càng gần 1 cho thấy đường biên
+    càng ít khác biệt so với vùng xung quanh.
+
+    \item \textbf{Điểm độ hiếm:}
+    đánh giá mức độ ưu tiên của các bệnh được
+    bổ sung. Độ hiếm của bệnh $c$ được xác định bởi
+    \begin{equation}
+        R_c = \frac{N}{4N_c},
+    \end{equation}
+    trong đó $N$ là tổng số nhãn bệnh và $N_c$
+    là số nhãn thuộc bệnh $c$ trong tập huấn luyện.
+    Các bệnh có ít mẫu hơn sẽ có điểm độ hiếm cao hơn.
+\end{itemize}
+
+Phương pháp này giúp tăng số lượng mẫu của các
+lớp bệnh hiếm trong nhiều bối cảnh giải phẫu
+khác nhau. Tuy nhiên, các tổn thương được ghép
+vẫn bắt nguồn từ những mẫu có sẵn, do đó phương
+pháp không tạo ra các dạng tổn thương hoàn toàn mới.
+
+
+\subsection{Xây dựng bộ dữ liệu huấn luyện mở rộng}
+
+Từ các phương pháp tăng cường trên, nhóm xây dựng
+một bộ dữ liệu huấn luyện mở rộng gồm ba thành phần:
+
+\begin{itemize}
+    \item \textbf{Dữ liệu gốc:} 704 ảnh gốc.
+
+    \item \textbf{Tăng cường hình học:} 400 ảnh
+    được tạo bằng các phép biến đổi hình học.
+
+    \item \textbf{Tăng cường đặc thù nha khoa:}
+    200 ảnh được tạo bằng phương pháp ghép răng.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[node distance=0.5cm]
+        \node[blk] (src) {Tập train gốc\\704 ảnh};
+        \node[blk, right=1.3cm of src]
+            (b) {Tăng cường hình học\\400 ảnh};
+        \node[blk, above=0.35cm of b]
+            (a) {Ảnh gốc\\704 ảnh};
+        \node[blk, below=0.35cm of b]
+            (c) {Ghép răng\\200 ảnh};
+        \node[hot, right=1.3cm of b]
+            (out) {Tập train mở rộng\\1.304 ảnh};
+
+        \draw[arr] (src.east) -- (a.west);
+        \draw[arr] (src.east) -- (b.west);
+        \draw[arr] (src.east) -- (c.west);
+        \draw[arr] (a.east) -- (out.west);
+        \draw[arr] (b.east) -- (out.west);
+        \draw[arr] (c.east) -- (out.west);
+    \end{tikzpicture}
+    \caption{Quá trình xây dựng bộ dữ liệu
+    huấn luyện mở rộng}
+    \label{fig:aug-domain-nhanh}
+\end{figure}
+
+Bộ dữ liệu thu được gồm 1.304 ảnh, kết hợp giữa
+dữ liệu gốc, các biến thể hình học và các ảnh
+được bổ sung răng bệnh.
