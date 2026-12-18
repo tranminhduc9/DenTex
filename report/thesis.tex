@@ -76,27 +76,40 @@
 \end{acknowledgments}
 
 % Danh sách từ viết tắt
-\nomenclature{AP}{Average Precision}
-\nomenclature{AR}{Average Recall}
-\nomenclature{CNN}{Convolutional Neural Network}
-\nomenclature{COCO}{Common Objects in Context}
-\nomenclature{DENTEX}{Dental Enumeration and Diagnosis on Panoramic X-rays}
-\nomenclature{DETR}{DEtection TRansformer}
-\nomenclature{DINO}{DETR with Improved deNoising anchOr boxes}
-\nomenclature{FDI}{Fédération Dentaire Internationale}
-\nomenclature{FN}{False Negative}
-\nomenclature{FP}{False Positive}
-\nomenclature{FPN}{Feature Pyramid Network}
-\nomenclature{IoU}{Intersection over Union}
-\nomenclature{NMS}{Non-Maximum Suppression}
-\nomenclature{R-CNN}{Region-based Convolutional Neural Network}
-\nomenclature{ResNet}{Residual Network}
-\nomenclature{RFS}{Repeat Factor Sampling}
-\nomenclature{RoI}{Region of Interest}
-\nomenclature{RPN}{Region Proposal Network}
-\nomenclature{TTA}{Test-Time Augmentation}
-\nomenclature{WBF}{Weighted Boxes Fusion}
-\printnomenclature
+\chapter*{\nomname}
+\begingroup
+\renewcommand{\baselinestretch}{1}
+\fontsize{11.5}{13.5}\selectfont
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\noindent
+\begin{tabular}{@{}>{\bfseries}l >{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+Viết tắt & \textbf{Tên đầy đủ tiếng Anh} & \textbf{Nghĩa tiếng Việt} \\
+\midrule
+AP & Average Precision & Độ chính xác trung bình \\
+AR & Average Recall & Độ bao phủ trung bình \\
+CNN & Convolutional Neural Network & Mạng nơ-ron tích chập \\
+COCO & Common Objects in Context & Bộ dữ liệu các đối tượng thường gặp trong bối cảnh thực tế \\
+DENTEX & Dental Enumeration and Diagnosis on Panoramic X-rays & Đánh số và chẩn đoán răng trên ảnh X-quang toàn cảnh \\
+DETR & Detection Transformer & Mô hình Transformer dùng để phát hiện đối tượng \\
+DINO & DETR with Improved DeNoising Anchor Boxes & Mô hình DETR với cơ chế khử nhiễu hộp neo cải tiến \\
+FDI & FDI World Dental Federation & Liên đoàn Nha khoa Thế giới \\
+FN & False Negative & Âm tính giả \\
+FP & False Positive & Dương tính giả \\
+FPN & Feature Pyramid Network & Mạng kim tự tháp đặc trưng \\
+IoU & Intersection over Union & Tỷ số diện tích phần giao trên diện tích phần hợp \\
+NMS & Non-Maximum Suppression & Loại bỏ các hộp chồng lấn có điểm thấp hơn \\
+R-CNN & Region-based Convolutional Neural Network & Mạng nơ-ron tích chập dựa trên vùng \\
+ResNet & Residual Network & Mạng học phần dư \\
+RFS & Repeat Factor Sampling & Lấy mẫu theo hệ số lặp \\
+RoI & Region of Interest & Vùng quan tâm \\
+RPN & Region Proposal Network & Mạng đề xuất vùng \\
+TTA & Test-Time Augmentation & Tăng cường dữ liệu khi suy luận \\
+WBF & Weighted Boxes Fusion & Hợp nhất các hộp giới hạn theo trọng số \\
+\bottomrule
+\end{tabular}\par
+\endgroup
 
 \tableofcontents
 \listoftables
