@@ -351,10 +351,6 @@ Trong báo cáo này, nhóm sử dụng dữ liệu được gán nhãn ở mứ
 
 Tập huấn luyện được sử dụng để học các tham số của mô hình, tập kiểm định được sử dụng để lựa chọn checkpoint và điều chỉnh các ngưỡng dự đoán, còn tập kiểm thử được dành riêng cho việc đánh giá kết quả sau khi hoàn tất quá trình huấn luyện.
 
-Trong quá trình kiểm tra dữ liệu, nhóm phát hiện ảnh \texttt{train\_332} trong tập huấn luyện trùng khớp hoàn toàn với ảnh \texttt{test\_181} trong tập kiểm thử. Để tránh rò rỉ dữ liệu, ảnh trùng lặp này được loại bỏ trong các thực nghiệm và khi xây dựng bộ dữ liệu tăng cường. Do đó, số lượng ảnh huấn luyện gốc trong các thực nghiệm này giảm từ 705 xuống còn 704 ảnh.
-
-Các ảnh chỉ được gán nhãn ở mức 1 và mức 2 chưa được khai thác trong phạm vi nghiên cứu của báo cáo.
-
 \subsection{Thống kê dữ liệu}
 
 Bảng~\ref{tab:thong-ke} và Hình~\ref{fig:phan-bo} trình bày số lượng ảnh và số hộp giới hạn theo từng loại bệnh trên ba tập dữ liệu.

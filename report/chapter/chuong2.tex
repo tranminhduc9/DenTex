@@ -797,9 +797,8 @@ khai thác thông tin ngữ cảnh trên toàn bộ ảnh.
 
 \paragraph{Dự đoán tập hợp và ghép cặp Hungarian.}
 
-DETR sử dụng $N$ truy vấn để tạo ra $N$ dự đoán.
-Trong quá trình huấn luyện, thuật toán Hungarian
-\cite{kuhn1955hungarian} thực hiện ghép cặp một-một
+DETR \cite{carion2020detr} sử dụng $N$ truy vấn để tạo ra $N$ dự đoán.
+Trong quá trình huấn luyện, thuật toán Hungarian thực hiện ghép cặp một-một
 giữa $M$ đối tượng thật và các dự đoán ($M \leq N$)
 sao cho tổng chi phí ghép là nhỏ nhất:
 
@@ -1034,7 +1033,7 @@ bộ dữ liệu DENTEX có hai hạn chế chính là số lượng
 ảnh được gán nhãn còn ít và sự mất cân bằng giữa
 các lớp bệnh. Để giải quyết những hạn chế này,
 nhóm sử dụng các phương pháp tăng cường dữ liệu
-(data augmentation) \cite{shorten2019survey}
+(data augmentation)
 kết hợp với kỹ thuật lấy mẫu lại.
 
 Khác với ảnh tự nhiên, ảnh X-quang toàn cảnh có
