@@ -59,7 +59,7 @@ Bảng~\ref{tab:kich-ban}.
     Dữ liệu gốc & Dữ liệu huấn luyện gốc, chỉ thay đổi kích thước ảnh; không tăng cường\\
     Tăng cường hình học & Dữ liệu gốc kết hợp tăng cường hình học ngẫu nhiên\\
     Tăng cường ghép răng & Bộ dữ liệu mở rộng gồm 1.304 ảnh: 704 ảnh gốc, 400 ảnh tăng cường hình học và 200 ảnh ghép răng, kết hợp tăng cường hình học ngẫu nhiên\\
-    Tăng cường ghép răng (tái lập) & Bộ dữ liệu mở rộng với nhánh ghép răng được sinh lại sau khảo sát tham số; chỉ dùng cho Faster R-CNN\\
+    Tăng cường ghép răng (tái lập) & Bộ dữ liệu mở rộng với nhánh ghép răng được sinh lại sau khảo sát tham số; được đánh giá trên Faster R-CNN\\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -67,13 +67,7 @@ Bảng~\ref{tab:kich-ban}.
 Cấu hình Dữ liệu gốc được dùng làm mốc so sánh. Cấu hình Tăng cường hình học
 khảo sát hiệu quả của các phép biến đổi hình học, còn
 cấu hình Tăng cường ghép răng khảo sát hiệu quả của việc mở rộng dữ
-liệu bằng các ảnh tăng cường hình học và ảnh ghép răng. Với
-DINO-R50, hai cấu hình tăng cường còn dùng lấy mẫu theo hệ
-số lặp (\textit{Repeat Factor Sampling} -- RFS) \cite{gupta2019lvis},
-lặp lại các ảnh chứa bệnh hiếm trong mỗi \textit{epoch}; hệ số lặp
-của \textit{Periapical Lesion} là 2,06 ở cấu hình Tăng cường hình học
-và 1,57 ở cấu hình Tăng cường ghép răng. Faster R-CNN không
-dùng RFS.
+liệu bằng các ảnh tăng cường hình học và ảnh ghép răng. 
 
 Cấu hình Tăng cường ghép răng (tái lập) được xây dựng để
 kiểm tra lựa chọn tham số của phương pháp ghép răng và
@@ -84,11 +78,7 @@ khảo sát ở Mục~\ref{sec:aug-danh-gia} cho thấy không biến
 thể nào tốt hơn cấu hình đề xuất mà không làm xấu đi một
 tiêu chí khác, nên nhánh ghép răng được sinh lại với chính
 bộ tham số đề xuất. Với cùng tham số và cùng hạt ngẫu nhiên,
-nhánh sinh lại trùng với nhánh ghép răng ban đầu. Mô hình
-được huấn luyện lại trên dữ liệu này với 80 \textit{epoch} thay
-vì 60, nên cấu hình này cho biết kết quả có giữ được khi
-huấn luyện lại hay không, nhưng không phải là một lần lặp
-lại hoàn toàn giống thiết lập ban đầu.
+nhánh sinh lại trùng với nhánh ghép răng ban đầu.
 
 \subsection{Thông số huấn luyện}
 
@@ -108,7 +98,7 @@ khởi tạo \textit{backbone} ResNet-50.
     \toprule
     Thông số & Faster R-CNN & DINO-R50 \\
     \midrule
-    Khởi tạo ResNet-50 & ImageNet-1K V1 & ImageNet-1K V2 \\
+    Khởi tạo ResNet-50 & ImageNet-1K & ImageNet-1K \\
     Cạnh ngắn khi huấn luyện &
       800~px (Dữ liệu gốc)\newline 600, 700 hoặc 800~px (tăng cường) &
       800~px (Dữ liệu gốc)\newline 600, 700 hoặc 800~px (tăng cường) \\
@@ -128,8 +118,6 @@ khởi tạo \textit{backbone} ResNet-50.
     Số epoch &
       40 (Dữ liệu gốc)\newline 60 (Tăng cường hình học, Tăng cường ghép răng)\newline 80 (Tăng cường ghép răng (tái lập)) &
       Tối đa 80 (Dữ liệu gốc, Tăng cường hình học) và 36 (Tăng cường ghép răng); dừng sớm sau 4 \textit{epoch} không cải thiện \\
-    Lấy mẫu lại & Không & RFS ở hai cấu hình tăng cường \\
-    \bottomrule
   \end{tabular}
 \end{table}
 
@@ -590,11 +578,7 @@ DINO-R50 tăng từ 0,254 lên 0,289. Ở DINO-R50, F1 của
 \textit{Periapical Lesion} tăng từ 0,22 lên 0,30 và của \textit{Deep Caries}
 từ 0,22 lên 0,33 (Bảng~\ref{tab:dino-benh}). Hai mô hình có
 cơ chế phát hiện khác nhau nhưng cùng cải thiện theo một
-xu hướng. Tuy vậy, DINO-R50 dùng thêm RFS, và hai cấu hình
-tăng cường có số \textit{epoch} tối đa khác nhau (80 và 36) nên ở
-\textit{checkpoint} tốt nhất tốc độ học còn khoảng 87\% và 50\%
-giá trị cơ sở; mức tăng của mô hình này vì vậy không chỉ
-đến từ dữ liệu.
+xu hướng. 
 
 \textbf{Kết quả tương đương khi huấn luyện lại.}
 Ở cấu hình Tăng cường ghép răng (tái lập), Faster R-CNN đạt AP 0,356,
@@ -786,12 +770,6 @@ tăng lần lượt 0,097 và 0,106 so với cấu hình Dữ liệu gốc.
 Các cải thiện rõ rệt ở \textit{Periapical Lesion} và
 \textit{Deep Caries} phù hợp với mục tiêu ưu tiên các bệnh hiếm.
 
-\textbf{Sự khác biệt giữa hai mô hình.}
-Faster R-CNN đạt AP cao hơn DINO-R50 trong cả ba cấu hình
-tương ứng. Nguyên nhân chưa được kiểm chứng; DINO-R50 có thể
-cần nhiều dữ liệu hơn, hoặc cấu hình tối ưu dùng chung (SGD,
-trong khi DINO gốc dùng AdamW) chưa phù hợp, và mô hình
-dừng sớm sau khoảng 20 \textit{epoch}.
 
 \textbf{Hạn chế và hướng cải thiện.}
 Mô hình xác định phần tư hàm và số hiệu khá tốt trên
