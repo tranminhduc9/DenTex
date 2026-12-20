@@ -10,14 +10,14 @@ số hiệu và bệnh lý của từng răng tốn nhiều thời gian,
 phụ thuộc vào kinh nghiệm của bác sĩ và có nguy cơ
 bỏ sót các tổn thương nhỏ.
 
-Sự phát triển của của các mô hình học sâu, đặc biệt
-là các mô hình phát hiện đối tượng như Faster R-CNN
-\cite{ren2015faster}, DETR \cite{carion2020detr}
-và DINO \cite{zhang2023dino}, mở ra khả năng tự động
+Sự phát triển của các mô hình học sâu, đặc biệt
+là các mô hình phát hiện đối tượng như Faster R-CNN (\textit{Region-based Convolutional Neural Network})
+\cite{ren2015faster}, DETR (\textit{DEtection TRansformer}) \cite{carion2020detr}
+và DINO (\textit{DETR with Improved deNoising anchOr boxes}) \cite{zhang2023dino}, mở ra khả năng tự động
 phát hiện và phân loại răng bệnh trên ảnh X-quang,
 qua đó hỗ trợ quá trình chẩn đoán của bác sĩ.
 
-Tại hội nghị MICCAI 2023, cuộc thi DENTEX
+Tại hội nghị MICCAI (\textit{Medical Image Computing and Computer Assisted Intervention}) 2023, cuộc thi DENTEX (\textit{Dental Enumeration and Diagnosis on Panoramic X-rays})
 \cite{hamamci2023dentex} đặt ra bài toán phát hiện
 răng bệnh trên ảnh X-quang toàn cảnh, yêu cầu mô hình
 đồng thời xác định vị trí, số hiệu răng và loại bệnh.
@@ -37,7 +37,7 @@ trên bộ dữ liệu DENTEX với ba mục tiêu chính:
 
     \item Xây dựng phương pháp tăng cường dữ liệu
     phù hợp với đặc điểm giải phẫu nha khoa, đặc biệt
-    là kỹ thuật ghép răng theo số hiệu FDI nhằm bổ
+    là kỹ thuật ghép răng theo số hiệu của hệ thống FDI (\textit{Fédération Dentaire Internationale}) nhằm bổ
     sung mẫu cho các bệnh hiếm.
 
     \item Thực nghiệm và so sánh hai mô hình trên
