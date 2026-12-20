@@ -1,0 +1,28 @@
+% =============================================================================
+% main.tex — FILE CHÍNH (thường không cần sửa)
+%   Thông tin bài  → thongtin.tex
+%   Nội dung slide → noidung.tex
+%
+% BIÊN DỊCH — luôn biên dịch file NÀY (main.tex), dù đang sửa file nào:
+%   Overleaf : Menu → Main document = main.tex. Bấm Recompile ở bất kỳ file nào
+%              cũng được — Overleaf luôn biên dịch Main document.
+%              Compiler tự là LuaLaTeX nhờ file latexmkrc (đừng xoá file đó).
+%   Trên máy : latexmk main.tex   (đọc latexmkrc → LuaLaTeX + biber)
+% =============================================================================
+% Dòng duy nhất có thể cần sửa ở đây:
+%   aspectratio=169 → khung 16:9 (màn hình rộng); 43 → khung 4:3 (máy chiếu cũ)
+%   11pt            → cỡ chữ nội dung; có thể đổi 10pt hoặc 12pt
+\documentclass[aspectratio=169, 11pt]{beamer}
+\makeatletter\def\input@path{{theme/}{hinh/}}\makeatother  % theme/ và hinh/
+\graphicspath{{hinh/}}
+
+\usetheme{mcm}
+\input{thongtin}
+
+\begin{document}
+\mcmTitleFrame        % trang bìa
+\mcmTocFrame          % mục lục
+\input{noidung}       % nội dung
+\mcmReferencesFrame   % tài liệu tham khảo (nếu có \mcmBib)
+\mcmClosingFrame      % slide kết
+\end{document}

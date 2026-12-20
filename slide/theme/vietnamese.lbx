@@ -1,0 +1,77 @@
+% vietnamese.lbx — chuỗi tiếng Việt tối thiểu cho biblatex (đi kèm theme mcm).
+% biblatex chưa có sẵn tiếng Việt; file này kế thừa tiếng Anh và dịch các
+% chuỗi hay gặp. Đặt cạnh main.tex, biblatex sẽ tự dùng khi babel = vietnamese.
+\ProvidesFile{vietnamese.lbx}[2026/10/25 Vietnamese strings for biblatex (mcm)]
+
+\InheritBibliographyExtras{english}
+
+\DeclareBibliographyExtras{%
+  % "Tái bản lần 3" thay cho "3rd ed."
+  \protected\def\mkbibordinal#1{#1}%
+  \DeclareFieldFormat{edition}{%
+    \ifinteger{#1}{\bibstring{edition}~#1}{#1\isdot}}%
+  % Ngày: 15/4/2026 ; ngày 15 tháng 4 năm 2026 ; 2026
+  \protected\def\mkbibdateshort#1#2#3{%
+    \iffieldundef{#3}{}{\stripzeros{\thefield{#3}}%
+      \iffieldundef{#2}{}{/}}%
+    \iffieldundef{#2}{}{\stripzeros{\thefield{#2}}%
+      \iffieldundef{#1}{}{/}}%
+    \iffieldbibstring{#1}{\bibstring{\thefield{#1}}}{\dateeraprintpre{#1}\stripzeros{\thefield{#1}}}}%
+  \protected\def\mkbibdatelong#1#2#3{%
+    \iffieldundef{#3}{}{ngày~\stripzeros{\thefield{#3}}%
+      \iffieldundef{#2}{}{\space}}%
+    \iffieldundef{#2}{}{tháng~\stripzeros{\thefield{#2}}%
+      \iffieldundef{#1}{}{\space}}%
+    \iffieldundef{#2}{}{năm~}%  chỉ ghi "năm" khi có tháng: (2004), tháng 4 năm 2026
+    \iffieldbibstring{#1}{\bibstring{\thefield{#1}}}{\dateeraprintpre{#1}\stripzeros{\thefield{#1}}}}%
+}
+
+\DeclareBibliographyStrings{%
+  inherit          = {english},
+  and              = {{và}{và}},
+  andothers        = {{và cộng sự}{và cs\adddot}},
+  andmore          = {{và cộng sự}{và cs\adddot}},
+  editor           = {{chủ biên}{cb\adddot}},
+  editors          = {{chủ biên}{cb\adddot}},
+  translator       = {{người dịch}{dịch}},
+  translators      = {{người dịch}{dịch}},
+  byeditor         = {{chủ biên}{cb\adddot}},
+  bytranslator     = {{dịch bởi}{dịch}},
+  edition          = {{tái bản lần}{tái bản lần}},
+  volume           = {{tập}{t\adddot}},
+  volumes          = {{tập}{t\adddot}},
+  number           = {{số}{số}},
+  page             = {{trang}{tr\adddot}},
+  pages            = {{trang}{tr\adddot}},
+  chapter          = {{chương}{ch\adddot}},
+  in               = {{trong}{trong}},
+  inseries         = {{trong bộ}{trong bộ}},
+  ofseries         = {{của bộ}{của bộ}},
+  phdthesis        = {{luận án tiến sĩ}{LATS}},
+  mathesis         = {{luận văn thạc sĩ}{LVThS}},
+  techreport       = {{báo cáo kỹ thuật}{BC kỹ thuật}},
+  url              = {{địa chỉ}{URL}},
+  urlfrom          = {{truy xuất từ}{truy xuất từ}},
+  urlseen          = {{truy cập}{truy cập}},
+  nodate           = {{không rõ năm}{k\adddot n\adddot}},
+  bibliography     = {{Tài liệu tham khảo}{Tài liệu tham khảo}},
+  references       = {{Tài liệu tham khảo}{Tài liệu tham khảo}},
+  see              = {{xem}{xem}},
+  seealso          = {{xem thêm}{xem thêm}},
+  ibidem           = {{sđd\adddot}{sđd\adddot}},
+  idem             = {{như trên}{nt\adddot}},
+  january          = {{tháng 1}{th\adddot 1}},
+  february         = {{tháng 2}{th\adddot 2}},
+  march            = {{tháng 3}{th\adddot 3}},
+  april            = {{tháng 4}{th\adddot 4}},
+  may              = {{tháng 5}{th\adddot 5}},
+  june             = {{tháng 6}{th\adddot 6}},
+  july             = {{tháng 7}{th\adddot 7}},
+  august           = {{tháng 8}{th\adddot 8}},
+  september        = {{tháng 9}{th\adddot 9}},
+  october          = {{tháng 10}{th\adddot 10}},
+  november         = {{tháng 11}{th\adddot 11}},
+  december         = {{tháng 12}{th\adddot 12}},
+}
+
+\endinput

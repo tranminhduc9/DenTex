@@ -1,0 +1,574 @@
+% =============================================================================
+% beamerinnerthememcm.sty — Trang bìa, trang chương, khối, danh sách, mục lục
+% Thuộc theme Beamer "mcm" (Mid-Century Modern, tiếng Việt). Nạp qua \usetheme{mcm}.
+% =============================================================================
+% >>> Người dùng KHÔNG cần sửa file này — mọi tuỳ chỉnh đặt trong thongtin.tex. <<<
+\ProvidesFile{beamerinnerthememcm.sty}[2026/10/25 v3.2 mcm inner]
+
+% ---------------------------------------------------------------------------
+% KHỐI (block / alertblock / exampleblock)
+%
+%   \mcmBlockPad         0.45em  lề ngang trong khối
+%   \mcmBlockPadTop/Bot  0.55em  khoảng trắng trên chữ / dưới dòng cuối
+%   \mcmBandPad          0.47em  lề dải tiêu đề của khối màu
+%   \mcmBlockTitleIndent 0.3em   thụt tiêu đề (vạch "pip" treo bên trái)
+%   \mcmBlockSep         1em     khoảng hiển thị giữa các khối
+%
+% Ghi chú kỹ thuật (đã đo trên bản in):
+%  - `vmode` bắt buộc trên beamercolorbox, nếu không \vskip sẽ tách đoạn.
+%  - colsep*+sep đặt cùng khoảng ở 4 phía → mỗi hộp mở/đóng bằng \vskip âm.
+%  - Tiêu đề & dòng cuối mang strut \vphantom{Xp}; phần dấu vượt quá chữ hoa
+%    chuẩn (rất hay gặp ở tiếng Việt: Ế, Ổ, Ữ) được đo và trừ khỏi khoảng trên.
+%  - Thụt lề dùng \advance\leftskip, không gán \leftskip=.
+%  - Khối thường có nền trùng nền trang → khoảng đệm vô hình được trừ ra khỏi
+%    khoảng cách xung quanh, để mọi tổ hợp khối đều cách nhau \mcmBlockSep.
+% ---------------------------------------------------------------------------
+\newlength{\mcmBlockPad}         \setlength{\mcmBlockPad}{0.45em}
+\newlength{\mcmBlockPadTop}      \setlength{\mcmBlockPadTop}{0.55em}
+\newlength{\mcmBlockPadBot}      \setlength{\mcmBlockPadBot}{0.55em}
+\newlength{\mcmBandPad}          \setlength{\mcmBandPad}{0.47em}
+\newlength{\mcmBlockTitleIndent} \setlength{\mcmBlockTitleIndent}{0.3em}
+\newlength{\mcmBlockSep}         \setlength{\mcmBlockSep}{1em}
+
+\newcommand{\mcmBlockInset}{\dimexpr0.5\mcmBlockPadTop+0.5\mcmBlockPadBot\relax}
+\newcommand{\mcmBlockHalfSep}{\dimexpr0.5\mcmBlockSep-\mcmBlockInset\relax}
+
+% Chỉ trừ khoảng đệm khi ngay phía trên là một khối khác (nhận ra qua \lastskip).
+\newcommand{\mcmBlockAbove}{%
+  \ifdim\lastskip=\mcmBlockHalfSep\relax \vskip\mcmBlockHalfSep
+  \else\ifdim\lastskip=0.5\mcmBlockSep\relax \vskip\mcmBlockHalfSep
+  \else \vskip0.5\mcmBlockSep \fi\fi}
+\newcommand{\mcmBlockBelow}{\vskip\mcmBlockHalfSep\nointerlineskip}
+\newcommand{\mcmBlockAboveColoured}{\vskip0.5\mcmBlockSep}
+\newcommand{\mcmBlockBelowColoured}{\vskip0.5\mcmBlockSep\nointerlineskip}
+
+\newlength{\mcm@bover}   % phần dấu vượt chữ hoa chuẩn
+\newlength{\mcm@bdesc}   % độ sâu chuẩn
+\newlength{\mcm@pover}   % phần pip vượt dòng đầu
+\newsavebox{\mcm@titlebox}
+\newsavebox{\mcm@refbox}
+\newsavebox{\mcm@pipbox}
+\newcommand{\mcmBlockStrut}{\mcm@strut}
+
+% Đo tiêu đề như khi ngắt dòng thật (gọi bên trong colorbox).
+\newcommand{\mcm@blockrefs}{%
+  \sbox\mcm@refbox{\usebeamerfont{block title}Xp}%
+  \setbox\mcm@titlebox\vtop{\hsize\linewidth
+    \usebeamerfont{block title}%
+    \noindent\mcm@strut\insertblocktitle\mcm@strut\par}%
+  \setlength{\mcm@bdesc}{\dp\mcm@refbox}%
+  \setlength{\mcm@bover}{\dimexpr\ht\mcm@titlebox-\ht\mcm@refbox\relax}%
+  \ifdim\mcm@bover<\z@\setlength{\mcm@bover}{\z@}\fi
+  \sbox\mcm@pipbox{\rule{3pt}{1.75ex}}%
+  \setlength{\mcm@pover}{\dimexpr\ht\mcm@pipbox-\ht\mcm@titlebox\relax}%
+  \ifdim\mcm@pover<\z@\setlength{\mcm@pover}{\z@}\fi}
+
+\newcommand{\mcm@toptrim}[1]{\vskip\dimexpr#1-\mcmBlockPad-0.5ex-\mcm@pover\relax}
+\newcommand{\mcm@toptrimflat}[1]{\vskip\dimexpr#1-\mcmBlockPad-0.5ex\relax}
+% Đáy khối: đo từ đường cơ sở cuối; sau danh sách (vmode) thì không trừ độ sâu.
+\newcommand{\mcm@bottrim}[1]{%
+  \ifhmode
+    \sbox\mcm@refbox{\mcm@strut}\mcm@strut\par
+    \vskip\dimexpr#1-\dp\mcm@refbox-\mcmBlockPad-0.5ex\relax
+  \else
+    \vskip\dimexpr#1-\mcmBlockPad-0.5ex\relax
+  \fi}
+
+% --- khối thường: pip + tiêu đề, không nền ---
+\setbeamertemplate{block begin}{%
+  \par\mcmBlockAbove
+  \begin{beamercolorbox}[wd=\textwidth, colsep*=\mcmBlockPad, sep=0.5ex, vmode]{block body}%
+    \mcm@blockrefs\mcm@toptrim{\mcmBlockPadTop}%
+    {\advance\leftskip\mcmBlockTitleIndent
+     \noindent\llap{\textcolor{mcmPip}{\rule{3pt}{1.75ex}}\hspace{0.45em}}%
+     \usebeamerfont{block title}\usebeamercolor[fg]{block title}%
+     \mcm@strut\insertblocktitle\mcm@strut\par}%
+    \vskip0.4ex
+    \usebeamerfont{block body}\usebeamercolor[fg]{block body}}
+\setbeamertemplate{block end}{%
+  \mcm@bottrim{\mcmBlockPadBot}\end{beamercolorbox}\mcmBlockBelow}
+
+% --- khối màu: dải tiêu đề + thân nhạt ---
+% #1 màu dải, #2 màu thân, #3 màu gạch đầu dòng (cục bộ trong khối)
+\newcommand{\mcm@bandbegin}[3]{%
+  \par\mcmBlockAboveColoured
+  \begin{beamercolorbox}[wd=\textwidth, colsep*=\mcmBlockPad, sep=0.5ex, vmode]{#1}%
+    \mcm@blockrefs
+    \vskip\dimexpr\mcmBandPad-\mcmBlockPad-0.5ex-\mcm@bover\relax
+    {\usebeamerfont{block title}\mcm@strut\insertblocktitle\mcm@strut\par}%
+    \par\vskip\dimexpr\mcmBandPad-\mcm@bdesc-\mcmBlockPad-0.5ex\relax
+  \end{beamercolorbox}%
+  {\parskip0pt\par}\nointerlineskip\vskip-0.5pt% khép vệt hở giữa hai hộp
+  \begin{beamercolorbox}[wd=\textwidth, colsep*=\mcmBlockPad, sep=0.5ex, vmode]{#2}%
+    \mcm@toptrimflat{\mcmBlockPadTop}%
+    \usebeamerfont{block body}\usebeamercolor[fg]{#2}%
+    \renewcommand{\mcmBulletColor}{#3}}
+\newcommand{\mcm@bandend}{%
+  \mcm@bottrim{\mcmBlockPadBot}\end{beamercolorbox}\mcmBlockBelowColoured}
+
+\setbeamertemplate{block alerted begin}{\mcm@bandbegin{block title alerted}{block body alerted}{mcmAlert}}
+\setbeamertemplate{block alerted end}{\mcm@bandend}
+\setbeamertemplate{block example begin}{\mcm@bandbegin{block title example}{block body example}{mcmExample}}
+\setbeamertemplate{block example end}{\mcm@bandend}
+
+% ---------------------------------------------------------------------------
+% DANH SÁCH — gạch ngang (en dash) theo cỡ chữ của từng cấp; số không viền
+% ---------------------------------------------------------------------------
+\setbeamertemplate{itemize item}{\textcolor{\mcmBulletColor}{\textendash}}
+\setbeamertemplate{itemize subitem}{\textcolor{\mcmBulletColor}{\textendash}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{\mcmBulletColor}{\textendash}}
+% Cỡ số lấy từ font *body* của cấp đó rồi giảm một bậc
+% (\usebeamerfont*{itemize subitem} sẽ đặt lại về \normalsize).
+\setbeamertemplate{enumerate item}{%
+  {\usebeamerfont*{itemize/enumerate body}\small
+   \color{\mcmBulletColor}\bfseries\insertenumlabel}}
+\setbeamertemplate{enumerate subitem}{%
+  {\usebeamerfont*{itemize/enumerate subbody}\footnotesize
+   \color{\mcmBulletColor}\insertsubenumlabel}}
+\setbeamertemplate{enumerate subsubitem}{%
+  {\usebeamerfont*{itemize/enumerate subsubbody}\scriptsize
+   \color{\mcmBulletColor}\insertsubsubenumlabel}}
+
+% ---------------------------------------------------------------------------
+% MỤC LỤC
+% ---------------------------------------------------------------------------
+\setbeamertemplate{section in toc}{%
+  \hspace{0.1cm}\raisebox{0.2ex}{\tikz\fill[mcmPip] (0,0) rectangle (0.14,0.14);}%
+  \hspace{0.25cm}{\usebeamerfont{section in toc}\inserttocsection}\par}
+\setbeamertemplate{subsection in toc}{%
+  \hspace{0.65cm}{\tikz\fill[mcmPip] (0,0) circle (0.055);}%
+  \hspace{0.2cm}{\usebeamerfont{subsection in toc}\inserttocsubsection}\par}
+
+% ---------------------------------------------------------------------------
+% TRANG CHƯƠNG (\section) / TRANG MỤC (\subsection)
+%
+% Trang chương: panel đỏ bên trái (số phần cỡ lớn + vòng cung đồng tâm kiểu
+% mid-century), bên phải là tên phần, gạch ngắn và danh sách mục con của
+% phần đó; vạch quét ở chân lặp lại motif trang bìa.
+% Trang mục: dải đỏ hẹp bên trái, đường dẫn "PHẦN n · tên phần", tên mục và
+% số mục cỡ lớn nhạt màu ở góc phải.
+%
+%   \mcmSecPanelWidth   0.36\paperwidth  bề rộng panel đỏ
+% ---------------------------------------------------------------------------
+\newlength{\mcmSecPanelWidth}\setlength{\mcmSecPanelWidth}{0.36\paperwidth}
+\newcommand{\mcm@twodigit}[1]{\ifnum#1<10 0\fi\number#1}
+
+% vạch quét ngắn: #1 x bắt đầu (từ mép trái), #2 x kết thúc (từ mép phải)
+\newcommand{\mcm@scanlines}[2]{%
+  \foreach \i in {0,...,4}{%
+    \draw[line width=0.45pt, mcmScanLine]
+      ([xshift=#1, yshift=0.55cm+\i*0.15cm]current page.south west) --
+      ([xshift=-#2, yshift=0.55cm+\i*0.15cm]current page.south east);}}
+
+\setbeamertemplate{section page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmBg] (current page.south west) rectangle (current page.north east);
+    % --- panel đỏ ---
+    \coordinate (mcmPanelNE) at ([xshift=\mcmSecPanelWidth]current page.north west);
+    \fill[mcmPrimary] (current page.south west) rectangle (mcmPanelNE);
+    \begin{scope}
+      \clip (current page.south west) rectangle (mcmPanelNE);
+      \foreach \r in {1.1,1.75,2.4,3.05,3.7,4.35}
+        \draw[mcmPrimaryFg, opacity=0.16, line width=0.7pt] (mcmPanelNE) circle (\r cm);
+    \end{scope}
+    % đĩa tròn nằm vắt trên mép panel
+    \fill[mcmPrimaryDark] ([yshift=-2.15cm]mcmPanelNE) circle (0.42cm);
+    \fill[mcmPrimaryAccent] ([yshift=-2.15cm]mcmPanelNE) circle (0.13cm);
+    % --- nhãn + số phần ---
+    \node[anchor=south west, inner sep=0pt, text=mcmPrimaryAccent,
+          font=\mcmTitleMetaFont\footnotesize]
+      at ([xshift=0.85cm, yshift=4.25cm]current page.south west)
+      {\MakeUppercase{\mcmSectionName}};
+    \draw[mcmPrimaryAccent, line width=0.6pt]
+      ([xshift=0.85cm, yshift=4.05cm]current page.south west) -- ++(1.1cm,0);
+    \node[anchor=south west, inner sep=0pt, text=mcmPrimaryFg,
+          font=\sffamily\bfseries\fontsize{96}{96}\selectfont]
+      at ([xshift=0.75cm, yshift=0.75cm]current page.south west)
+      {\mcm@twodigit{\c@section}};
+    % --- tên phần + mục con ---
+    \node[anchor=south west, inner sep=0pt, text width=0.52\paperwidth, align=left,
+          text=mcmPrimary, font=\sffamily\bfseries\fontsize{26}{31}\selectfont]
+      (mcmSecTitle) at ([xshift=\mcmSecPanelWidth+1.1cm, yshift=0.55cm]current page.west)
+      {\insertsection};
+    \draw[mcmPrimary, line width=1.2pt]
+      ([yshift=-0.32cm]mcmSecTitle.south west) -- ++(1.4cm,0);
+    \node[anchor=north west, inner sep=0pt, text width=0.50\paperwidth, align=left]
+      at ([yshift=-0.62cm]mcmSecTitle.south west)
+      {\usebeamercolor[fg]{normal text}\mcm@secsubs};
+    % --- vạch quét ---
+    \mcm@scanlines{\mcmSecPanelWidth+1.1cm}{0.6cm}
+  \end{tikzpicture}}
+
+% Danh sách mục con của phần hiện tại (trống nếu phần không có \subsection).
+\newcommand{\mcm@secsubs}{%
+  {\setbeamertemplate{subsection in toc}{%
+     \par\noindent\makebox[2.6em][l]{\color{mcmPrimary}\bfseries
+       \mcm@twodigit{\c@section}.\inserttocsubsectionnumber}%
+     {\color{mcmBlack!75}\inserttocsubsection}\par}%
+   \parindent\z@\parskip0.45em\relax
+   \usebeamerfont{subsection in toc}\small
+   \setbeamertemplate{section in toc}{}% phần đã ẩn: không để lại khoảng/thụt lề
+   \tableofcontents[currentsection, sectionstyle=hide/hide, subsectionstyle=show/show/hide]}}
+
+\setbeamertemplate{subsection page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmBg] (current page.south west) rectangle (current page.north east);
+    % dải đỏ hẹp + vạch nhạt
+    \fill[mcmPrimary] (current page.south west) rectangle ([xshift=0.45cm]current page.north west);
+    \fill[mcmPrimary!45] ([xshift=0.45cm]current page.south west)
+      rectangle ([xshift=0.60cm]current page.north west);
+    % vòng cung nhạt ở góc phải trên
+    \begin{scope}
+      \clip (current page.south west) rectangle (current page.north east);
+      \foreach \r in {1.2,1.9,2.6,3.3}
+        \draw[mcmPrimary, opacity=0.10, line width=0.7pt] (current page.north east) circle (\r cm);
+    \end{scope}
+    % số mục cỡ lớn, nhạt
+    \node[anchor=south east, inner sep=0pt, text=mcmPrimary!12,
+          font=\sffamily\bfseries\fontsize{116}{116}\selectfont]
+      at ([xshift=-0.7cm, yshift=0.55cm]current page.south east)
+      {\number\c@section.\number\c@subsection};
+    % đường dẫn
+    \node[anchor=south west, inner sep=0pt, text=mcmPrimary!70,
+          font=\mcmTitleMetaFont\scriptsize]
+      at ([xshift=1.3cm, yshift=1.35cm]current page.west)
+      {\MakeUppercase{\mcmSectionName~\number\c@section\ \ ·\ \ \secname}};
+    % tên mục
+    \node[anchor=north west, inner sep=0pt, text width=0.62\paperwidth, align=left,
+          text=mcmPrimary, font=\sffamily\bfseries\fontsize{22}{27}\selectfont]
+      (mcmSubTitle) at ([xshift=1.3cm, yshift=0.95cm]current page.west)
+      {\insertsubsection};
+    \draw[mcmPrimary, line width=1.2pt]
+      ([yshift=-0.32cm]mcmSubTitle.south west) -- ++(1.4cm,0);
+  \end{tikzpicture}}
+
+% ---------------------------------------------------------------------------
+% TRANG BÌA
+%
+% Bố cục
+%   \mcmFooterHeight     4.15em  dải chân (vạch quét + logo)
+%   \mcmLogoVOffset      0cm     nâng/hạ logo
+%   \mcmLineSpacing      0.15cm  khoảng cách vạch quét
+%   \mcmTitleStripRef    5em     dải tham chiếu cho sàn khối chữ
+%   \mcmTitleBlockWidth  0.88\paperwidth, \mcmTitleRightMargin 0.06\paperwidth
+%   \mcmTitleTopMargin   1.30cm, \mcmTitleFooterGap 0.5cm
+% Cỡ chữ & nhịp dọc (co giãn cùng nhau bởi auto-fit)
+%   \mcmTitleFS \mcmSubtitleFS \mcmAuthorFS \mcmInstituteFS \mcmDateFS
+%   \mcmTitleSubtitleSep(One) \mcmTitleRuleSep(One) \mcmTitleAuthorSep
+%   \mcmTitleInstituteSep \mcmTitleDateSep \mcmTitleRuleWidth \mcmTitleRuleThickness
+% Giãn dòng (tăng cho tiếng Việt: dấu chồng ở chữ hoa cần thêm chỗ)
+%   \mcmTitleLeading \mcmTitleMetaLeading
+%
+% AUTO-FIT: khối chữ được đo, rồi thu nhỏ (tối thiểu \mcmTitleMinScale %) hoặc
+% phóng to (tối đa \mcmTitleMaxScale %) theo bước 4 % để vừa khoảng trống.
+% Trường rỗng không để lại khoảng trống.
+% ---------------------------------------------------------------------------
+\newsavebox{\mcmTitleGraphicBox}
+\newlength{\mcmLogoW}
+\newlength{\mcmFooterHeight}    \setlength{\mcmFooterHeight}{4.15em}
+\newlength{\mcmLogoVOffset}     \setlength{\mcmLogoVOffset}{0cm}
+\newlength{\mcmLineSpacing}     \setlength{\mcmLineSpacing}{0.15cm}
+\newif\if@mcmhaslogo
+
+\newlength{\mcmTitleBlockWidth}  \setlength{\mcmTitleBlockWidth}{0.88\paperwidth}
+\newlength{\mcmTitleRightMargin} \setlength{\mcmTitleRightMargin}{0.06\paperwidth}
+\newlength{\mcmTitleTopMargin}   \setlength{\mcmTitleTopMargin}{1.30cm}
+\newlength{\mcmTitleFooterGap}   \setlength{\mcmTitleFooterGap}{0.5cm}
+\newlength{\mcmTitleTopMin}      \setlength{\mcmTitleTopMin}{0.45cm}
+\newlength{\mcmTitleStripRef}    \setlength{\mcmTitleStripRef}{5em}
+\newlength{\mcmTitleFloorH}
+
+\newlength{\mcmTitleFS}     \setlength{\mcmTitleFS}{21pt}
+\newlength{\mcmSubtitleFS}  \setlength{\mcmSubtitleFS}{11pt}
+\newlength{\mcmAuthorFS}    \setlength{\mcmAuthorFS}{12pt}
+\newlength{\mcmInstituteFS} \setlength{\mcmInstituteFS}{8.7pt}
+\newlength{\mcmDateFS}      \setlength{\mcmDateFS}{7.1pt}
+
+\newcommand{\mcmTitleLeading}{1.24}      % bản gốc 1.10 — chật với Ế, Ộ chồng dòng
+\newcommand{\mcmTitleMetaLeading}{1.35}
+
+% Hai bộ khoảng cách: tiêu đề nhiều dòng / một dòng (cùng tổng 0.49cm).
+\newlength{\mcmTitleSubtitleSep}    \setlength{\mcmTitleSubtitleSep}{0.30cm}
+\newlength{\mcmTitleRuleSep}        \setlength{\mcmTitleRuleSep}{0.21cm}
+\newlength{\mcmTitleSubtitleSepOne} \setlength{\mcmTitleSubtitleSepOne}{0.26cm}
+\newlength{\mcmTitleRuleSepOne}     \setlength{\mcmTitleRuleSepOne}{0.25cm}
+\newlength{\mcmTitleAuthorSep}      \setlength{\mcmTitleAuthorSep}{0.42cm}
+\newlength{\mcmTitleInstituteSep}   \setlength{\mcmTitleInstituteSep}{0.18cm}
+\newlength{\mcmTitleDateSep}        \setlength{\mcmTitleDateSep}{0.45cm}
+\newlength{\mcmTitleRuleWidth}      \setlength{\mcmTitleRuleWidth}{2.2cm}
+\newlength{\mcmTitleRuleThickness}  \setlength{\mcmTitleRuleThickness}{0.7pt}
+
+\newcommand{\mcmTitleMinScale}{55}
+\newcommand{\mcmTitleMaxScale}{145}
+\newcommand{\mcmTitleFillScale}{62}   % phóng to khi khối thấp hơn 62 % khoảng trống
+
+% --- NHÓM THUYẾT TRÌNH --------------------------------------------------------
+% \mcmGroup{Nhóm 3}               nhãn phía trên danh sách thành viên
+% \mcmMember{Họ tên}{MSSV}        mỗi thành viên một dòng (MSSV có thể để trống {})
+% \mcmAdvisor{TS. Lê Văn C}       giảng viên hướng dẫn (nhãn: \mcmAdvisorName)
+% Có \mcmMember thì trang bìa xếp thành viên thành lưới thay cho dòng \author:
+%   1–3 người: một hàng · 4: 2×2 · 5–6: 3 cột · 7–8: 4 cột · 9: 3×3 · ≥10: 4 cột
+% Tên viết thường (không in hoa) để tên dài vẫn dễ đọc; MSSV nhỏ bên dưới.
+\newlength{\mcmMemberFS}      \setlength{\mcmMemberFS}{11pt}
+\newlength{\mcmMemberIdFS}    \setlength{\mcmMemberIdFS}{7.5pt}
+\newlength{\mcmMemberLabelFS} \setlength{\mcmMemberLabelFS}{7.5pt}
+\newlength{\mcmMemberGap}     \setlength{\mcmMemberGap}{0.55cm}   % giữa các cột
+\newlength{\mcmMemberRowSep}  \setlength{\mcmMemberRowSep}{0.24cm} % giữa các hàng
+\newlength{\mcmMemberColWidth}\setlength{\mcmMemberColWidth}{4.4cm}% cột khi ≤ 3 cột
+\newlength{\mcmMemberColWidthNarrow}\setlength{\mcmMemberColWidthNarrow}{4.4cm}% khi 4 cột
+\providecommand{\mcmAdvisorName}{Giảng viên hướng dẫn}
+
+\newcount\mcm@nmem
+\newcount\mcm@ncols
+\newcount\mcm@ci
+\newlength{\mcm@colw}
+\def\mcm@members{}
+\def\mcm@group{}
+\def\mcm@advisor{}
+\newcommand{\mcmGroup}[1]{\def\mcm@group{#1}}
+\newcommand{\mcmAdvisor}[1]{\def\mcm@advisor{#1}}
+\newcommand{\mcmMember}[2]{%
+  \global\advance\mcm@nmem\@ne
+  \g@addto@macro\mcm@members{\mcm@onemember{#1}{#2}}}
+
+\newcommand{\mcm@setncols}{%
+  \mcm@ncols=\mcm@nmem
+  \ifnum\mcm@nmem=4 \mcm@ncols=2 \fi
+  \ifnum\mcm@nmem>4 \mcm@ncols=3 \fi
+  \ifnum\mcm@nmem>6 \mcm@ncols=4 \fi
+  \ifnum\mcm@nmem=9 \mcm@ncols=3 \fi
+  \ifnum\mcm@ncols>3
+    \setlength{\mcm@colw}{\mcm@tsc{\mcmMemberColWidthNarrow}}%
+  \else
+    \setlength{\mcm@colw}{\mcm@tsc{\mcmMemberColWidth}}%
+  \fi
+  % không để lưới rộng hơn khối chữ
+  \ifdim\dimexpr\mcm@colw*\mcm@ncols+\mcm@tsc{\mcmMemberGap}*(\mcm@ncols-1)\relax>\mcmTitleBlockWidth
+    \setlength{\mcm@colw}{\dimexpr(\mcmTitleBlockWidth-\mcm@tsc{\mcmMemberGap}*(\mcm@ncols-1))/\mcm@ncols\relax}%
+  \fi}
+
+% một ô: tên (cỡ \mcmMemberFS) + MSSV (in hoa giãn chữ, màu nhấn)
+\newcommand{\mcm@onemember}[2]{%
+  \global\advance\mcm@ci\@ne
+  \parbox[t]{\mcm@colw}{\raggedleft
+    {\usebeamerfont{author}\mcm@tfs{\mcmMemberFS}{1.22}#1\par}%
+    \if\relax\detokenize{#2}\relax\else
+      {\mcmTitleMetaFont\mcm@tfs{\mcmMemberIdFS}{1.3}\color{mcmPrimaryAccent}#2\par}%
+    \fi}%
+  \ifnum\mcm@ci<\mcm@ncols \hspace{\mcm@tsc{\mcmMemberGap}}%
+  \else \global\mcm@ci\z@\par \fi}
+
+\newcommand{\mcm@label}[1]{%
+  {\mcmTitleMetaFont\mcm@tfs{\mcmMemberLabelFS}{1.3}\color{mcmPrimaryAccent}%
+   \MakeUppercase{#1}\par}}
+
+\newcommand{\mcm@membersblock}{%
+  \ifx\mcm@group\@empty\else
+    \mcm@label{\mcm@group}\vskip\mcm@tsc{0.14cm}%
+  \fi
+  {\mcm@setncols\global\mcm@ci\z@
+   \baselineskip\z@\lineskiplimit\maxdimen\lineskip\mcm@tsc{\mcmMemberRowSep}%
+   \mcm@members\unskip\par}}
+
+% Giảng viên hướng dẫn: một dòng — NHÃN NHỎ   Tên giảng viên
+\newcommand{\mcm@advisorblock}{%
+  \ifx\mcm@advisor\@empty\else
+    \vskip\mcm@tsc{0.30cm}%
+    {\usebeamerfont{author}\mcm@tfs{\mcmMemberFS}{1.22}%
+     {\mcmTitleMetaFont\mcm@tfs{\mcmMemberLabelFS}{1.22}\color{mcmPrimaryAccent}%
+      \MakeUppercase{\mcmAdvisorName}}\hspace{0.8em}\mcm@advisor\par}%
+  \fi}
+
+% --- cơ chế ---
+\newsavebox{\mcmTitleBlockBox}
+\newsavebox{\mcmTitleDateBox}
+\newsavebox{\mcm@ttitlebox}
+\newif\if@mcmhasdate
+\newif\if@mcmtsub
+\newif\if@mcmTitleFit
+\newlength{\mcmTitleAvail}
+\newlength{\mcmTitleMass}
+\newlength{\mcmTitleAir}
+\newlength{\mcmTitleBase}
+\newlength{\mcmTitleTop}
+\newlength{\mcmTitleFSa}
+\newlength{\mcmTitleFSb}
+\newlength{\mcm@ttitlebls}
+\newlength{\mcm@tsubsep}
+\newlength{\mcm@trulesep}
+\newcount\mcm@tpc
+\newcount\mcm@tlines
+
+\newcommand{\mcm@tsc}[1]{\dimexpr#1*\mcm@tpc/100\relax}     % nhân theo tỉ lệ hiện tại
+\newcommand{\mcm@tfs}[2]{%                                   % cỡ #1, giãn dòng #2
+  \setlength{\mcmTitleFSa}{\mcm@tsc{#1}}%
+  \setlength{\mcmTitleFSb}{#2\mcmTitleFSa}%
+  \fontsize{\the\mcmTitleFSa}{\the\mcmTitleFSb}\selectfont}
+\newcommand{\mcm@tif}{\mcm@ifnonempty{\mcmTitleBlockWidth}}
+
+% Tiêu đề chính, dùng cho cả đo lẫn in.
+\newcommand{\mcm@ttitle}{%
+  {\spaceskip=\fontdimen2\font plus \fontdimen3\font minus \fontdimen4\font
+   \advance\spaceskip by \mcm@tsc{\mcmTitleWordSpacing}%
+   \usebeamerfont{title}\mcm@tfs{\mcmTitleFS}{\mcmTitleLeading}%
+   \global\mcm@ttitlebls=\baselineskip
+   \mcmTitleFormat{\inserttitle}\par}}
+
+% Tiêu đề một dòng hay nhiều dòng? Đo hộp (\prevgraf sai khi có \\).
+\newcommand{\mcm@tcountlines}{%
+  \setbox\mcm@ttitlebox\vbox{\hsize\mcmTitleBlockWidth
+    \raggedleft\hyphenpenalty=5000\relax\exhyphenpenalty=5000\relax\mcm@ttitle}%
+  \ifdim\mcm@boxh\mcm@ttitlebox>1.5\mcm@ttitlebls
+    \global\mcm@tlines=2 \else \global\mcm@tlines=1 \fi
+  \global\@mcmtsubfalse
+  \mcm@tif{\insertsubtitle}{\global\@mcmtsubtrue}%
+  \setlength{\mcm@tsubsep}{\mcmTitleSubtitleSep}%
+  \setlength{\mcm@trulesep}{\mcmTitleRuleSep}%
+  \ifnum\mcm@tlines=\@ne \if@mcmtsub
+    \setlength{\mcm@tsubsep}{\mcmTitleSubtitleSepOne}%
+    \setlength{\mcm@trulesep}{\mcmTitleRuleSepOne}%
+  \fi\fi}
+
+% Dựng khối tiêu đề / phụ đề / tác giả / cơ quan ở tỉ lệ hiện tại.
+\newcommand{\mcm@tbuild}{%
+  \mcm@tcountlines
+  \sbox{\mcmTitleBlockBox}{%
+    \begin{minipage}{\mcmTitleBlockWidth}%
+      \raggedleft\color{mcmPrimaryFg}%
+      \hyphenpenalty=5000\relax\exhyphenpenalty=5000\relax
+      \mcm@tif{\inserttitle}{\mcm@ttitle}%
+      \mcm@tif{\insertsubtitle}{%
+        \vskip\mcm@tsc{\mcm@tsubsep}%
+        {\usebeamerfont{subtitle}\mcm@tfs{\mcmSubtitleFS}{\mcmTitleMetaLeading}%
+         \mcmTitleMetaFormat{\insertsubtitle}\par}}%
+      \mcm@tif{\inserttitle}{%
+        \vskip\mcm@tsc{\mcm@trulesep}%
+        {\rule{\mcm@tsc{\mcmTitleRuleWidth}}{\mcmTitleRuleThickness}\par}}%
+      \ifnum\mcm@nmem>\z@
+        \vskip\mcm@tsc{\mcmTitleAuthorSep}\mcm@membersblock   % nhóm: lưới thành viên
+      \else
+        \mcm@tif{\insertauthor}{%                               % một / vài tác giả
+          \vskip\mcm@tsc{\mcmTitleAuthorSep}%
+          {\usebeamerfont{author}\mcm@tfs{\mcmAuthorFS}{\mcmTitleMetaLeading}%
+           \mcmTitleMetaFormat{\insertauthor}\par}}%
+      \fi
+      \mcm@advisorblock
+      \mcm@tif{\insertinstitute}{%
+        \vskip\mcm@tsc{\mcmTitleInstituteSep}%
+        {\usebeamerfont{institute}\mcm@tfs{\mcmInstituteFS}{\mcmTitleMetaLeading}%
+         \mcmTitleMetaFormat{\insertinstitute}\par}}%
+    \end{minipage}}}
+
+% Bước co/giãn: #1 điều kiện tiếp tục, #2 bước (+4 / -4).
+\newcommand{\mcm@tstep}[2]{%
+  \@mcmTitleFittrue
+  \loop\if@mcmTitleFit
+    #1{\advance\mcm@tpc by #2\relax\mcm@tbuild}{\@mcmTitleFitfalse}%
+  \repeat}
+\newcommand{\mcm@ttoobig}[2]{%
+  \ifdim\mcm@boxh\mcmTitleBlockBox>\mcmTitleAvail
+    \ifnum\mcm@tpc>\mcmTitleMinScale\relax #1\else #2\fi
+  \else #2\fi}
+\newcommand{\mcm@ttoosmall}[2]{%
+  \ifdim\mcm@boxh\mcmTitleBlockBox<\dimexpr\mcmTitleAvail*\mcmTitleFillScale/100\relax
+    \ifnum\mcm@tpc<\mcmTitleMaxScale\relax #1\else #2\fi
+  \else #2\fi}
+\newcommand{\mcm@toverflow}[2]{%
+  \ifdim\mcm@boxh\mcmTitleBlockBox>\mcmTitleAvail #1\else #2\fi}
+
+% Hộp ngày ở tỉ lệ hiện tại.
+\newcommand{\mcm@tdatebox}{%
+  \global\@mcmhasdatefalse
+  \sbox{\mcmTitleDateBox}{%
+    \begin{minipage}{\mcmTitleBlockWidth}\raggedleft
+      \mcm@tif{\insertdate}{%
+        \global\@mcmhasdatetrue
+        {\usebeamerfont{date}\mcm@tfs{\mcmDateFS}{1.35}%
+         \color{mcmPrimaryFg}\mcmTitleMetaFormat{\insertdate}\par}}%
+    \end{minipage}}}
+
+\newcommand{\mcm@tfit}{%
+  \mcm@tpc=100\relax \mcm@tbuild
+  \mcm@tstep\mcm@ttoobig{-4}%
+  \ifnum\mcm@tpc=100\relax
+    \mcm@tstep\mcm@ttoosmall{4}%
+    \mcm@tstep\mcm@toverflow{-4}% lùi lại nếu bước phóng cuối bị tràn
+  \fi}
+
+\setbeamertemplate{title page}{%
+  \global\@mcmtitlepagetrue
+  \sbox{\mcmTitleGraphicBox}{\inserttitlegraphic}%
+  \setlength{\mcmLogoW}{\wd\mcmTitleGraphicBox}%
+  \ifdim\mcmLogoW>\z@ \@mcmhaslogotrue\else\@mcmhaslogofalse\fi
+  % --- nền, dải chân, vạch quét và logo ---
+  % Vạch phải luôn dài 0.75cm (kết thúc cách mép 0.3cm); khe hở ôm logo,
+  % mép khe bo theo cos để có dáng mềm.
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmPrimary] (current page.south west) rectangle (current page.north east);
+    \fill[mcmBg] (current page.south west)
+      rectangle ([yshift=\mcmFooterHeight]current page.south east);
+    \draw[line width=0.3pt, mcmPrimaryDark]
+      ([yshift=\mcmFooterHeight]current page.south west) --
+      ([yshift=\mcmFooterHeight]current page.south east);
+    \if@mcmhaslogo
+      \pgfmathsetlengthmacro{\mcm@logocx}{\paperwidth-1.05cm-0.5\mcmLogoW}%
+      \node[anchor=center]
+        at ([xshift=\mcm@logocx, yshift=0.5\mcmFooterHeight+\mcmLogoVOffset]current page.south west)
+        {\usebox{\mcmTitleGraphicBox}};
+    \fi
+    \foreach \i in {-3,...,3}{%
+      \pgfmathsetlengthmacro{\mcm@y}{0.5\mcmFooterHeight+\i*\mcmLineSpacing}%
+      \if@mcmhaslogo
+        \pgfmathsetlengthmacro{\mcm@xm}{0.25cm*(0.4+0.8*abs(cos(\i*30)))}%
+        \draw[line width=0.5pt, mcmScanLine]
+          ([xshift=0.3cm, yshift=\mcm@y]current page.south west) --
+          ([xshift=\mcm@logocx-0.5\mcmLogoW-\mcm@xm, yshift=\mcm@y]current page.south west)
+          ([xshift=\mcm@logocx+0.5\mcmLogoW+\mcm@xm, yshift=\mcm@y]current page.south west) --
+          ([xshift=-0.3cm, yshift=\mcm@y]current page.south east);
+      \else
+        \draw[line width=0.5pt, mcmScanLine]
+          ([xshift=0.3cm, yshift=\mcm@y]current page.south west) --
+          ([xshift=-0.3cm, yshift=\mcm@y]current page.south east);
+      \fi}
+  \end{tikzpicture}%
+  % --- ngày: đặt riêng, cỡ cố định, chiều cao được trừ trước khi fit ---
+  % nhóm: nới chỗ cho lưới thành viên (khối được phép lên cao và xuống thấp hơn)
+  \ifnum\mcm@nmem>\z@
+    \setlength{\mcmTitleStripRef}{\mcmFooterHeight}%
+    \setlength{\mcmTitleTopMargin}{1.0cm}%
+  \fi
+  \mcm@tpc=100\relax\mcm@tdatebox
+  % --- khoảng trống cho khối chữ ---
+  \setlength{\mcmTitleFloorH}{\mcmFooterHeight}%
+  \ifdim\mcmTitleFloorH<\mcmTitleStripRef \setlength{\mcmTitleFloorH}{\mcmTitleStripRef}\fi
+  \setlength{\mcmTitleBase}{\dimexpr\mcmTitleFloorH+\mcmTitleFooterGap\relax}%
+  \setlength{\mcmTitleMass}{\z@}%
+  \if@mcmhasdate
+    \setlength{\mcmTitleMass}{\dimexpr\mcm@boxh\mcmTitleDateBox+\mcmTitleDateSep\relax}%
+    \addtolength{\mcmTitleBase}{\mcmTitleMass}%
+  \fi
+  \setlength{\mcmTitleAvail}{\dimexpr\paperheight-\mcmTitleTopMargin-\mcmTitleBase\relax}%
+  \mcm@tfit
+  % ngày co theo khối chữ khi khối bị thu nhỏ (không phóng to)
+  \ifnum\mcm@tpc<100 \mcm@tdatebox \fi
+  % --- đặt khối (khối + ngày) cân giữa phần nền màu nhìn thấy ---
+  \setlength{\mcmTitleMass}{\mcm@boxh\mcmTitleBlockBox}%
+  \if@mcmhasdate
+    \addtolength{\mcmTitleMass}{\dimexpr\mcm@boxh\mcmTitleDateBox+\mcmTitleDateSep\relax}%
+  \fi
+  \setlength{\mcmTitleAir}{\dimexpr0.5\paperheight-0.5\mcmFooterHeight-0.5\mcmTitleMass\relax}%
+  \ifdim\mcmTitleAir<\mcmTitleTopMin \setlength{\mcmTitleAir}{\mcmTitleTopMin}\fi
+  \setlength{\mcmTitleTop}{\dimexpr\paperheight-\mcmTitleAir\relax}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north east, inner sep=0pt]
+      at ([xshift=-\mcmTitleRightMargin, yshift=\mcmTitleTop]current page.south east)
+      {\usebox{\mcmTitleBlockBox}};
+    \if@mcmhasdate
+      \node[anchor=north east, inner sep=0pt]
+        at ([xshift=-\mcmTitleRightMargin,
+             yshift=\dimexpr\mcmTitleTop-\mcm@boxh\mcmTitleBlockBox-\mcmTitleDateSep\relax]current page.south east)
+        {\usebox{\mcmTitleDateBox}};
+    \fi
+  \end{tikzpicture}}
+
+\endinput

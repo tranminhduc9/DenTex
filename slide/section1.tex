@@ -1,0 +1,418 @@
+% =====================================================================
+% section1.tex — Giới thiệu (đặt vấn đề, phương pháp tiêu biểu) + Tổng quan dữ liệu
+%   Tổng quan dữ liệu chia 4 mục theo flow: Dữ liệu → Related works →
+%   Augmented data → Thống kê dữ liệu (mục chỉ hiện trên trang chương,
+%   không thêm trang mục riêng).
+%   Cập nhật 2026-12-07 theo pipeline mới (split chính thức 705/50/250).
+%   tang_cuong_hinh_hoc, vi_tri_benh, phan_bo_nhan: chép từ report/Báo cáo CV/img.
+%   ghep_rang.png: 3 hàng đầu của qc_domain_before_after.png (dentex-augmented-v2).
+%   toan_canh.png, zoom_rang44.png: cắt từ mau_du_lieu.png, benh_can_canh.png.
+% =====================================================================
+
+% =====================================================================
+\section{Giới thiệu}
+% =====================================================================
+
+\begin{frame}{Đặt vấn đề và mục tiêu}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Bối cảnh và thách thức}
+        \begin{itemize}
+          \setlength{\itemsep}{3pt}
+          \item Gần 3,5 tỷ người mắc bệnh răng miệng
+                \parencite{who2022oral}.
+          \item X-quang toàn cảnh quan sát cả hai hàm chỉ với một lần chụp.
+          \item Đọc phim tốn thời gian, phụ thuộc kinh nghiệm;
+                tổn thương nhỏ dễ bị bỏ sót.
+          \item DENTEX (MICCAI 2023) \parencite{hamamci2023dentex}: xác định vị trí,
+                số hiệu răng và loại bệnh cùng lúc.
+        \end{itemize}
+      \end{block}
+
+    %   \begin{block}{Hướng tiếp cận}
+    %   \begin{itemize}
+    %       \setlength{\itemsep}{3pt}
+    %       \item Tăng cường dữ liệu để đa dạng hóa ảnh huấn luyện,
+    %       \item Đánh giá hiệu quả so với khi không áp dụng.
+    %     \end{itemize}
+    %   \end{block}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Mục tiêu}
+        \begin{enumerate}
+          \setlength{\itemsep}{4pt}
+          \item Điều chỉnh Faster R-CNN và DINO để đồng thời phát hiện răng bệnh,
+                dự đoán góc phần tư \textbf{Q}, số thứ tự răng \textbf{N} và loại bệnh \textbf{D}.
+          \item Xây dựng tăng cường dữ liệu phù hợp giải phẫu nha khoa,
+                đặc biệt là ghép răng theo số hiệu FDI cho bệnh hiếm.
+          \item Thực nghiệm, so sánh hai mô hình trên các cấu hình dữ liệu
+                và phân tích hạn chế.
+
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+ \end{frame}
+
+% ---------------------------------------------------------------------
+% \subsection{Các phương pháp liên quan}
+% ---------------------------------------------------------------------
+\begin{frame}{Các phương pháp liên quan}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{0.95}
+
+  \begin{tabular}{@{}L{3.2cm}L{9.6cm}r@{}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Ý tưởng chính}
+      & \textbf{AP (\%)} \\
+    \midrule
+    SegAndDet \parencite{he2023seganddet,hamamci2023dentex}
+      & Phân đoạn răng + phát hiện bệnh; tổng hợp DINO và YOLOv8 bằng WBF
+      & \textbf{40,0} \\
+    YOLOrtho \parencite{mei2023yolortho}
+      & Điều chỉnh YOLOv8, khai thác thông tin vị trí, thêm nhánh phân loại bệnh
+      & 39,2 \\
+    HierarchicalDet \parencite{hamamci2023hierarchicaldet}
+      & Mô hình khuếch tán, khai thác cấu trúc phân cấp Q/N/D
+      & 37,1 \\
+    DETDet \parencite{choi2023detdet,hamamci2023dentex}
+      & Kết hợp mô hình đánh số răng và phát hiện bệnh, nhãn giả bổ sung dữ liệu
+      & 36,8 \\
+    Faster R-CNN \parencite{ren2015faster,hamamci2023dentex}
+      & Mô hình phát hiện đối tượng hai giai đoạn
+      & 29,4 \\
+
+    DINO-R50 \parencite{choi2023detdet,zhang2023dino}
+      & Phát hiện dựa trên Transformer, backbone ResNet-50
+      & 28,2 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Nhận xét}
+        \footnotesize
+        Ba hướng: kết hợp mô hình, điều chỉnh kiến trúc,
+        cải thiện dữ liệu (nhãn giả, ghép răng \parencite{vanNistelrooij2024combining}).
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Hướng tiếp cận}
+        \footnotesize
+        Faster R-CNN, DINO-R50 làm cơ sở; tập trung
+        tăng cường dữ liệu nha khoa thay vì cải tiến kiến trúc.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+% =====================================================================
+\section{Tổng quan dữ liệu}
+% =====================================================================
+% Các \subsection chỉ để liệt kê trên trang chương, không sinh trang mục.
+\AtBeginSubsection[]{}
+
+% ---------------------------------------------------------------------
+% \subsection{Dữ liệu}
+% ---------------------------------------------------------------------
+\begin{frame}{Bộ dữ liệu DENTEX}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Nguồn dữ liệu \parencite{hamamci2023dentex}}
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Thuộc thử thách DENTEX tại MICCAI 2023.
+          \item Ảnh X-quang thu thập từ 3 bệnh viện,
+                sử dụng nhiều thiết bị chụp.
+          \item Bệnh nhân từ 12 tuổi trở lên.
+        \end{itemize}
+      \end{block}
+
+    \end{column}
+    \hfill
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Bốn nhóm bệnh}
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Răng mọc ngầm.
+          \item Sâu răng.
+          \item Sâu răng sâu.
+          \item Tổn thương quanh chóp.
+        \end{itemize}
+      \end{block}
+
+      \begin{block}{Dữ liệu sử dụng}
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Ba mức nhãn: Q (693), Q+N (634), Q+N+D (705 ảnh).
+          \item Dùng mức 3, chỉ răng bệnh có nhãn; split chính thức
+                \textbf{705} / \textbf{50} / \textbf{250}
+                (train / val / test).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\begin{frame}{Đặc điểm ảnh y tế}
+  \begin{columns}[c,onlytextwidth]
+    % Nội dung bên trái
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Đặc điểm \parencite{litjens2017survey}}
+        \begin{itemize}\small
+          \setlength{\itemsep}{1pt}
+          \item Ảnh xám, độ tương phản thấp
+          \item Ảnh lớn, khoảng $2800 \times 1400$ px
+          \item Tổn thương nhỏ so với toàn ảnh
+          \item Khác biệt giữa các máy chụp
+          \item Ít dữ liệu có nhãn, mất cân bằng lớp
+        \end{itemize}
+      \end{block}
+
+      \begin{block}{Hướng xử lý}
+        \begin{itemize}\small
+          \setlength{\itemsep}{1pt}
+          \item Transfer learning từ ImageNet
+          \item Tăng cường hình học cơ bản
+          \item Ghép răng theo FDI cho bệnh hiếm
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    % Hình ảnh bên phải
+    \begin{column}{0.52\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+        \begin{tikzpicture}
+          \node[inner sep=0, anchor=south west] (p) at (0,0)
+            {\includegraphics[width=6.2cm]{toan_canh}};
+
+          \begin{scope}[x={(p.south east)}, y={(p.north west)}]
+            \draw[mcmPrimary, very thick]
+              (0.360,0.024) rectangle (0.478,0.451);
+            \coordinate (a) at (0.478,0.451);
+            \coordinate (b) at (0.478,0.024);
+          \end{scope}
+
+          \node[
+            inner sep=0,
+            anchor=south west,
+            draw=mcmPrimary,
+            very thick
+          ] (z) at (6.45,0)
+            {\includegraphics[height=2.74cm]{zoom_rang44}};
+
+          \draw[mcmPrimary, dashed] (a) -- (z.north west);
+          \draw[mcmPrimary, dashed] (b) -- (z.south west);
+        \end{tikzpicture}%
+      }\\[0.4em]
+      {\footnotesize Răng 44 (sâu răng sâu):\\
+       hộp giới hạn chỉ khoảng 1\% diện tích ảnh.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Nguyên lý tạo ảnh X-quang}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.95cm, y=1cm]
+        \node[blk, minimum height=2.6cm, minimum width=1.3cm] (src) at (0,0) {Ống\\tia X};
+        \foreach \k/\y/\name/\objc/\w/\detc/\lbl in {
+            1/1.1/{Mô mềm}/mcmPrimary!6/2.6pt/black/{Thấu quang},
+            2/0/{Xương, ngà}/mcmBlack!35/1.3pt/mcmBlack!50/{Trung gian},
+            3/-1.1/{Men, kim loại}/mcmBlack!75/0.4pt/white/{Cản quang}} {
+          \node[draw=mcmBlack!50, fill=\objc, minimum width=2.1cm, minimum height=0.75cm] (o\k) at (2.75,\y) {};
+          \node[font=\scriptsize, fill=white, inner sep=1.5pt, rounded corners=1pt] at (2.75,\y) {\name};
+          \draw[-{Stealth}, mcmPrimary, line width=2.6pt] (src.east |- 0,\y) -- (o\k.west);
+          \draw[-{Stealth}, mcmPrimary, line width=\w] (o\k.east) -- (4.95,\y);
+          \path[fill=\detc, draw=mcmBlack!40] (5.0,\y-0.37) rectangle (5.5,\y+0.37);
+          \node[right, font=\scriptsize] at (5.6,\y) {\lbl};
+        }
+        \draw[mcmBlack!60] (5.0,-1.48) rectangle (5.5,1.48);
+        \node[font=\scriptsize, below] at (5.25,-1.5) {Tấm nhận};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Nguyên lý}
+        \begin{itemize}
+          \item Tia X bị mô hấp thụ khác nhau
+        \end{itemize}
+      \end{block}
+      \begin{itemize}\small
+        \item \textbf{Cản quang} (radiopaque): men, xương, miếng trám
+        \item \textbf{Thấu quang} (radiolucent): mô mềm, tủy, vùng mất khoáng
+        \item Sâu răng, tổn thương quanh chóp: vùng \textbf{tối} bất thường
+      \end{itemize}
+      {\footnotesize Nguồn: \parencite{white2014oral}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\begin{frame}{Các bệnh lý trong bộ dữ liệu DENTEX}
+  \centering
+  \includegraphics[width=0.55\textwidth]{benh_can_canh}
+
+  \vspace{0.2em}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{2.5cm}L{2.6cm}L{3.5cm}L{3.9cm}}
+    \toprule
+    Bệnh & Tên tiếng Việt & Bản chất & Dấu hiệu X-quang \\
+    \midrule
+    Impacted & Răng mọc ngầm & Răng không mọc lên được & Răng nằm nghiêng trong xương \\
+    Caries & Sâu răng & Mất khoáng men, ngà & Vùng thấu quang ở thân răng \\
+    Deep Caries & Sâu răng sâu & Sâu lan sát tủy & Vùng thấu quang lớn gần tủy \\
+    Periapical Lesion & Tổn thương quanh chóp & Viêm, tiêu xương quanh chóp & Vùng thấu quang quanh chóp \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Hệ đánh số răng FDI}
+  \centering
+  \begin{tikzpicture}[x=0.6cm, y=0.72cm]
+    \foreach \i in {1,...,8} {
+      \node[tooth, fill=mcmPrimary!14] at ({-\i+0.5}, 0.5)  {1\i};
+      \node[tooth, fill=mcmBlack!8]    at ({\i-0.5}, 0.5)   {2\i};
+      \node[tooth, fill=mcmPrimary!14] at ({\i-0.5}, -0.5)  {3\i};
+      \node[tooth, fill=mcmBlack!8]    at ({-\i+0.5}, -0.5) {4\i};
+    }
+    \draw[thick, mcmPrimary] (0,-1.25) -- (0,1.25);
+    \draw[thick, mcmPrimary] (-8.3,0) -- (8.3,0);
+    \node[font=\footnotesize] at (-4,1.55) {\textbf{Q1}: hàm trên phải};
+    \node[font=\footnotesize] at (4,1.55)  {\textbf{Q2}: hàm trên trái};
+    \node[font=\footnotesize] at (4,-1.55) {\textbf{Q3}: hàm dưới trái};
+    \node[font=\footnotesize] at (-4,-1.55){\textbf{Q4}: hàm dưới phải};
+  \end{tikzpicture}
+
+  \vspace{0.6em}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Số răng = Q + N}
+        \begin{itemize}\small
+          \item 1–2: răng cửa; 3: răng nanh
+          \item 4–5: răng cối nhỏ; 6–8: răng cối lớn
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Lưu ý}
+        \begin{itemize}\small
+          \item Bên phải bệnh nhân nằm bên trái ảnh
+          \item Lật ngang ảnh: đổi Q1 $\leftrightarrow$ Q2, Q3 $\leftrightarrow$ Q4
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+
+
+
+% ---------------------------------------------------------------------
+% \subsection{Thống kê dữ liệu}
+% ---------------------------------------------------------------------
+
+\begin{frame}{Thống kê và phân chia dữ liệu}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Phân bố nhãn bệnh}
+        \centering
+        \includegraphics[width=\linewidth]{phan_bo_nhan}
+        {\small Train: Caries 62,0\%, Periapical Lesion 4,5\%}
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Phân chia dữ liệu}
+        \centering\small
+        \setlength{\tabcolsep}{4pt}
+        \setlength{\tabcolsep}{3pt}
+        \footnotesize
+        \begin{tabular}{lrrrrrr}
+          \toprule
+          Tập & Ảnh & Box & Imp. & Car. & PL & DC \\
+          \midrule
+          Train & 705 & 3.528 & 604 & 2.188 & 158 & 578 \\
+          Val & 50 & 182 & 40 & 101 & 9 & 32 \\
+          Test & 250 & 1.230 & 221 & 746 & 75 & 188 \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+      \begin{block}{Lưu ý}
+        \begin{itemize}\small
+          \item Caries nhiều gấp gần 14 lần Periapical Lesion
+          \item Validation chỉ có 9 mẫu Periapical Lesion: AP lớp này dao động
+          \item Trung vị 4 răng bệnh mỗi ảnh, nhiều nhất 23; 27 ảnh không có răng bệnh
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Vị trí bệnh theo số răng}
+  \centering
+  \includegraphics[height=0.58\textheight]{vi_tri_benh}\\[0.1em]
+  {\footnotesize Số box theo răng FDI trên 705 ảnh train, hàm trên và hàm dưới}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\small
+        \item Impacted: chỉ ở răng khôn
+        \item Caries: chủ yếu ở răng cối lớn
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\small
+        \item Periapical Lesion: nhiều nhất ở 36, 46
+        \item Răng cửa, răng nanh ít bệnh
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% \begin{frame}{Số răng bệnh và kích thước box}
+%   \centering
+%   \includegraphics[width=0.92\textwidth]{kich_thuoc_box}
+%   \begin{itemize}
+%     \item Trung vị 4 răng bệnh mỗi ảnh, nhiều nhất 23
+%     \item Box khoảng 200–240 px trên ảnh khoảng 2800 × 1400 px
+%     \item Kích thước box giữa các bệnh gần nhau: phải phân biệt bằng kết cấu, không bằng kích thước
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{Thách thức và hướng tiếp cận}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Thách thức}
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item \textbf{Tổn thương nhỏ}, tương phản thấp: răng 44 chỉ chiếm khoảng 1\% diện tích ảnh
+          \item \textbf{Số hiệu răng}: răng kề nhau hoặc đối xứng có hình dạng giống nhau
+          \item \textbf{Dữ liệu hạn chế, mất cân bằng}: dễ quá khớp, khó học bệnh ít mẫu
+          \item \textbf{Ràng buộc giải phẫu}: tăng cường sai có thể làm sai nhãn hoặc tạo ảnh phi lý
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Hướng tiếp cận}
+        \begin{itemize}
+          \setlength{\itemsep}{2pt}
+          \item Faster R-CNN \parencite{ren2015faster} và DINO-R50 \parencite{zhang2023dino} làm mô hình cơ sở, điều chỉnh để dự đoán Q, N, D
+          \item Tăng cường hình học cơ bản, giữ đúng tương ứng ảnh -- box -- nhãn
+          \item Ghép răng theo số hiệu FDI và tính đối xứng để bổ sung mẫu bệnh hiếm
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}

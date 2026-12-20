@@ -1,0 +1,87 @@
+% =============================================================================
+% beamercolorthememcm.sty — Bảng màu đỏ và cơ chế chủ đề màu
+% Thuộc theme Beamer "mcm" (Mid-Century Modern, tiếng Việt). Nạp qua \usetheme{mcm}.
+% =============================================================================
+% >>> Người dùng KHÔNG cần sửa file này — mọi tuỳ chỉnh đặt trong thongtin.tex. <<<
+\ProvidesFile{beamercolorthememcm.sty}[2026/10/25 v3.2 mcm colours]
+
+% ---------------------------------------------------------------------------
+% BẢNG MÀU
+% ---------------------------------------------------------------------------
+% Một sắc đỏ chủ đạo + các biến thể của nó, trên nền kem ấm.
+\definecolor{mcmRed}{HTML}{A51C30}       % đỏ hồng ngọc — màu chính
+\definecolor{mcmRedDark}{HTML}{6E1222}   % đỏ rượu vang — viền, đường kẻ
+\definecolor{mcmRedBright}{HTML}{D62F3C} % đỏ tươi — cảnh báo, chữ \alert
+\definecolor{mcmRose}{HTML}{F2C6CB}      % hồng phấn — phụ đề trên nền đỏ
+\definecolor{mcmCream}{HTML}{FBF4EC}     % kem — chữ trên nền đỏ
+\definecolor{mcmWarmGray}{HTML}{7D6B66}  % xám ấm — khối ví dụ
+\definecolor{mcmBg}{HTML}{FAF7F3}        % nền trang
+\definecolor{mcmBlack}{HTML}{1F1A1A}     % chữ nội dung
+
+% ---------------------------------------------------------------------------
+% CHỦ ĐỀ MÀU
+% \mcmDefineTheme{tên}{primary}{primary dark}{chữ trên primary}{accent}{alert}{example}
+% Mọi màu còn lại suy ra từ 6 màu này trong \mcm@applytheme.
+% ---------------------------------------------------------------------------
+\newcommand{\mcmDefineTheme}[7]{%
+  \lowercase{\def\mcm@tmp{#1}}%
+  \expandafter\def\csname mcm@th@\mcm@tmp\endcsname{%
+    \colorlet{mcmPrimary}{#2}\colorlet{mcmPrimaryDark}{#3}%
+    \colorlet{mcmPrimaryFg}{#4}\colorlet{mcmPrimaryAccent}{#5}%
+    \colorlet{mcmAlert}{#6}\colorlet{mcmExample}{#7}}}
+
+\mcmDefineTheme{red}{mcmRed}{mcmRedDark}{mcmCream}{mcmRose}{mcmRedBright}{mcmWarmGray}
+
+\newcommand{\mcmTheme}[1]{%
+  \lowercase{\def\mcm@tmp{#1}}%
+  \ifcsname mcm@th@\mcm@tmp\endcsname
+    \csname mcm@th@\mcm@tmp\endcsname
+  \else
+    \PackageWarning{beamerthememcm}{Unknown colour theme `#1', using red}%
+    \mcm@th@red
+  \fi
+  \let\mcm@curtheme\mcm@tmp
+  \mcm@applytheme}
+
+% Khối màu dựng theo một quy tắc chung từ màu nhấn:
+%   nền thân = accent!12!mcmBg, dải tiêu đề = accent!35!mcmBg, chữ = accent!75!black
+\newcommand{\mcm@applytheme}{%
+  \colorlet{mcmPrimaryMuted}{mcmPrimary!10}%
+  \colorlet{mcmPip}{mcmPrimary}%
+  \colorlet{mcmScanLine}{mcmPrimary!55}%
+  \colorlet{mcmAlertBg}{mcmAlert!12!mcmBg}%
+  \colorlet{mcmAlertBandBg}{mcmAlert!35!mcmBg}%
+  \colorlet{mcmAlertBandFg}{mcmAlert!75!black}%
+  \colorlet{mcmExampleBg}{mcmExample!12!mcmBg}%
+  \colorlet{mcmExampleBandBg}{mcmExample!35!mcmBg}%
+  \colorlet{mcmExampleBandFg}{mcmExample!75!black}%
+  \setbeamercolor{frametitle}{fg=mcmPrimaryFg, bg=mcmPrimary}%
+  \setbeamercolor{framesubtitle}{fg=mcmPrimaryAccent, bg=mcmPrimary}%
+  \setbeamercolor{block title}{fg=mcmPrimary, bg=mcmBg}%
+  \setbeamercolor{block title alerted}{fg=mcmAlertBandFg, bg=mcmAlertBandBg}%
+  \setbeamercolor{block body alerted}{fg=mcmBlack, bg=mcmAlertBg}%
+  \setbeamercolor{block title example}{fg=mcmExampleBandFg, bg=mcmExampleBandBg}%
+  \setbeamercolor{block body example}{fg=mcmBlack, bg=mcmExampleBg}%
+  \setbeamercolor{alerted text}{fg=mcmAlert}%
+  \setbeamercolor{example text}{fg=mcmExample}%
+  \setbeamercolor{section in toc}{fg=mcmPip}%
+  \setbeamercolor{subsection in toc}{fg=mcmPip}%
+  \setbeamercolor{bibliography entry author}{fg=mcmPip}%
+  \setbeamercolor{bibliography entry cite}{fg=mcmPip}%
+  \hypersetup{urlcolor=mcmPrimary, linkcolor=mcmPrimary, citecolor=mcmPrimary}}
+
+% Màu không phụ thuộc chủ đề
+\setbeamercolor{normal text}{fg=mcmBlack, bg=mcmBg}
+\setbeamercolor{structure}{fg=mcmRed}
+\setbeamercolor{block body}{fg=mcmBlack, bg=mcmBg}
+\setbeamercolor{bibliography entry title}{fg=mcmBlack}
+\setbeamercolor{bibliography entry location}{fg=mcmBlack}
+\setbeamercolor{bibliography entry note}{fg=mcmBlack}
+
+\newcommand{\mcmBulletColor}{mcmPip}
+\mcmTheme{red}
+% Áp lại bảng màu khi bắt đầu tài liệu, để \definecolor{mcmRed}{...} viết trong
+% thongtin.tex có hiệu lực cho cả các màu dẫn xuất (nền khối, thanh tiến độ...).
+\AtBeginDocument{\mcmTheme{\mcm@curtheme}}
+
+\endinput

@@ -1,0 +1,148 @@
+% =============================================================================
+% beamerthememcm.sty — Theme Beamer Mid-Century Modern, tiếng Việt, tông đỏ
+% Biên dịch bằng LuaLaTeX (khuyên dùng) hoặc XeLaTeX.
+%
+% Các module (cùng thư mục theme/):
+%   beamerthememcm.sty       tuỳ chọn, ngôn ngữ, tiện ích, lệnh cho người dùng
+%   beamercolorthememcm.sty  bảng màu đỏ
+%   beamerfontthememcm.sty   font Arial, cỡ chữ
+%   beamerouterthememcm.sty  dải tiêu đề khung, chân trang
+%   beamerinnerthememcm.sty  trang bìa, trang chương, khối, danh sách, mục lục
+%   vietnamese.lbx           chuỗi tiếng Việt cho biblatex
+%
+% Tuỳ chọn: \usetheme[en]{mcm} (không nạp tiếng Việt),
+%           \usetheme[nosectionpages]{mcm} (tắt trang chương / mục).
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+% >>> Người dùng KHÔNG cần sửa file này — mọi tuỳ chỉnh đặt trong thongtin.tex. <<<
+% \ProvidesFile thay cho \ProvidesPackage: theme nằm trong theme/ (nạp qua \input@path)
+\ProvidesFile{beamerthememcm.sty}[2026/10/25 v3.2 Mid-Century Modern (Vietnamese, red)]
+
+\RequirePackage{iftex}
+\ifPDFTeX
+  % (thông báo không dấu: pdfLaTeX không in được tiếng Việt có dấu vào log)
+  \PackageError{beamerthememcm}{Can bien dich bang LuaLaTeX, khong dung pdfLaTeX.
+    Overleaf: Menu > Compiler > LuaLaTeX (hoac giu file latexmkrc trong project)}
+    {Tren may: latexmk -lualatex main.tex}%
+  \expandafter\@@end
+\fi
+
+% ---------------------------------------------------------------------------
+% TUỲ CHỌN
+% ---------------------------------------------------------------------------
+\newif\ifmcm@vi        \mcm@vitrue
+\newif\ifmcm@secpages  \mcm@secpagestrue
+\DeclareOptionBeamer{en}{\mcm@vifalse}
+\DeclareOptionBeamer{nosectionpages}{\mcm@secpagesfalse}
+\ProcessOptionsBeamer
+
+\RequirePackage{tikz}
+\RequirePackage{etoolbox}
+\RequirePackage{fontspec}
+
+\mode<presentation>{
+  \usetheme{default}
+  \usefonttheme{professionalfonts}
+  \setbeamertemplate{navigation symbols}{}
+  \setbeamertemplate{frametitle continuation}{}
+}
+\setbeamersize{text margin left=2em, text margin right=2em}
+
+% ---------------------------------------------------------------------------
+% NGÔN NGỮ
+% Tiếng Việt: babel (ini) → \today, \contentsname, \refname... bằng tiếng Việt;
+% không ngắt âm tiết (tiếng Việt không gạch nối giữa âm tiết).
+% Nếu người dùng đã tự nạp babel/polyglossia thì theme không đụng tới.
+% ---------------------------------------------------------------------------
+\ifmcm@vi
+  \@ifpackageloaded{babel}{}{\@ifpackageloaded{polyglossia}{}{%
+    \RequirePackage[main=vietnamese]{babel}%
+    \babelprovide[import, main, hyphenrules=nohyphenation]{vietnamese}%
+    % \today kiểu Việt chuẩn: ngày 25 tháng 10 năm 2026
+    \expandafter\addto\csname datevietnamese\endcsname{%
+      \def\today{ngày~\number\day\space tháng~\number\month\space năm~\number\year}}}}
+  \providecommand{\mcmSectionName}{Phần}
+  \providecommand{\mcmSubsectionName}{Mục}
+\else
+  \providecommand{\mcmSectionName}{Section}
+  \providecommand{\mcmSubsectionName}{Section}
+\fi
+
+% ---------------------------------------------------------------------------
+% TIỆN ÍCH DÙNG CHUNG CHO CÁC MODULE
+% ---------------------------------------------------------------------------
+% \mcm@upper: \MakeUppercase cho trường của beamer (\insertauthor,
+% \insertinstitute bắt đầu bằng các \def cho \and, \inst). Chạy các \def đó
+% dưới dạng \protected rồi mới in hoa phần chữ còn lại.
+\long\def\mcm@upper#1{\begingroup\expandafter\mcm@stripdefs#1\mcm@stop}
+\long\def\mcm@stripdefs{\@ifnextchar\def{\mcm@takedef}{\mcm@upperrest}}
+\long\def\mcm@takedef\def#1#2{\protected\def#1{#2}\mcm@stripdefs}
+\long\def\mcm@upperrest#1\mcm@stop{\MakeUppercase{#1}\endgroup}
+
+% \mcm@ifnonempty{rộng}{trường}{mã}: chạy mã nếu trường có nội dung. Đo bằng
+% hộp, so với một \parbox rỗng (cao 2.74pt chứ không phải 0) — \ifx không tin
+% được với các trường của beamer.
+\newsavebox{\mcm@probe}
+\newsavebox{\mcm@void}
+\newcommand{\mcm@ifnonempty}[3]{%
+  \sbox\mcm@probe{\parbox{#1}{#2}}%
+  \sbox\mcm@void{\parbox{#1}{}}%
+  \ifdim\dimexpr\ht\mcm@probe+\dp\mcm@probe\relax
+       >\dimexpr\ht\mcm@void+\dp\mcm@void\relax #3\fi}
+
+% Chiều cao (ht + dp) của một hộp.
+\newcommand{\mcm@boxh}[1]{\dimexpr\ht#1+\dp#1\relax}
+
+\newcommand{\mcm@strut}{\vphantom{Xp}}
+\newif\if@mcmtitlepage   % đang ở trang bìa → ẩn chân trang
+
+% ---------------------------------------------------------------------------
+% NẠP CÁC MODULE
+% ---------------------------------------------------------------------------
+\usecolortheme{mcm}
+\usefonttheme{mcm}
+\useoutertheme{mcm}
+\useinnertheme{mcm}
+
+\ifmcm@secpages
+  \AtBeginSection[]{\begin{frame}[plain]\sectionpage\end{frame}}
+  \AtBeginSubsection[]{\begin{frame}[plain]\subsectionpage\end{frame}}
+\fi
+
+% ---------------------------------------------------------------------------
+% LỆNH CHO NGƯỜI DÙNG (dùng trong thongtin.tex và main.tex)
+% ---------------------------------------------------------------------------
+% \mcmLogo[cao]{file}       logo trang bìa (mặc định cao 0.8cm)
+% \mcmBib[kiểu]{file.bib}   bật tài liệu tham khảo (biblatex + biber);
+%                           kiểu mặc định: style=authoryear, sorting=nyt
+% \mcmClosing{dòng 1}{dòng 2}  chữ trên slide kết
+\newcommand{\mcmLogo}[2][0.8cm]{\titlegraphic{\includegraphics[height=#1]{#2}}}
+
+\newif\ifmcm@bib
+\newcommand{\mcmBib}[2][style=authoryear, sorting=nyt]{%
+  \RequirePackage[autostyle=false, style=english]{csquotes}% ngoặc kép “ ” kiểu Việt
+  \RequirePackage[backend=biber, #1]{biblatex}%
+  \addbibresource{#2}\mcm@bibtrue}
+\AtBeginDocument{\@ifpackageloaded{biblatex}{\AtEveryCite{\color{mcmPrimary}}}{}}
+
+\newcommand{\mcm@closeA}{Cảm ơn quý vị đã lắng nghe}
+\newcommand{\mcm@closeB}{Hỏi \& đáp}
+\newcommand{\mcmClosing}[2]{\def\mcm@closeA{#1}\def\mcm@closeB{#2}}
+
+% Các khung cố định — main.tex gọi sẵn, người dùng không cần viết.
+\newcommand{\mcmTitleFrame}{\begin{frame}\titlepage\end{frame}}
+\newcommand{\mcmTocFrame}{\begin{frame}{\contentsname}\tableofcontents\end{frame}}
+\newcommand{\mcmReferencesFrame}{%
+  \ifmcm@bib
+    \begin{frame}[allowframebreaks]{\refname}\printbibliography[heading=none]\end{frame}%
+  \fi}
+\newcommand{\mcmClosingFrame}{{%
+  \setbeamercolor{normal text}{fg=mcmPrimaryFg, bg=mcmPrimary}%
+  \begin{frame}[plain, noframenumbering]
+    \centering\color{mcmPrimaryFg}%
+    {\mcmTitleFont\bfseries\LARGE\MakeUppercase{\mcm@closeA}}\par
+    \vspace{0.6em}
+    {\large\color{mcmPrimaryAccent}\mcm@closeB}
+  \end{frame}}}
+
+\endinput
