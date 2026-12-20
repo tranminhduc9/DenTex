@@ -298,12 +298,20 @@ sáng lớn.
 Nhóm tạo lại nhánh ghép răng với cấu hình đề xuất và 20
 biến thể, mỗi biến thể bỏ hoặc thay đúng một thao tác;
 cấu hình đề xuất tái tạo đúng từng điểm ảnh của 200 ảnh
-đã dùng để huấn luyện. Trên cùng 100 ảnh, mỗi lần ghép
-được đo bằng bốn chỉ số so với chính vùng đó trước khi
-ghép: độ lệch đường ghép (0 là không để lại dấu vết),
-chênh lệch độ sáng ở mép, mức giữ nguyên lõi răng (1 là
-giữ nguyên) và mức còn lại của viền răng cũ (1 là còn
-nguyên). Khác biệt có ý nghĩa khi kiểm định Wilcoxon
+đã dùng để huấn luyện. Với mỗi cấu hình, nhóm đánh giá
+trên cùng 100 ảnh huấn luyện. Hai chỉ số đầu so sánh
+đường ghép và chênh lệch độ sáng hai bên mép với cùng
+vị trí trên ảnh đích trước khi ghép. Giá trị càng gần 0
+thì mép ghép càng giống ranh giới ban đầu.
+
+Để đo mức bảo toàn cấu trúc lõi răng, nhóm tính hệ số
+tương quan giữa mức xám của lõi sau ghép và lõi răng
+nguồn trước khi hiệu chỉnh độ sáng. Hệ số gần 1 cho thấy
+cấu trúc được giữ tốt dù độ sáng có thể thay đổi.
+Ở phần viền răng cũ mà răng mới không che phủ, nhóm
+tính tỉ số độ lớn gradient trung bình sau và trước khi
+ghép. Tỉ số càng nhỏ thì dấu vết của viền cũ càng mờ.
+Khác biệt có ý nghĩa khi kiểm định Wilcoxon
 hoặc Mann--Whitney, sau hiệu chỉnh Holm, cho $p < 0{,}05$.
 
 \begin{table}[H]
@@ -804,4 +812,4 @@ chênh lệch nhỏ giữa các cấu hình cần được diễn giải thận 
 
 Tóm lại, Faster R-CNN với cấu hình Tăng cường ghép răng đạt
 AP cao nhất (0,355; 0,356 khi huấn luyện lại với 80 \textit{epoch}),
-và ghép răng là một hướng tăng cường dữ liệu có triển vọng. 
+và ghép răng là một hướng tăng cường dữ liệu có triển vọng.
