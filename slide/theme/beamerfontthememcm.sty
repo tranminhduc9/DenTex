@@ -1,0 +1,62 @@
+% =============================================================================
+% beamerfontthememcm.sty — Font Arial, định dạng tiêu đề, cỡ chữ
+% Thuộc theme Beamer "mcm" (Mid-Century Modern, tiếng Việt). Nạp qua \usetheme{mcm}.
+% =============================================================================
+% >>> Người dùng KHÔNG cần sửa file này — mọi tuỳ chỉnh đặt trong thongtin.tex. <<<
+\ProvidesFile{beamerfontthememcm.sty}[2026/10/25 v3.2 mcm fonts]
+\RequirePackage{fontspec}
+
+% ---------------------------------------------------------------------------
+% FONT
+% ---------------------------------------------------------------------------
+\defaultfontfeatures{Ligatures=TeX}
+\newcommand{\mcm@gyre}[1]{% bộ font TeX Gyre theo tên file
+  Extension=.otf, UprightFont=#1-regular, BoldFont=#1-bold,
+  ItalicFont=#1-italic, BoldItalicFont=#1-bolditalic}
+% Arial nếu máy có, nếu không Liberation Sans (cùng kích thước chữ), cuối
+% cùng TeX Gyre Heros. Một họ chữ cho cả nội dung, tiêu đề (in hoa, giãn 4 %)
+% và dòng phụ trang bìa (in hoa, giãn rộng 10 %).
+\IfFontExistsTF{Arial}{\def\mcm@fam{Arial}\def\mcm@famopt{}}{%
+  \IfFontExistsTF{Liberation Sans}{\def\mcm@fam{Liberation Sans}\def\mcm@famopt{}}{%
+    \def\mcm@fam{texgyreheros}\edef\mcm@famopt{\mcm@gyre{texgyreheros}}}}
+\newcommand{\mcmTitleMetaTracking}{10.0}
+\edef\mcm@tmp{%
+  \noexpand\setsansfont{\mcm@fam}[\mcm@famopt]%
+  \noexpand\newfontfamily\noexpand\mcmTitleFont{\mcm@fam}[\mcm@famopt, LetterSpace=4.0]%
+  \noexpand\newfontfamily\noexpand\mcmTitleMetaFont{\mcm@fam}[\mcm@famopt, LetterSpace=\mcmTitleMetaTracking]}
+\mcm@tmp
+
+% \mcmFont{Tên font}: đổi một lần cho cả nội dung, tiêu đề và dòng phụ trang bìa.
+% Font phải có trên máy và đủ dấu tiếng Việt (ví dụ: Calibri, Segoe UI, Roboto).
+\newcommand{\mcmFont}[1]{%
+  \setsansfont{#1}%
+  \renewfontfamily\mcmTitleFont{#1}[LetterSpace=4.0]%
+  \renewfontfamily\mcmTitleMetaFont{#1}[LetterSpace=\mcmTitleMetaTracking]}
+\renewcommand{\familydefault}{\sfdefault}
+
+\newif\ifmcmTitleMetaCaps     \mcmTitleMetaCapstrue   % \mcmTitleMetaCapsfalse: giữ nguyên chữ
+\newif\ifmcmTitleUppercase    \mcmTitleUppercasetrue  % \mcmTitleUppercasefalse: tiêu đề không in hoa
+\newlength{\mcmTitleWordSpacing}\setlength{\mcmTitleWordSpacing}{0.5em}
+
+\newcommand{\mcmTitleMetaFormat}[1]{%
+  \ifmcmTitleMetaCaps{\mcmTitleMetaFont\mcm@upper{#1}}\else#1\fi}
+\newcommand{\mcmTitleFormat}[1]{%
+  {\mcmTitleFont\ifmcmTitleUppercase\MakeUppercase{#1}\else#1\fi}}
+% Phụ đề khung: font nội dung, không in hoa, không giãn chữ.
+\newcommand{\mcmFrameSubtitleFormat}[1]{{\sffamily#1}}
+
+% ---------------------------------------------------------------------------
+% CỠ CHỮ
+% ---------------------------------------------------------------------------
+\setbeamerfont{title}{size={\fontsize{21}{23}}, series=\bfseries}
+\setbeamerfont{subtitle}{size=\large, series=\mdseries}
+\setbeamerfont{author}{size=\Large}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\scriptsize}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small, series=\mdseries}
+\setbeamerfont{block title}{size=\normalsize, series=\bfseries}
+\setbeamerfont{section in toc}{size=\normalsize, series=\bfseries}
+\setbeamerfont{subsection in toc}{size=\small}
+
+\endinput

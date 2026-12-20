@@ -1,0 +1,160 @@
+% =============================================================================
+% beamerouterthememcm.sty — Dải tiêu đề khung và chân trang
+% Thuộc theme Beamer "mcm" (Mid-Century Modern, tiếng Việt). Nạp qua \usetheme{mcm}.
+% =============================================================================
+% >>> Người dùng KHÔNG cần sửa file này — mọi tuỳ chỉnh đặt trong thongtin.tex. <<<
+\ProvidesFile{beamerouterthememcm.sty}[2026/10/25 v3.2 mcm outer]
+
+% ---------------------------------------------------------------------------
+% TIÊU ĐỀ KHUNG — dải màu + đường kẻ nhấn, tự cao lên theo số dòng
+%
+%   \mcmFrameTitleLeft/Right   lề trái/phải của chữ trong dải (0.70cm / 0.40cm)
+%   \mcmFrameTitleHeight       chiều cao dải một dòng
+%   \mcmFrameSubtitleSep       khoảng tiêu đề → phụ đề
+%   \mcmFrameSubtitleGrow      phần dải tăng thêm khi có phụ đề
+%   \mcmFrameTitleRise         nâng chữ thủ công (mặc định 0)
+%   \mcmFrameSubtitleSink      hạ cặp tiêu đề + phụ đề cho cân thị giác
+%
+% Chiều cao dải tính theo SỐ DÒNG, không theo nét chữ: dấu tiếng Việt
+% (Ể, Ỗ, Ự...) treo vào khoảng trắng mà không làm dải xê dịch giữa các slide.
+% Nội dung được dựng nhiều lần để đo → đừng đặt \footnote trong tiêu đề.
+% ---------------------------------------------------------------------------
+\newlength{\mcmFrameTitleLeft}    \setlength{\mcmFrameTitleLeft}{0.70cm}
+\newlength{\mcmFrameTitleRight}   \setlength{\mcmFrameTitleRight}{0.40cm}
+\newlength{\mcmFrameTitleHeight}  \setlength{\mcmFrameTitleHeight}{1.10cm}
+\newlength{\mcmFrameSubtitleSep}  \setlength{\mcmFrameSubtitleSep}{0.03cm}
+\newlength{\mcmFrameSubtitleGrow} \setlength{\mcmFrameSubtitleGrow}{0.30cm}
+\newlength{\mcmFrameTitleRise}    \setlength{\mcmFrameTitleRise}{0pt}
+\newlength{\mcmFrameSubtitleSink} \setlength{\mcmFrameSubtitleSink}{1pt}
+
+\newcommand{\mcmFrameTitleWidth}{%
+  \dimexpr\paperwidth-\mcmFrameTitleLeft-\mcmFrameTitleRight\relax}
+
+\newsavebox{\mcm@ftbox}     % nội dung để in
+\newsavebox{\mcm@ftline}    % một dòng tiêu đề chuẩn (có strut)
+\newsavebox{\mcm@ftsline}   % một dòng phụ đề chuẩn
+\newsavebox{\mcm@ftcnt}     % hộp nháp để đếm dòng
+\newlength{\mcm@fth}        % chiều cao dải
+\newlength{\mcm@ftnom}      % chiều cao danh nghĩa của nội dung
+\newlength{\mcm@fttop}      % khoảng trắng phía trên
+\newlength{\mcm@ftbls}
+\newlength{\mcm@ftsbls}
+\newcount\mcm@ftnt
+\newcount\mcm@ftns
+\newif\if@mcmftsub
+
+
+% Nội dung dải dưới dạng \vtop (ht = dòng đầu). \noindent đặt TRƯỚC
+% \usebeamercolor để whatsit màu không thành phần tử đầu của \vtop.
+\newcommand{\mcm@ftbuild}{%
+  \vtop{\hsize\mcmFrameTitleWidth
+    \parindent\z@\raggedright\hyphenpenalty=5000\relax
+    {\usebeamerfont{frametitle}\noindent\usebeamercolor[fg]{frametitle}%
+     \mcmTitleFormat{\insertframetitle}\par}%
+    \if@mcmftsub
+      \vskip\mcmFrameSubtitleSep
+      {\usebeamerfont{framesubtitle}\noindent\usebeamercolor[fg]{framesubtitle}%
+       \mcmFrameSubtitleFormat{\insertframesubtitle}\par}%
+    \fi}}
+
+% Đếm dòng (\prevgraf) và lấy \baselineskip của từng font.
+\newcommand{\mcm@ftcount}{%
+  \global\mcm@ftnt=1 \global\mcm@ftns=0
+  \setbox\mcm@ftcnt\vbox{\hsize\mcmFrameTitleWidth
+    \raggedright\hyphenpenalty=5000\relax
+    {\usebeamerfont{frametitle}\global\mcm@ftbls=\baselineskip
+     \mcmTitleFormat{\insertframetitle}\par\global\mcm@ftnt=\prevgraf}%
+    \if@mcmftsub
+      {\usebeamerfont{framesubtitle}\global\mcm@ftsbls=\baselineskip
+       \mcmFrameSubtitleFormat{\insertframesubtitle}\par
+       \global\mcm@ftns=\prevgraf}%
+    \fi}%
+  \ifnum\mcm@ftnt<1 \global\mcm@ftnt=1 \fi}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \@mcmftsubfalse
+  \mcm@ifnonempty{\mcmFrameTitleWidth}{\insertframesubtitle}{\@mcmftsubtrue}%
+  \mcm@ftcount
+  \sbox\mcm@ftline{\vtop{\hsize\mcmFrameTitleWidth\parindent\z@
+      \usebeamerfont{frametitle}\mcm@strut\par}}%
+  \sbox\mcm@ftsline{\vtop{\hsize\mcmFrameTitleWidth\parindent\z@
+      \usebeamerfont{framesubtitle}\mcm@strut\par}}%
+  % chiều cao dải: 1 dòng = \mcmFrameTitleHeight, mỗi dòng thêm = 1 baselineskip
+  \setlength{\mcm@fth}{\dimexpr\mcmFrameTitleHeight+\mcm@ftbls*\numexpr\mcm@ftnt-1\relax\relax}%
+  % chiều cao danh nghĩa: tính tới độ sâu của DÒNG CUỐI
+  \setlength{\mcm@ftnom}{\dimexpr\ht\mcm@ftline+\mcm@ftbls*\numexpr\mcm@ftnt-1\relax\relax}%
+  \if@mcmftsub
+    \advance\mcm@fth\mcmFrameSubtitleGrow
+    \ifnum\mcm@ftns>1 \advance\mcm@fth\dimexpr\mcm@ftsbls*\numexpr\mcm@ftns-1\relax\relax\fi
+    \advance\mcm@ftnom\dimexpr\mcmFrameSubtitleSep+\mcm@ftsbls*\mcm@ftns+\dp\mcm@ftsline\relax
+  \else
+    \advance\mcm@ftnom\dp\mcm@ftline
+  \fi
+  \sbox\mcm@ftbox{\mcm@ftbuild}%
+  % chống tràn khi người dùng đặt cỡ chữ rất lớn
+  \ifdim\dimexpr\mcm@boxh\mcm@ftbox+0.12cm\relax>\mcm@fth
+    \setlength{\mcm@fth}{\dimexpr\mcm@boxh\mcm@ftbox+0.12cm\relax}%
+  \fi
+  % vị trí chữ: căn giữa khối "chữ hoa → đường cơ sở cuối" theo số dòng
+  \setlength{\mcm@fttop}{0.5\dimexpr\mcm@fth-\mcm@ftnom\relax}%
+  \if@mcmftsub
+    \advance\mcm@fttop\dimexpr0.5\dp\mcm@ftsline+\mcmFrameSubtitleSink\relax
+  \else
+    \advance\mcm@fttop0.5\dp\mcm@ftline
+  \fi
+  \advance\mcm@fttop-\mcmFrameTitleRise
+  \ifdim\mcm@fttop<\z@\setlength{\mcm@fttop}{\z@}\fi
+  \ht\mcm@ftbox=\ht\mcm@ftline
+  \begin{beamercolorbox}[wd=\paperwidth, ht=\mcm@fth, dp=0pt,
+      leftskip=\mcmFrameTitleLeft, rightskip=\mcmFrameTitleRight]{frametitle}%
+    % \hbox chứ không phải đoạn văn: bản gốc để \leftskip của colorbox áp
+    % hai lần (chữ lệch 0.70cm thay vì 0.35cm) và tràn lề phải 0.75cm.
+    \vbox to \mcm@fth{\vskip\mcm@fttop\hbox{\usebox\mcm@ftbox}\vss}%
+  \end{beamercolorbox}%
+  % Đường nhấn vẽ trong dòng chảy (hộp cao 0), tràn hai mép trang — không dùng
+  % tikz overlay vì \mcm@fth sẽ bị khai triển lại lúc xuất trang.
+  \nointerlineskip
+  \vbox to 0pt{\hbox to\textwidth{%
+      \hskip0pt minus\beamer@leftmargin\relax
+      \color{mcmPrimaryFg}\rule{\paperwidth}{0.8pt}%
+      \hskip0pt minus\beamer@rightmargin\relax}\vss}%
+  \nointerlineskip}
+
+% ---------------------------------------------------------------------------
+% CHÂN TRANG — tên bài | phần | số trang + thanh tiến độ; ẩn ở trang bìa
+% ---------------------------------------------------------------------------
+\BeforeBeginEnvironment{frame}{\global\@mcmtitlepagefalse}
+
+% Một \hbox rộng \paperwidth, cao 0.45cm (bản gốc dùng \leavevmode → thụt
+% đầu đoạn → tràn hộp 21pt ở mọi khung).
+\newcommand{\mcmFootlineContent}{\hbox to\paperwidth{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mcmPrimaryMuted] (current page.south west)
+      rectangle ([yshift=0.06cm]current page.south east);
+    % min(1, ...) phòng lần biên dịch đầu khi tổng số khung còn là 1
+    \pgfmathsetmacro{\mcmprog}{min(1, \insertframenumber/\inserttotalframenumber)}%
+    \fill[mcmPrimary] (current page.south west)
+      rectangle ([xshift=\mcmprog\paperwidth, yshift=0.06cm]current page.south west);
+    \begin{scope}[every node/.style={inner sep=0pt, font=\tiny, text=mcmBlack!45}]
+      \node[anchor=south west] at ([xshift=0.4cm, yshift=0.10cm]current page.south west)
+        {\mcmFootLeft};
+      \node[anchor=south] at ([yshift=0.10cm]current page.south)
+        {\mcmFootCenter};
+      \node[anchor=south east] at ([xshift=-0.4cm, yshift=0.10cm]current page.south east)
+        {\mcmFootRight};
+    \end{scope}
+  \end{tikzpicture}%
+  \vrule height 0.45cm depth\z@ width\z@\hss}}
+
+% Chân trang: tên bài (trái) | phần hiện tại (giữa) | số trang (phải).
+% Giữa để trống khi chưa vào phần nào (mục lục...). Tên phần ngắn: \section[ngắn]{dài}.
+% Ba ô chân trang — đổi bằng \renewcommand trong thongtin.tex.
+\newcommand{\mcmFootLeft}{\insertshorttitle}
+\newcommand{\mcmFootCenter}{\mcmFootSection}
+\newcommand{\mcmFootRight}{\textbf{\insertframenumber}\,/\,\inserttotalframenumber}
+\newcommand{\mcmFootSection}{%
+  \ifnum\c@section>\z@ \mcmSectionName~\insertsectionnumber: \insertsectionhead\fi}
+\setbeamertemplate{footline}{\if@mcmtitlepage\else\mcmFootlineContent\fi}
+
+\endinput

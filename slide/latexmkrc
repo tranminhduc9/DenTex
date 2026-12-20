@@ -1,0 +1,7 @@
+# latexmkrc — cấu hình biên dịch (Overleaf và latexmk trên máy đều đọc file này)
+# Theme cần LuaLaTeX (font Arial + tiếng Việt). Dòng dưới buộc dùng LuaLaTeX
+# ngay cả khi Overleaf đang chọn compiler pdfLaTeX — không cần đổi menu.
+$pdflatex = 'lualatex %O %S';
+$pdf_mode = 1;
+# Tài liệu tham khảo dùng biber (latexmk tự chạy khi cần).
+$bibtex_use = 2;

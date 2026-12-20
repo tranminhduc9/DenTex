@@ -1,0 +1,158 @@
+% =============================================================================
+% thongtin.tex — THÔNG TIN & TUỲ CHỈNH BÀI TRÌNH BÀY
+%
+% Bạn chỉ cần sửa 2 file:
+%   thongtin.tex  (file này) — thông tin trang bìa + mọi tuỳ chỉnh giao diện
+%   noidung.tex              — nội dung các slide
+%
+% Quy ước trong file này:
+%   - Dòng bắt đầu bằng % là chú thích, LaTeX bỏ qua.
+%   - Muốn dùng một tuỳ chỉnh ở PHẦN B: xoá dấu % ở đầu dòng đó.
+%   - Muốn quay về mặc định: thêm lại dấu % (hoặc xoá dòng).
+% =============================================================================
+
+
+% #############################################################################
+% PHẦN A — THÔNG TIN BẮT BUỘC (sửa nội dung trong dấu { })
+% #############################################################################
+
+% --- A1. Tên bài -------------------------------------------------------------
+%   \title[TÊN NGẮN]{TÊN ĐẦY ĐỦ}
+%   - TÊN NGẮN: hiện ở góc trái chân trang mọi slide (nên dưới ~40 ký tự).
+%   - TÊN ĐẦY ĐỦ: hiện trên trang bìa; muốn xuống dòng thì gõ \\
+\title[DENTEX]{Phát hiện và chẩn đoán\\răng bệnh trên ảnh\\X-quang toàn cảnh}
+
+% --- A2. Phụ đề (để trống {} nếu không cần) ---------------------------------
+\subtitle{Faster R-CNN và DINO-R50 với tăng cường dữ liệu ghép răng}
+
+% --- A3. Tác giả (chọn MỘT trong hai cách) -----------------------------------
+%
+% CÁCH 1 — một hoặc hai người:
+%   \author{Nguyễn Văn A}
+%   \author{Nguyễn Văn A \and Trần Thị B \}
+%   Giữ họ tên không bị ngắt dòng: Nguyễn~Văn~A
+
+%
+% CÁCH 2 — thuyết trình NHÓM (từ 3 người trở lên, có MSSV):
+%   Bỏ % ở các dòng dưới. Trang bìa tự xếp thành viên thành lưới
+%   (3 người: 1 hàng · 4: 2×2 · 5–6: 3 cột · 7–8: 4 cột · 9: 3×3 · 10+: 4 cột),
+%   tên viết thường, MSSV nhỏ bên dưới. Không có MSSV thì để trống: {}
+%   Vẫn giữ \author ở trên (ví dụ \author{Nhóm 3}) — dùng cho thông tin file PDF.
+%
+% \mcmGroup{Nhóm 3 · Thành viên}             % nhãn trên danh sách (xoá dòng nếu không cần)
+\mcmMember{Trần Minh Đức}{23001518}
+\mcmMember{Hoàng Văn Phú}{23001546}
+% \mcmMember{Lê Tiến Mạnh}{23001535}
+
+%
+% Giảng viên hướng dẫn (dùng được cho cả hai cách):
+% \mcmAdvisor{TS. Lê Văn Cường}
+% \renewcommand{\mcmAdvisorName}{Người hướng dẫn}   % đổi nhãn "Giảng viên hướng dẫn"
+
+% --- A4. Cơ quan / trường (xuống dòng bằng \\) -------------------------------
+
+
+% --- A5. Ngày -----------------------------------------------------------------
+%   \date{\today}                         → ngày biên dịch: "ngày 25 tháng 10 năm 2026"
+%   \date{Hà Nội, tháng 10 năm 2026}      → gõ tay
+%   \date{}                               → không hiện ngày
+\date{\today}
+
+% --- A6. Logo trang bìa (file đặt trong thư mục hinh/) ----------------------
+%   \mcmLogo{logo.pdf}            → cao mặc định 0.8cm
+%   \mcmLogo[1.1cm]{logo.png}     → đổi chiều cao logo
+%   Không dùng logo: thêm % ở đầu dòng dưới.
+
+% --- A7. Tài liệu tham khảo (file .bib đặt cạnh main.tex) -------------------
+%   \mcmBib{tailieu.bib}                         → kiểu Tác giả (năm) — mặc định
+%   \mcmBib[style=numeric,sorting=none]{tailieu.bib} → đánh số theo thứ tự trích dẫn
+%   \mcmBib[style=ieee]{tailieu.bib}             → kiểu IEEE (cần gói biblatex-ieee)
+%   Trích dẫn trong noidung.tex: \parencite{khoá}. Không dùng: thêm % ở đầu dòng.
+\mcmBib[style=numeric,sorting=none]{tailieu.bib}
+
+% --- A8. Slide kết ------------------------------------------------------------
+%   \mcmClosing{DÒNG LỚN}{DÒNG NHỎ}
+\mcmClosing{Cảm ơn đã lắng nghe}{Hỏi \& đáp}
+
+
+% #############################################################################
+% PHẦN B — TUỲ CHỈNH GIAO DIỆN (không bắt buộc — xoá % để bật)
+% #############################################################################
+
+% --- B1. MÀU SẮC --------------------------------------------------------------
+% Mã màu dạng HTML 6 ký tự (không có #). Tra mã màu: tìm "color picker".
+% Các màu dẫn xuất (nền khối, thanh tiến độ, vạch quét...) tự tính lại.
+%
+%   Tên màu          Mặc định   Dùng cho
+%   mcmRed           A51C30     MÀU CHÍNH: nền trang bìa, dải tiêu đề slide,
+%                               panel trang chuyển phần, gạch đầu dòng, liên kết
+%   mcmRedDark       6E1222     đường kẻ trang bìa, chấm tròn trang chuyển phần
+%   mcmRedBright     D62F3C     khối \begin{alertblock}, chữ \alert{...}
+%   mcmRose          F2C6CB     phụ đề trên nền đỏ, chữ "PHẦN" ở trang chuyển
+%   mcmCream         FBF4EC     chữ trên nền đỏ (tiêu đề slide, trang bìa)
+%   mcmWarmGray      7D6B66     khối \begin{exampleblock}
+%   mcmBg            FAF7F3     nền tất cả các slide
+%   mcmBlack         1F1A1A     chữ nội dung
+%
+% \definecolor{mcmRed}{HTML}{B22234}        % ví dụ: đỏ cờ
+% \definecolor{mcmRed}{HTML}{8B1E3F}        % ví dụ: đỏ mận
+% \definecolor{mcmRedDark}{HTML}{5A1020}
+% \definecolor{mcmRedBright}{HTML}{E03A3E}
+% \definecolor{mcmRose}{HTML}{F5D0D3}
+% \definecolor{mcmCream}{HTML}{FFFFFF}      % chữ trắng tinh thay vì kem
+% \definecolor{mcmWarmGray}{HTML}{5F6B73}   % khối ví dụ xám xanh
+% \definecolor{mcmBg}{HTML}{FFFFFF}         % nền trắng thay vì kem
+% \definecolor{mcmBlack}{HTML}{000000}
+
+% --- B2. FONT -----------------------------------------------------------------
+% Mặc định Arial (máy không có thì tự dùng Liberation Sans, cùng kích thước).
+% Đổi một lần cho toàn bộ slide — font phải có trên máy và đủ dấu tiếng Việt:
+% \mcmFont{Calibri}
+% \mcmFont{Segoe UI}
+% Chỉ đổi font tiêu đề slide (giữ nội dung Arial):
+% \renewfontfamily\mcmTitleFont{Montserrat}[LetterSpace=4.0]
+
+% --- B3. CỠ CHỮ ---------------------------------------------------------------
+% Cỡ chữ nội dung chung (10pt / 11pt / 12pt) đổi ở dòng \documentclass của main.tex.
+% Các cỡ có thể dùng: \small \normalsize \large \Large \LARGE \huge
+% \setbeamerfont{frametitle}{size=\Large}       % tiêu đề slide (mặc định \large)
+% \setbeamerfont{framesubtitle}{size=\normalsize}% phụ đề slide (mặc định \small)
+% \setbeamerfont{block title}{size=\large}      % tiêu đề khối (mặc định \normalsize)
+% \setlength{\mcmTitleFS}{24pt}                 % tên bài ở trang bìa (mặc định 21pt)
+% \setlength{\mcmAuthorFS}{14pt}                % tên tác giả ở trang bìa (mặc định 12pt)
+% \setlength{\mcmMemberFS}{12pt}                % tên thành viên nhóm (mặc định 11pt)
+% \setlength{\mcmMemberIdFS}{8pt}               % MSSV (mặc định 7.5pt)
+
+% --- B4. CHỮ IN HOA -----------------------------------------------------------
+% \mcmTitleUppercasefalse        % tiêu đề slide và tên bài giữ nguyên như khi gõ
+% \mcmTitleMetaCapsfalse         % phụ đề, tác giả, cơ quan, ngày ở bìa không in hoa
+
+% --- B5. CHÂN TRANG (trái | giữa | phải) --------------------------------------
+% Mặc định: tên ngắn của bài | Phần n: tên phần | số trang / tổng
+% \renewcommand{\mcmFootLeft}{\insertshortauthor}            % trái: tên tác giả
+% \renewcommand{\mcmFootCenter}{}                             % giữa: để trống
+% \renewcommand{\mcmFootRight}{\insertframenumber}            % phải: chỉ số trang
+
+% --- B6. TRANG CHUYỂN PHẦN / MỤC ---------------------------------------------
+% \renewcommand{\mcmSectionName}{Chương}     % chữ "PHẦN" → "CHƯƠNG"
+% \renewcommand{\mcmSubsectionName}{Tiểu mục}
+% \AtBeginSection[]{}                         % tắt trang chuyển phần
+% \AtBeginSubsection[]{}                      % tắt trang chuyển mục con
+% \setlength{\mcmSecPanelWidth}{0.30\paperwidth}  % panel đỏ hẹp hơn (mặc định 0.36)
+
+% --- B7. KÍCH THƯỚC & KHOẢNG CÁCH ---------------------------------------------
+% \setlength{\mcmFrameTitleHeight}{1.3cm}    % chiều cao dải tiêu đề slide (mặc định 1.10cm)
+% \setlength{\mcmFrameTitleLeft}{1.0cm}      % lề trái chữ tiêu đề slide (mặc định 0.70cm)
+% \setlength{\mcmBlockSep}{1.4em}            % khoảng cách giữa các khối (mặc định 1em)
+% \setlength{\mcmFooterHeight}{5.5em}        % dải chân trang bìa chứa logo (mặc định 4.15em)
+% \setlength{\mcmLogoVOffset}{0.2cm}         % nâng logo lên trong dải chân trang bìa
+% \setbeamersize{text margin left=1.5em, text margin right=1.5em}  % lề trái/phải nội dung
+
+% --- B8. GÓI LATEX BỔ SUNG ----------------------------------------------------
+\usepackage{booktabs}     % bảng đẹp: \toprule \midrule \bottomrule
+% \usepackage{multirow}     % gộp ô trong bảng
+\usepackage{amsmath}      % công thức toán nâng cao
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}  % cột canh trái, tự xuống dòng
+\usetikzlibrary{arrows.meta, positioning, calc, fit}  % sơ đồ khối trong noidung.tex
+\renewcommand{\mcmSectionName}{Chương}
