@@ -1,7 +1,8 @@
 % =============================================================================
 % noidung.tex — NỘI DUNG BÀI TRÌNH BÀY
-%   Cập nhật 2026-12-19: đồng bộ với thesis.pdf (split chính thức 705 / 50 / 250).
-%   Số liệu, tên cấu hình (Gốc / Cơ bản / Ghép răng) khớp Chương 3 của thesis.
+%   Cập nhật 2026-12-20: đồng bộ với thesis.pdf và các notebook trên main.
+%   Tên cấu hình: Dữ liệu gốc / Tăng cường hình học / Tăng cường ghép răng
+%   / Tăng cường ghép răng (tái lập), khớp Chương 3 của thesis.
 %   Giới thiệu + Tổng quan dữ liệu ở section1.tex; Phương pháp đến Tổng kết ở file này.
 % =============================================================================
 
@@ -161,20 +162,20 @@
   \begin{itemize}\small
     \item \textbf{Lật ngang (p = 0,5):} răng 46 sang vị trí răng 36;
           đổi góc phần tư, giữ nguyên số răng N và bệnh D.
-    \item \textbf{Cắt (p = 0,5), xoay và shear (p = 0,5):}
+    \item \textbf{Cắt (p = 0,5), xoay $\pm 8^\circ$ và shear $\pm 6^\circ$ (p = 0,5):}
           hộp mới bao bốn góc của hộp cũ sau biến đổi.
-    \item \textbf{Cùng thiết lập cho hai mô hình}: cạnh ngắn ngẫu nhiên 600, 700 hoặc 800 px.
+    \item Hai mô hình dùng cùng phép biến đổi; cạnh ngắn ngẫu nhiên 600, 700 hoặc 800 px.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Tăng cường bằng ghép răng}
   \centering
   \begin{tikzpicture}[node distance=0.45cm]
-    \node[blk] (src) {Train gốc\\704 ảnh};
+    \node[blk] (src) {Ảnh huấn luyện\\gốc};
     \node[blk, right=1.1cm of src] (b) {Tăng cường hình học\\400 ảnh};
     \node[blk, above=0.12cm of b] (a) {Ảnh gốc\\704 ảnh};
     \node[blk, below=0.12cm of b] (c) {Ghép răng\\200 ảnh};
-    \node[hot, right=1.1cm of b] (out) {Train mở rộng\\1.304 ảnh};
+    \node[hot, right=1.1cm of b] (out) {Tập mở rộng\\1.304 ảnh};
     \draw[arr] (src.east) -- (a.west); \draw[arr] (src.east) -- (b.west); \draw[arr] (src.east) -- (c.west);
     \draw[arr] (a.east) -- (out.west); \draw[arr] (b.east) -- (out.west); \draw[arr] (c.east) -- (out.west);
   \end{tikzpicture}
@@ -182,10 +183,10 @@
   \vspace{0.1em}
   \begin{block}{Quy trình ghép răng}
     \begin{enumerate}\footnotesize
-      \item \textbf{Tooth bank:} trích răng bệnh theo đường bao từ tập train, lưu kèm số hiệu FDI và nhãn bệnh.
-      \item \textbf{Chọn răng nguồn và vị trí:} ưu tiên bệnh hiếm; ghép vào vị trí cùng số FDI hoặc đối xứng; Impacted chỉ ghép vào răng khôn.
-      \item \textbf{Căn chỉnh và ghép:} khớp kích thước, hình dạng, độ sáng; hoà trộn biên; giữ số hiệu FDI của răng đích.
-      \item \textbf{Chọn ảnh:} điểm đường ghép (càng gần 1 càng tốt) và độ hiếm $R_c = \frac{N}{4N_c}$.
+      \item \textbf{Kho răng:} trích răng bệnh theo đường bao từ tập huấn luyện, lưu kèm số hiệu FDI và nhãn bệnh.
+      \item \textbf{Chọn răng nguồn và vị trí:} lấy mẫu với $P \propto 1/N_c$; ghép vào vị trí cùng số FDI hoặc đối xứng; Impacted chỉ ghép vào răng khôn.
+      \item \textbf{Căn chỉnh và ghép:} co giãn, hiệu chỉnh độ sáng $I' = aI + b$, xóa răng đích (Telea), hòa trộn giữ nguyên lõi răng.
+      \item \textbf{Chọn ảnh:} loại ảnh có $S > 2{,}5$; chọn 200 ảnh có tổng độ hiếm $R_c = N_{\text{nhãn}}/(4N_c)$ cao nhất.
     \end{enumerate}
   \end{block}
 \end{frame}
@@ -193,7 +194,7 @@
 \begin{frame}{Ví dụ ghép răng}
   \centering
   \includegraphics[height=0.60\textheight]{ghep_rang}\\[0.1em]
-  {\footnotesize Răng nguồn · vùng đích trước khi ghép · sau khi ghép (seam) · toàn ảnh}
+  {\footnotesize Răng nguồn · vùng đích trước khi ghép · sau khi ghép · toàn ảnh}
 
   \begin{itemize}\small
     \item Tăng số mẫu bệnh hiếm trong nhiều bối cảnh giải phẫu khác nhau.
@@ -205,53 +206,55 @@
 \section{Thực nghiệm}
 % =====================================================================
 
-\begin{frame}{Pipeline thực nghiệm}
+\begin{frame}{Quy trình thực nghiệm}
   \centering
   \begin{tikzpicture}[node distance=0.5cm]
-    \node[blk] (s) {Split chính thức\\705 / 50 / 250};
-    \node[blk, right=of s] (a) {Train theo\\kịch bản};
-    \node[blk, right=of a] (i) {Chọn checkpoint\\trên validation};
-    \node[hot, right=of i] (e) {Đánh giá\\250 ảnh test};
+    \node[blk] (s) {Chia tập chính thức\\705 / 50 / 250};
+    \node[blk, right=of s] (a) {Huấn luyện theo\\cấu hình};
+    \node[blk, right=of a] (i) {Chọn checkpoint\\trên tập kiểm định};
+    \node[hot, right=of i] (e) {Đánh giá\\250 ảnh kiểm thử};
     \draw[arr] (s) -- (a); \draw[arr] (a) -- (i); \draw[arr] (i) -- (e);
   \end{tikzpicture}
 
   \vspace{0.6em}
   \begin{block}{Chi tiết}
     \begin{enumerate}\small
-      \item 2 mô hình $\times$ 3 cấu hình dữ liệu, backbone ResNet-50 khởi tạo ImageNet-1K
-      \item Tăng cường chỉ áp dụng trên tập train; validation và test giữ nguyên
-      \item Sau mỗi epoch đánh giá trên 50 ảnh validation, giữ checkpoint có AP trung bình Q, N, D cao nhất
-      \item Chấm một lần trên 250 ảnh test, cùng độ đo cho mọi kịch bản
+      \item 2 mô hình $\times$ 3 cấu hình dữ liệu, thêm cấu hình tái lập cho Faster R-CNN; backbone ResNet-50 khởi tạo ImageNet-1K
+      \item Tăng cường chỉ áp dụng trên tập huấn luyện; tập kiểm định và kiểm thử giữ nguyên
+      \item Sau mỗi epoch đánh giá trên 50 ảnh kiểm định, giữ checkpoint có AP trung bình Q, N, D cao nhất
+      \item Chấm một lần trên 250 ảnh kiểm thử, cùng độ đo cho mọi cấu hình
     \end{enumerate}
   \end{block}
 \end{frame}
 
-\begin{frame}{Các kịch bản thực nghiệm}
-  \centering\small
-  \begin{tabular}{lL{10.0cm}}
+\begin{frame}{Các cấu hình thực nghiệm}
+  \centering\scriptsize
+  \begin{tabular}{lL{9.4cm}}
     \toprule
     Cấu hình & Mô tả \\
     \midrule
-    Gốc & Dữ liệu huấn luyện gốc, chỉ thay đổi kích thước ảnh; không tăng cường \\
-    Tăng cường cơ bản & Dữ liệu gốc kết hợp tăng cường hình học ngẫu nhiên \\
-    Tăng cường ghép răng & Bộ dữ liệu mở rộng gồm 1.304 ảnh \\
+    Dữ liệu gốc & Dữ liệu huấn luyện gốc, chỉ đổi kích thước ảnh \\
+    Tăng cường hình học & Dữ liệu gốc + tăng cường hình học ngẫu nhiên \\
+    Tăng cường ghép răng & Tập mở rộng 1.304 ảnh + tăng cường hình học ngẫu nhiên \\
+    Tăng cường ghép răng (tái lập) & Nhánh ghép răng sinh lại sau khảo sát 20 biến thể; chỉ Faster R-CNN \\
     \bottomrule
   \end{tabular}
 
   \vspace{0.1em}
   \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
+    \begin{column}{0.53\textwidth}
       \begin{block}{Huấn luyện}
-        \begin{itemize}\footnotesize
-          \item Chung: SGD, lr 0,005, batch 2, warmup 500 bước, cosine, AMP
-          \item Cạnh ngắn 800 px (Gốc), 600/700/800 px (tăng cường)
-          \item Faster R-CNN: 40 ep (Gốc), 40/60 ep (còn lại); DINO-R50: 60 ep
+        \begin{itemize}\scriptsize
+          \item SGD, lr 0,005, batch 2, warmup 500 bước, cosine
+          \item Cạnh ngắn 800 px (gốc), 600/700/800 px (tăng cường)
+          \item Faster R-CNN: 40 / 60 / 60 / 80 epoch
+          \item DINO-R50: tối đa 80/80/36 epoch, dừng sớm (4 epoch); RFS ở hai cấu hình tăng cường
         \end{itemize}
       \end{block}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.43\textwidth}
       \begin{block}{Độ đo}
-        \begin{itemize}\footnotesize
+        \begin{itemize}\scriptsize
           \item AP@[.5:.95] \parencite{lin2014coco}: chấm riêng Q, N, D, $\mathrm{AP} = (\mathrm{AP}_Q + \mathrm{AP}_N + \mathrm{AP}_D)/3$
           \item Phụ: AP50, AR, F1 (IoU $\geq$ 0,5)
           \item Mức ảnh: AUC, độ nhạy, độ đặc hiệu
@@ -265,87 +268,150 @@
 \section{Kết quả}
 % =====================================================================
 
-\begin{frame}{So sánh các kịch bản}
-  \centering\footnotesize
+\begin{frame}{Đánh giá bộ dữ liệu mở rộng}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lccccccc}
+    \toprule
+    Thành phần & Số ảnh & Caries & Deep Caries & Periapical & Impacted & Tỉ lệ Periapical & Nhiều nhất / ít nhất \\
+    \midrule
+    Ảnh gốc & 704 & 2.183 & 575 & 158 & 604 & 4,5\% & 13,8 \\
+    Hình học & 400 & 1.126 & 270 & 66 & 255 & 3,8\% & 17,1 \\
+    Ghép răng & 200 & 491 & 305 & 280 & 102 & 23,8\% & 4,8 \\
+    \midrule
+    Tập mở rộng & 1.304 & 3.800 & 1.150 & 504 & 961 & \textbf{7,9\%} & \textbf{7,5} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4em}
+  \begin{block}{Nhận xét}
+    \begin{itemize}\footnotesize
+      \item Nhánh hình học giữ nguyên tỉ lệ bệnh; nhánh ghép răng nâng Periapical Lesion lên 23,8\%
+      \item Toàn tập: Periapical Lesion 4,5\% $\rightarrow$ 7,9\%, mất cân bằng giảm 13,8 $\rightarrow$ 7,5 nhưng Caries vẫn chiếm đa số
+      \item Nhãn hợp lệ: 99,4--99,6\% răng có phần tư hàm khớp vị trí trái/phải (ảnh gốc 99,3\%)
+      \item Khoảng cách Fréchet tới ảnh gốc: 6,3 (ghép răng) so với 23,6 (hình học); mỗi ảnh ghép chỉ thay đổi trung vị 2,6\% điểm ảnh
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Vai trò của từng thao tác ghép răng}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \centering\tiny
+      \setlength{\tabcolsep}{2pt}
+      \begin{tabular}{lcccc}
+        \toprule
+        Cấu hình & \shortstack{Đường\\ghép} & \shortstack{Sáng\\ở mép} & \shortstack{Giữ\\lõi} & \shortstack{Viền\\cũ} \\
+        \midrule
+        Đề xuất & 0,028 & 0,65 & 1,00 & 0,44 \\
+        Không hiệu chỉnh sáng & \textbf{0,034} & \textbf{1,14} & \underline{1,00} & \textbf{0,47} \\
+        Hiệu chỉnh histogram & 0,027 & 0,66 & \textbf{0,97} & \textbf{0,45} \\
+        Dán trực tiếp & \textbf{0,681} & \textbf{0,89} & 1,00 & \textbf{0,49} \\
+        Hòa trộn Poisson & 0,028 & \underline{0,39} & \textbf{0,88} & \underline{0,28} \\
+        Dải hòa trộn 3 px & \textbf{0,129} & \textbf{0,66} & \underline{1,00} & 0,44 \\
+        Không xóa răng đích & \underline{0,023} & \underline{0,54} & 1,00 & \textbf{0,98} \\
+        Bỏ ràng buộc FDI & 0,029 & 0,56 & 1,00 & 0,37 \\
+        \bottomrule
+      \end{tabular}\\[0.2em]
+      {\tiny Trung vị trên 100 ảnh; đậm: kém hơn, gạch chân: tốt hơn đề xuất ($p < 0{,}05$, Holm)}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{so_sanh_cach_ghep}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.3em}
+  \begin{itemize}\scriptsize
+    \item Phần lớn thao tác ảnh hưởng đến ít nhất một chỉ số; không biến thể nào tốt hơn mà không làm xấu chỉ số khác
+    \item Poisson có chênh lệch sáng ở mép thấp nhất nhưng làm lõi răng đổi khoảng 16 mức xám: sửa dấu hiệu bệnh
+    \item Bỏ FDI không đổi chỉ số cục bộ, nhưng chỉ 73,3\% răng được ghép cùng nhóm răng (đề xuất: 100\%)
+    \item Chọn ảnh ngẫu nhiên hoặc lấy răng theo tần suất tự nhiên: Periapical trong tập mở rộng chỉ 5,5\% và 4,8\%
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{So sánh các cấu hình}
+  \centering
   \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{0.85}
+  \renewcommand{\arraystretch}{0.9}
   \scriptsize
   \begin{tabular}{llcccc|ccc}
     \toprule
     Mô hình & Cấu hình & Q & N & D & \textbf{AP} & AP50 & AR & F1 \\
     \midrule
-    Faster R-CNN & Gốc (40 ep)        & 0,337 & 0,174 & 0,240 & 0,251 & 0,412 & 0,596 & 0,45 \\
-                 & Cơ bản (40 ep) & 0,358 & 0,209 & 0,257 & 0,274 & 0,438 & 0,665 & 0,46 \\
-                 & Cơ bản (60 ep) & 0,402 & 0,245 & 0,312 & 0,320 & 0,505 & 0,680 & 0,48 \\
-                 & Ghép răng (40 ep) & 0,413 & 0,268 & 0,340 & 0,340 & 0,542 & 0,683 & 0,50 \\
-                 & \textbf{Ghép răng (60 ep)}
-                   & \textbf{0,426} & \textbf{0,283} & \textbf{0,357} & \textbf{0,355}
-                   & \textbf{0,563} & \textbf{0,689} & \textbf{0,53} \\
+    Faster R-CNN & Dữ liệu gốc & 0,332 & 0,186 & 0,255 & 0,258 & 0,412 & 0,561 & 0,47 \\
+                 & Tăng cường hình học & 0,402 & 0,245 & 0,312 & 0,320 & 0,505 & 0,680 & 0,48 \\
+                 & Tăng cường ghép răng & 0,426 & 0,283 & \textbf{0,357} & 0,355 & 0,563 & \textbf{0,689} & 0,53 \\
+                 & Tăng cường ghép răng (tái lập) & \textbf{0,427} & \textbf{0,295} & 0,346 & \textbf{0,356} & \textbf{0,568} & 0,637 & \textbf{0,55} \\
     \midrule
-    DINO-R50     & Gốc        & 0,247 & 0,129 & 0,175 & 0,183 & 0,302 & 0,572 & 0,38 \\
-                 & Cơ bản & 0,338 & 0,185 & 0,240 & 0,254 & 0,404 & 0,653 & 0,41 \\
-                 & Ghép răng & 0,374 & 0,215 & 0,277 & 0,289 & 0,458 & 0,669 & 0,45 \\
+    DINO-R50     & Dữ liệu gốc & 0,247 & 0,129 & 0,175 & 0,183 & 0,302 & 0,572 & 0,38 \\
+                 & Tăng cường hình học & 0,338 & 0,185 & 0,240 & 0,254 & 0,404 & 0,653 & 0,41 \\
+                 & Tăng cường ghép răng & 0,374 & 0,215 & 0,277 & 0,289 & 0,458 & 0,669 & 0,45 \\
     \bottomrule
   \end{tabular}\\[0.2em]
-  {\scriptsize 250 ảnh test; AP@[.5:.95]; F1 bệnh tại IoU $\geq$ 0,5}
+  {\scriptsize 250 ảnh kiểm thử; AP@[.5:.95]; F1 bệnh tại IoU $\geq$ 0,5}
 
   \begin{block}{Nhận xét}
     \begin{itemize}\footnotesize
       \setlength{\itemsep}{1pt}
-      \item Gốc $\rightarrow$ Ghép răng: +0,104 AP (Faster R-CNN), +0,106 AP (DINO-R50); AP50, AR cũng tăng
-      \item Ghép răng 40 ep ($\approx$26k bước) > Cơ bản 60 ep ($\approx$21k bước); chưa cùng số bước nên chưa tách được vai trò dữ liệu
-      \item Faster R-CNN > DINO-R50 ở cả ba cấu hình; AP$_Q$ luôn cao nhất, AP$_N$ thấp nhất
+      \item Dữ liệu gốc $\rightarrow$ Tăng cường ghép răng: +0,097 AP (Faster R-CNN), +0,106 AP (DINO-R50); AP50, AR cũng tăng
+      \item Tái lập 80 epoch: AP 0,356, tương đương 0,355 khi huấn luyện lại
+      \item Cùng 60 epoch: $\approx$39k bước (ghép răng) so với $\approx$21k (hình học)
+      \item Faster R-CNN > DINO-R50 ở cả ba cấu hình tương ứng; AP$_Q$ luôn cao nhất, AP$_N$ thấp nhất
     \end{itemize}
   \end{block}
 \end{frame}
 
 \begin{frame}{Đường cong huấn luyện}
   \centering
-  \includegraphics[width=0.78\textwidth]{duong_cong_frcnn}\\[-0.2em]
-  {\footnotesize Faster R-CNN: loss huấn luyện (trái), AP trung bình Q, N, D trên validation (phải)}
+  \includegraphics[width=0.82\textwidth]{duong_cong_frcnn}\\[-0.2em]
+  {\footnotesize Faster R-CNN: loss huấn luyện (trái), AP trung bình Q, N, D trên tập kiểm định (phải)}
 
   \begin{itemize}\small
-    \item \textbf{Gốc:} loss về khoảng 0,06, AP val đạt đỉnh 0,238 ở epoch 20: có thể quá khớp
-    \item \textbf{Cơ bản:} AP val tăng tới epoch 58; AP test 0,274 (40 ep) $\rightarrow$ 0,320 (60 ep)
-    \item \textbf{Ghép răng:} ổn định từ epoch 40; bản 60 ep tốt nhất ở epoch 45 (0,314)
+    \item \textbf{Dữ liệu gốc:} loss về khoảng 0,07, AP kiểm định đạt đỉnh 0,247 ở epoch 24: có thể quá khớp
+    \item \textbf{Tăng cường hình học:} AP kiểm định tăng tới epoch 58 (0,298)
+    \item \textbf{Tăng cường ghép răng:} ổn định từ epoch 40, tốt nhất ở epoch 45 (0,314)
+    \item \textbf{Tái lập:} tốt nhất ở epoch 70 (0,325) nhưng AP kiểm thử gần như không đổi: quá 60 epoch không giúp thêm
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Kết quả theo từng bệnh}
-  \centering\small
-  \begin{tabular}{lccc|ccc}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lcccc|cccc}
     \toprule
-     & \multicolumn{3}{c|}{AP} & \multicolumn{3}{c}{F1 (score 0,5, IoU 0,5)} \\
-    Bệnh & Gốc & Cơ bản & Ghép răng & Gốc & Cơ bản & Ghép răng \\
+     & \multicolumn{4}{c|}{AP} & \multicolumn{4}{c}{F1 (điểm 0,5, IoU 0,5)} \\
+    Bệnh & Gốc & Hình học & Ghép răng & Tái lập & Gốc & Hình học & Ghép răng & Tái lập \\
     \midrule
-    Impacted          & 0,556 & \textbf{0,597} & 0,587 & 0,89 & 0,89 & \textbf{0,90} \\
-    Caries            & 0,206 & 0,271 & \textbf{0,294} & 0,40 & 0,43 & \textbf{0,46} \\
-    Periapical Lesion & 0,088 & 0,167 & \textbf{0,268} & 0,15 & 0,34 & \textbf{0,46} \\
-    Deep Caries       & 0,111 & 0,213 & \textbf{0,278} & 0,25 & 0,43 & \textbf{0,52} \\
+    Impacted          & 0,571 & \textbf{0,597} & 0,587 & 0,589 & \textbf{0,90} & 0,89 & \textbf{0,90} & \textbf{0,90} \\
+    Caries            & 0,219 & 0,271 & 0,294 & \textbf{0,310} & 0,41 & 0,43 & 0,46 & \textbf{0,48} \\
+    Periapical Lesion & 0,117 & 0,167 & \textbf{0,268} & 0,226 & 0,25 & 0,34 & \textbf{0,46} & 0,44 \\
+    Deep Caries       & 0,114 & 0,213 & \textbf{0,278} & 0,257 & 0,28 & 0,43 & \textbf{0,52} & 0,51 \\
     \bottomrule
   \end{tabular}\\[0.2em]
-  {\footnotesize Faster R-CNN; Gốc 40 epoch, các cấu hình có tăng cường: bản 60 epoch}
+  {\footnotesize Faster R-CNN; các cột theo bốn cấu hình ở bảng trước}
 
   \vspace{0.2em}
   \begin{block}{Nhận xét}
     \begin{itemize}\footnotesize
-      \item Impacted cao nhất ở mọi cấu hình (AP 0,56--0,60, F1 0,89--0,90): hình dạng, vị trí đặc trưng
-      \item Bệnh hiếm cải thiện rõ nhất: so với Gốc, AP Periapical Lesion +0,180, Deep Caries +0,167
-      \item Caries nhiều mẫu nhất nhưng F1 chỉ 0,46: tổn thương nhỏ, tương phản thấp, giống Deep Caries
+      \item Impacted cao nhất ở mọi cấu hình (AP 0,57--0,60, F1 0,89--0,90): hình dạng, vị trí đặc trưng
+      \item Hình học $\rightarrow$ ghép răng: Periapical +0,101, Deep Caries +0,065, Caries +0,023, Impacted $-$0,010
+      \item So với Dữ liệu gốc: Periapical +0,151, Deep Caries +0,164; F1 0,25 $\rightarrow$ 0,46 và 0,28 $\rightarrow$ 0,52
+      \item Caries nhiều mẫu nhất nhưng F1 chỉ 0,46--0,48: tổn thương nhỏ, tương phản thấp, giống Deep Caries
     \end{itemize}
   \end{block}
 \end{frame}
 
 \begin{frame}{DINO-R50 theo từng bệnh}
-  \centering\small
+  \centering\footnotesize
   \begin{tabular}{lcccc|cc}
     \toprule
      & \multicolumn{4}{c|}{F1 theo bệnh} & \multicolumn{2}{c}{AP đúng đồng thời} \\
     Cấu hình & Impacted & Caries & Periapical & Deep Caries & Q+N & Q+N+D \\
     \midrule
-    Gốc       & 0,72 & 0,36 & 0,14 & 0,19 & 0,137 & 0,080 \\
-    Cơ bản    & 0,78 & 0,34 & 0,22 & 0,22 & 0,200 & 0,137 \\
-    Ghép răng & \textbf{0,85} & \textbf{0,36} & \textbf{0,30} & \textbf{0,33} & \textbf{0,239} & \textbf{0,173} \\
+    Dữ liệu gốc          & 0,72 & 0,36 & 0,14 & 0,19 & 0,137 & 0,080 \\
+    Tăng cường hình học  & 0,78 & 0,34 & 0,22 & 0,22 & 0,200 & 0,137 \\
+    Tăng cường ghép răng & \textbf{0,85} & \textbf{0,36} & \textbf{0,30} & \textbf{0,33} & \textbf{0,239} & \textbf{0,173} \\
     \bottomrule
   \end{tabular}
 
@@ -353,8 +419,26 @@
   \begin{block}{Nhận xét}
     \begin{itemize}\small
       \item Xu hướng giống Faster R-CNN: Periapical Lesion 0,14 → 0,30, Deep Caries 0,19 → 0,33
-      \item Impacted tăng 0,72 → 0,85; Caries gần như không đổi
       \item AP khi đúng cả Q, N, D tăng 0,080 → 0,173: cải thiện cả số hiệu lẫn loại bệnh
+      \item Lưu ý: DINO-R50 dùng thêm RFS, và số epoch tối đa khác nhau (80 và 36) nên ở checkpoint tốt nhất tốc độ học còn $\approx$87\% và 50\%: mức tăng không chỉ đến từ dữ liệu
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Tính hợp lý của phương pháp ghép răng}
+  \begin{block}{Ba dấu hiệu phù hợp với giả thuyết ghép răng góp phần cải thiện}
+    \begin{enumerate}\footnotesize
+      \setlength{\itemsep}{2pt}
+      \item \textbf{Mức tăng nằm ở các bệnh được bổ sung:} ghép răng nâng Periapical Lesion từ 4,5\% lên 7,9\%; từ hình học sang ghép răng, AP Periapical +0,101 và Deep Caries +0,065, còn Impacted $-$0,010
+      \item \textbf{Nhất quán giữa hai kiến trúc:} AP Faster R-CNN 0,320 $\rightarrow$ 0,355, DINO-R50 0,254 $\rightarrow$ 0,289; F1 bệnh hiếm của DINO-R50 cũng tăng
+      \item \textbf{Tương đương khi huấn luyện lại:} cấu hình tái lập đạt AP 0,356; AP Periapical (0,226) và Deep Caries (0,257) vẫn cao hơn hình học (0,167 và 0,213)
+    \end{enumerate}
+  \end{block}
+  \begin{block}{Giới hạn của lập luận}
+    \begin{itemize}\footnotesize
+      \item Ảnh hình học và ảnh ghép được thêm cùng lúc; riêng hình học cũng đã cải thiện các bệnh không đều
+      \item Mỗi cấu hình chạy một lần; một lần chạy trước của Dữ liệu gốc cho AP 0,251 so với 0,258
+      \item Cần thí nghiệm đối chứng (bỏ riêng 200 ảnh ghép, huấn luyện trên các biến thể) để định lượng đóng góp
     \end{itemize}
   \end{block}
 \end{frame}
@@ -364,16 +448,16 @@
     \begin{column}{0.52\textwidth}
       \centering
       \includegraphics[height=0.70\textheight]{ma_tran_nham_lan}\\[0.1em]
-      {\scriptsize Faster R-CNN, Ghép răng 60 epoch; răng bệnh đã phát hiện (score $\geq$ 0,5, IoU $\geq$ 0,5)}
+      {\scriptsize Faster R-CNN, Tăng cường ghép răng; răng bệnh đã phát hiện (điểm $\geq$ 0,5, IoU $\geq$ 0,5)}
     \end{column}
     \begin{column}{0.45\textwidth}
       \begin{block}{Nhận xét}
         \begin{itemize}\small
           \setlength{\itemsep}{3pt}
           \item Impacted (96,3\%) và Caries (93,8\%) gần như luôn đúng bệnh
+          \item Deep Caries chỉ đúng 50,3\% (82/163); nhầm sang Caries 41,1\%, chiều ngược lại chỉ 5,1\%
           \item Periapical Lesion đúng 53,7\%; nhầm sang Deep Caries 25,9\%, Caries 20,4\%
           \item Xu hướng dự đoán về Caries khi chưa phân biệt được tổn thương
-          \item Deep Caries → Caries 41,1\% (67/163), chiều ngược lại chỉ 5,1\%
         \end{itemize}
       \end{block}
     \end{column}
@@ -387,7 +471,7 @@
       \setlength{\tabcolsep}{3pt}
       \begin{tabular}{lcc}
         \toprule
-        Chỉ tiêu & FRCNN & DINO-R50 \\
+        Chỉ tiêu & Faster R-CNN & DINO-R50 \\
         \midrule
         Ngưỡng điểm & 0,50 & 0,30 \\
         Răng được khớp & 976/1.230 & 645/1.230 \\
@@ -396,14 +480,14 @@
         Độ chính xác D & 84,8\% & 83,6\% \\
         \bottomrule
       \end{tabular}\\[0.2em]
-      {\scriptsize Cấu hình Ghép răng; khớp tại IoU $\geq$ 0,5}
+      {\scriptsize Cấu hình Tăng cường ghép răng; khớp tại IoU $\geq$ 0,5}
     \end{column}
     \begin{column}{0.54\textwidth}
       \begin{block}{Nhận xét}
         \begin{itemize}\footnotesize
-          \item Răng đã tìm thấy được gán số hiệu khá chính xác; AP$_N$ thấp còn do lỗi phát hiện, độ chính xác box và trung bình theo lớp
+          \item Răng đã tìm thấy được gán số hiệu khá chính xác; AP$_N$ thấp còn do lỗi phát hiện, độ chính xác hộp và trung bình theo lớp
           \item AP$_N$: răng 1--4 chỉ 0,11--0,24; răng 6 và 8 đạt 0,42 và 0,53
-          \item Faster R-CNN: răng khớp tăng 750 → 976 so với Gốc
+          \item Faster R-CNN: răng khớp tăng 769 → 976 so với Dữ liệu gốc; độ chính xác D 81,1\% → 84,8\%
           \item DINO-R50: IoU trung bình 0,839, đúng cả ba nhãn 81,1\%, nhưng khớp ít răng hơn
         \end{itemize}
       \end{block}
@@ -414,7 +498,7 @@
 \begin{frame}{Ví dụ dự đoán}
   \centering
   \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{du_doan}\\[0.1em]
-  {\footnotesize Nhãn thật (trái) và dự đoán score $\geq$ 0,5 (phải), hai ảnh đầu của tập test}
+  {\footnotesize Nhãn thật (trái) và dự đoán điểm $\geq$ 0,5 (phải), hai ảnh đầu của tập kiểm thử}
   \begin{itemize}\small
     \item Ảnh 1: đúng 3/5 răng bệnh (38 Impacted, 36 Deep Caries, 26 Caries); bỏ sót 45, 48
     \item Ảnh 2: đúng 18 Impacted, 35 Caries; bỏ sót 26, 27; 8 dự đoán thừa, chủ yếu Caries ở hàm dưới
@@ -433,14 +517,14 @@
     Deep Caries       & 98 / 152  & 0,81 & 0,71 & 0,76 \\
     \bottomrule
   \end{tabular}\\[0.2em]
-  {\scriptsize Faster R-CNN, Ghép răng; điểm bệnh trên ảnh = điểm cao nhất của các dự đoán bệnh đó; ngưỡng 0,5}
+  {\scriptsize Faster R-CNN, Tăng cường ghép răng; điểm bệnh trên ảnh = điểm cao nhất của các dự đoán bệnh đó; ngưỡng 0,5}
 
   \vspace{0.2em}
   \begin{block}{Nhận xét}
     \begin{itemize}\small
       \item Impacted phân biệt tốt giữa ảnh có và không có bệnh
       \item Caries: độ đặc hiệu 0,17, khớp xu hướng dự đoán thừa; chỉ 24 ảnh không có Caries
-      \item Periapical Lesion: độ nhạy 0,11 (Gốc) → 0,55, vẫn sót gần một nửa
+      \item Periapical Lesion: độ nhạy 0,55, vẫn sót gần một nửa số ảnh có bệnh
       \item Mới đánh giá trên nhãn DENTEX, chưa đủ để khẳng định hiệu quả lâm sàng
     \end{itemize}
   \end{block}
@@ -453,17 +537,18 @@
 \begin{frame}{Kết luận}
   \begin{block}{Kết luận}
     \begin{itemize}\footnotesize
-      \item Faster R-CNN + Ghép răng (60 epoch) đạt AP cao nhất: \textbf{0,355} trên 250 ảnh test (Gốc: 0,251)
-      \item Tăng cường cơ bản +$\approx$0,07 AP, ghép răng thêm +$\approx$0,035, rõ nhất ở Periapical Lesion và Deep Caries
+      \item Faster R-CNN + Tăng cường ghép răng đạt AP cao nhất: \textbf{0,355} trên 250 ảnh kiểm thử (Dữ liệu gốc: 0,258); huấn luyện lại 80 epoch cho 0,356
+      \item Tăng cường hình học +0,06--0,07 AP, tập mở rộng thêm +$\approx$0,035, rõ nhất ở Periapical Lesion và Deep Caries
+      \item Khảo sát 20 biến thể: bộ tham số ghép răng ban đầu vẫn cân bằng nhất về chất lượng ảnh ghép
       \item Faster R-CNN cao hơn DINO-R50 khoảng 0,07 AP; trên răng đã phát hiện, đúng số răng $\approx$96\%
       \item Vẫn khó với Caries (bỏ sót, dự đoán thừa) và Periapical Lesion (ít mẫu)
     \end{itemize}
   \end{block}
   \begin{block}{Hạn chế và hướng phát triển}
     \begin{itemize}\footnotesize
-      \item Mỗi kịch bản chỉ chạy một lần: chênh lệch nhỏ có thể nằm trong dao động giữa các lần chạy
+      \item Mỗi cấu hình chạy một lần; chưa tách riêng đóng góp của ghép răng
       \item Ghép răng dùng lại tổn thương có sẵn, chưa tăng sự đa dạng bệnh lý thật
-      \item Hướng tiếp theo: huấn luyện nhiều seed; khai thác ảnh chỉ có nhãn Q hoặc Q+N của DENTEX để phát hiện và đánh số răng tốt hơn
+      \item Hướng tiếp theo: nhiều seed, huấn luyện trên các biến thể ghép răng
     \end{itemize}
   \end{block}
 \end{frame}
