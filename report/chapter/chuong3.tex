@@ -555,8 +555,8 @@ tăng cường hình học và 200 ảnh ghép răng, nên mức tăng
 AP 0,035 không thể quy hoàn toàn cho phương pháp ghép
 răng. Tuy nhiên, khi đối chiếu cách mỗi thành phần làm
 thay đổi dữ liệu huấn luyện với kết quả trên tập kiểm
-thử, có ba dấu hiệu cho thấy ghép răng đóng góp đúng
-như thiết kế.
+thử, có ba dấu hiệu phù hợp với giả thuyết rằng ghép răng
+góp phần cải thiện kết quả.
 
 \textbf{Mức cải thiện nằm đúng ở các bệnh được bổ sung.}
 Như Bảng~\ref{tab:aug-phan-bo}, nhánh hình học gần như giữ
@@ -581,10 +581,11 @@ AP của Faster R-CNN tăng từ 0,320 lên 0,355 và AP của
 DINO-R50 tăng từ 0,254 lên 0,289. Ở DINO-R50, F1 của
 \textit{Periapical Lesion} tăng từ 0,22 lên 0,30 và của \textit{Deep Caries}
 từ 0,22 lên 0,33 (Bảng~\ref{tab:dino-benh}). Hai mô hình có
-cơ chế phát hiện khác nhau nhưng cùng hưởng lợi theo một
-xu hướng, nên cải thiện không phải là đặc thù của một
-kiến trúc. Tuy vậy, DINO-R50 dùng thêm RFS ở cả hai cấu
-hình tăng cường nên mức tăng của mô hình này không chỉ
+cơ chế phát hiện khác nhau nhưng cùng cải thiện theo một
+xu hướng. Tuy vậy, DINO-R50 dùng thêm RFS, và hai cấu hình
+tăng cường có số \textit{epoch} tối đa khác nhau (80 và 36) nên ở
+\textit{checkpoint} tốt nhất tốc độ học còn khoảng 87\% và 50\%
+giá trị cơ sở; mức tăng của mô hình này vì vậy không chỉ
 đến từ dữ liệu.
 
 \textbf{Kết quả tương đương khi huấn luyện lại.}
@@ -757,7 +758,7 @@ có 24 ảnh không có nhãn \textit{Caries} nên ước lượng độ đặc
 hiệu còn hạn chế.
 
 Đối với \textit{Periapical Lesion}, độ nhạy đạt 0,55, trong khi độ đặc hiệu đạt
-0,92. Dù được cải thiện, mô hình vẫn bỏ sót gần
+0,92. Tuy vậy, mô hình vẫn bỏ sót gần
 một nửa số ảnh có nhãn bệnh này ở ngưỡng 0,5.
 \textit{Deep Caries} đạt độ nhạy 0,71 và độ đặc hiệu 0,76.
 
@@ -792,15 +793,15 @@ nhầm giữa các bệnh có dấu hiệu tương đồng, nhất là
 
 Các răng ghép lấy từ tổn thương đã có trong tập huấn
 luyện, nên số mẫu tăng không đồng nghĩa với độ đa dạng
-bệnh lý tăng. Cấu hình Tăng cường ghép răng bổ sung cùng
-lúc ảnh hình học và ảnh ghép răng, mỗi cấu hình chỉ huấn
-luyện một lần, nên đóng góp riêng của ghép răng mới được
-lập luận qua phân bố nhãn và kết quả theo từng bệnh
-(Mục~\ref{sec:hop-ly-ghep-rang}); các biến thể của quy trình
-ghép răng là cơ sở cho thí nghiệm đối chứng tiếp theo.
+bệnh lý tăng. Ảnh hình học và ảnh ghép răng được thêm cùng
+lúc, nên đóng góp riêng của ghép răng mới được lập luận qua
+phân bố nhãn và kết quả theo từng bệnh
+(Mục~\ref{sec:hop-ly-ghep-rang}). Mỗi cấu hình chỉ huấn luyện
+một lần, trong khi một lần chạy trước của cấu hình Dữ liệu
+gốc với Faster R-CNN cho AP 0,251 (\textit{Periapical Lesion} 0,088),
+so với 0,258 (0,117) ở lần chạy được báo cáo; vì vậy các
+chênh lệch nhỏ giữa các cấu hình cần được diễn giải thận trọng.
 
-Tóm lại, Faster R-CNN với cấu hình Tăng cường ghép răng
-đạt kết quả tốt nhất (AP 0,355) và cho kết quả tương đương
-khi huấn luyện lại với 80 \textit{epoch} (AP 0,356);
-xu hướng cải thiện ở cả hai mô hình cho thấy ghép răng là
-một hướng tăng cường dữ liệu có triển vọng. 
+Tóm lại, Faster R-CNN với cấu hình Tăng cường ghép răng đạt
+AP cao nhất (0,355; 0,356 khi huấn luyện lại với 80 \textit{epoch}),
+và ghép răng là một hướng tăng cường dữ liệu có triển vọng. 
