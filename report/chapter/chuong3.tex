@@ -67,7 +67,13 @@ Bảng~\ref{tab:kich-ban}.
 Cấu hình Dữ liệu gốc được dùng làm mốc so sánh. Cấu hình Tăng cường hình học
 khảo sát hiệu quả của các phép biến đổi hình học, còn
 cấu hình Tăng cường ghép răng khảo sát hiệu quả của việc mở rộng dữ
-liệu bằng các ảnh tăng cường hình học và ảnh ghép răng.
+liệu bằng các ảnh tăng cường hình học và ảnh ghép răng. Với
+DINO-R50, hai cấu hình tăng cường còn dùng lấy mẫu theo hệ
+số lặp (\textit{Repeat Factor Sampling} -- RFS) \cite{gupta2019lvis},
+lặp lại các ảnh chứa bệnh hiếm trong mỗi \textit{epoch}; hệ số lặp
+của \textit{Periapical Lesion} là 2,06 ở cấu hình Tăng cường hình học
+và 1,57 ở cấu hình Tăng cường ghép răng. Faster R-CNN không
+dùng RFS.
 
 Cấu hình Tăng cường ghép răng (tái lập) được xây dựng để
 kiểm tra lựa chọn tham số của phương pháp ghép răng và
@@ -121,7 +127,8 @@ khởi tạo \textit{backbone} ResNet-50.
     Ngưỡng cắt gradient & $10$ (chuẩn $L_2$) & $10$ (chuẩn $L_2$) \\
     Số epoch &
       40 (Dữ liệu gốc)\newline 60 (Tăng cường hình học, Tăng cường ghép răng)\newline 80 (Tăng cường ghép răng (tái lập)) &
-      60 \\
+      Tối đa 80 (Dữ liệu gốc, Tăng cường hình học) và 36 (Tăng cường ghép răng); dừng sớm sau 4 \textit{epoch} không cải thiện \\
+    Lấy mẫu lại & Không & RFS ở hai cấu hình tăng cường \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -182,7 +189,7 @@ hai mô hình.
     \toprule
     Mô hình & Cấu hình & Q & N & D & AP & AP50 & AR & F1 \\
     \midrule
-    \multirow{4}{*}{Faster R-CNN} & Dữ liệu gốc & 0,337 & 0,174 & 0,240 & 0,251 & 0,412 & 0,596 & 0,45 \\
+    \multirow{4}{*}{Faster R-CNN} & Dữ liệu gốc & 0,332 & 0,186 & 0,255 & 0,258 & 0,412 & 0,561 & 0,47 \\
      & Tăng cường hình học & 0,402 & 0,245 & 0,312 & 0,320 & 0,505 & 0,680 & 0,48 \\
      & Tăng cường ghép răng & 0,426 & 0,283 & \textbf{0,357} & 0,355 & 0,563 & \textbf{0,689} & 0,53 \\
      & \begin{tabular}[c]{@{}l@{}}Tăng cường ghép răng\\(tái lập)\end{tabular} & \textbf{0,427} & \textbf{0,295} & 0,346 & \textbf{0,356} & \textbf{0,568} & 0,637 & \textbf{0,55} \\
@@ -196,7 +203,7 @@ hai mô hình.
 
 \textbf{Ảnh hưởng của cấu hình dữ liệu.}
 Ở cả hai mô hình, AP cao nhất đạt được khi sử dụng bộ
-dữ liệu mở rộng. Với Faster R-CNN, AP tăng từ 0,251 ở
+dữ liệu mở rộng. Với Faster R-CNN, AP tăng từ 0,258 ở
 cấu hình Dữ liệu gốc lên 0,320 ở cấu hình Tăng cường hình học và 0,355 ở cấu
 hình Tăng cường ghép răng.
 
@@ -210,7 +217,7 @@ thấy mô hình đưa ra ít dự đoán thừa hơn ở ngưỡng điểm 0,5,
 Với DINO-R50, AP tăng lần lượt từ 0,183 lên 0,254 và
 0,289. Như vậy, từ cấu hình Dữ liệu gốc đến cấu hình Tăng cường ghép răng,
 mức tăng AP của Faster R-CNN và DINO-R50 lần lượt là
-0,104 và 0,106.
+0,097 và 0,106.
 
 Không chỉ AP, các giá trị AP50 và AR cũng tăng ở cả hai
 mô hình. Điều này cho thấy các cấu hình tăng cường có
@@ -395,7 +402,7 @@ luyện và AP trên tập kiểm định của các kịch bản Faster R-CNN
 \end{figure}
 
 Ở cấu hình Dữ liệu gốc, \textit{loss} huấn luyện giảm nhanh xuống khoảng
-0,06, nhưng AP trên tập kiểm định đạt đỉnh 0,247 ở
+0,07, nhưng AP trên tập kiểm định đạt đỉnh 0,247 ở
 \textit{epoch} 24 và không tiếp tục cải thiện đáng kể. Sự khác
 biệt giữa diễn biến \textit{loss} huấn luyện và AP kiểm định
 là dấu hiệu cho thấy mô hình có thể đã bị quá khớp.
@@ -426,7 +433,10 @@ tách biệt ảnh hưởng của dữ liệu và ngân sách tính toán.
 
 Tương tự Faster R-CNN, hai cấu hình tăng cường của
 DINO-R50 đạt AP kiểm định cao hơn và tiếp tục cải thiện
-qua nhiều \textit{epoch} hơn cấu hình Dữ liệu gốc. Kết quả trên cả tập
+qua nhiều \textit{epoch} hơn cấu hình Dữ liệu gốc: \textit{checkpoint}
+tốt nhất nằm ở \textit{epoch} 19 và 18, so với \textit{epoch} 14, và
+quá trình huấn luyện dừng sớm lần lượt ở \textit{epoch} 23, 22
+và 18. Kết quả trên cả tập
 kiểm định và tập kiểm thử đều cho thấy xu hướng tích
 cực khi sử dụng các cấu hình tăng cường dữ liệu.
 
@@ -450,7 +460,7 @@ trình bày AP và F1 theo từng bệnh của Faster R-CNN.
     \toprule
     Kịch bản & Impacted & Caries & Periapical Lesion & Deep Caries \\
     \midrule
-    Dữ liệu gốc & 0,556 & 0,206 & 0,088 & 0,111 \\
+    Dữ liệu gốc & 0,571 & 0,219 & 0,117 & 0,114 \\
     Tăng cường hình học & \textbf{0,597} & 0,271 & 0,167 & 0,213 \\
     Tăng cường ghép răng & 0,587 & 0,294 & \textbf{0,268} & \textbf{0,278} \\
     Tăng cường ghép răng (tái lập) & 0,589 & \textbf{0,310} & 0,226 & 0,257 \\
@@ -467,18 +477,18 @@ trình bày AP và F1 theo từng bệnh của Faster R-CNN.
     \toprule
     Bệnh & \makecell{Dữ liệu\\gốc} & \makecell{Tăng cường\\hình học} & \makecell{Tăng cường\\ghép răng} & \makecell{Tăng cường\\ghép răng\\(tái lập)} \\
     \midrule
-    Impacted & 0,89 & 0,89 & \textbf{0,90} & \textbf{0,90} \\
-    Caries & 0,40 & 0,43 & 0,46 & \textbf{0,48} \\
-    Periapical Lesion & 0,15 & 0,34 & \textbf{0,46} & 0,44 \\
-    Deep Caries & 0,25 & 0,43 & \textbf{0,52} & 0,51 \\
+    Impacted & \textbf{0,90} & 0,89 & \textbf{0,90} & \textbf{0,90} \\
+    Caries & 0,41 & 0,43 & 0,46 & \textbf{0,48} \\
+    Periapical Lesion & 0,25 & 0,34 & \textbf{0,46} & 0,44 \\
+    Deep Caries & 0,28 & 0,43 & \textbf{0,52} & 0,51 \\
     \midrule
-    Tất cả & 0,45 & 0,48 & 0,53 & \textbf{0,55} \\
+    Tất cả & 0,47 & 0,48 & 0,53 & \textbf{0,55} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \textit{Impacted} là bệnh có kết quả cao nhất trong mọi cấu hình,
-với AP khoảng 0,56--0,60 và F1 khoảng 0,89--0,90.
+với AP khoảng 0,57--0,60 và F1 khoảng 0,89--0,90.
 Kết quả này phù hợp với đặc điểm hình dạng và vị trí
 đặc trưng của răng mọc ngầm.
 
@@ -487,10 +497,10 @@ và \textit{Deep Caries}. Khi chuyển từ cấu hình Tăng cường hình h�
 cấu hình Tăng cường ghép răng, AP của \textit{Periapical Lesion}
 tăng từ 0,167 lên 0,268, còn \textit{Deep Caries} tăng từ
 0,213 lên 0,278. So với cấu hình Dữ liệu gốc, AP của hai bệnh
-tăng lần lượt 0,180 và 0,167; F1 cũng tăng tương ứng
-từ 0,15 lên 0,46 và từ 0,25 lên 0,52.
+tăng lần lượt 0,151 và 0,164; F1 cũng tăng tương ứng
+từ 0,25 lên 0,46 và từ 0,28 lên 0,52.
 
-Đối với \textit{Caries}, AP tăng từ 0,206 lên 0,294 nhưng F1
+Đối với \textit{Caries}, AP tăng từ 0,219 lên 0,294 nhưng F1
 chỉ đạt 0,46 ở cấu hình tốt nhất. Mặc dù có số lượng
 mẫu lớn nhất, \textit{Caries} vẫn là một bệnh khó phát hiện.
 Điều này cho thấy sự mất cân bằng dữ liệu không phải
@@ -561,8 +571,8 @@ sang Tăng cường ghép răng, AP của \textit{Periapical Lesion} và
 \textit{Caries} tăng 0,023 và \textit{Impacted} giảm 0,010. Xu hướng
 này phù hợp với việc bổ sung mẫu cho hai bệnh trên. Tuy
 nhiên, riêng tăng cường hình học cũng đã cải thiện các bệnh
-không đồng đều (\textit{Deep Caries} tăng 0,102 nhưng \textit{Impacted}
-chỉ tăng 0,041), nên kết quả chưa đủ để tách riêng đóng góp
+không đồng đều (\textit{Deep Caries} tăng 0,099 nhưng \textit{Impacted}
+chỉ tăng 0,026), nên kết quả chưa đủ để tách riêng đóng góp
 của ghép răng.
 
 \textbf{Xu hướng nhất quán giữa hai kiến trúc.}
@@ -573,7 +583,9 @@ DINO-R50 tăng từ 0,254 lên 0,289. Ở DINO-R50, F1 của
 từ 0,22 lên 0,33 (Bảng~\ref{tab:dino-benh}). Hai mô hình có
 cơ chế phát hiện khác nhau nhưng cùng hưởng lợi theo một
 xu hướng, nên cải thiện không phải là đặc thù của một
-kiến trúc.
+kiến trúc. Tuy vậy, DINO-R50 dùng thêm RFS ở cả hai cấu
+hình tăng cường nên mức tăng của mô hình này không chỉ
+đến từ dữ liệu.
 
 \textbf{Kết quả tương đương khi huấn luyện lại.}
 Ở cấu hình Tăng cường ghép răng (tái lập), Faster R-CNN đạt AP 0,356,
@@ -666,9 +678,9 @@ Bảng~\ref{tab:matched-teeth} tổng hợp số răng thật
 \end{table}
 
 So với cấu hình Dữ liệu gốc, số răng được khớp của Faster R-CNN
-tăng từ 750 lên 976 trên tổng số 1.230 răng thật.
+tăng từ 769 lên 976 trên tổng số 1.230 răng thật.
 Độ chính xác phân loại bệnh trên các răng được khớp
-cũng tăng từ 82,7\% lên 84,8\%.
+cũng tăng từ 81,1\% lên 84,8\%.
 
 Đối với DINO-R50, 645 răng được khớp có IoU trung bình
 0,839 và độ chính xác đồng thời cả ba nhãn đạt 81,1\%.
@@ -744,8 +756,7 @@ thừa \textit{Caries} đã quan sát ở mức răng. Tập kiểm thử chỉ
 có 24 ảnh không có nhãn \textit{Caries} nên ước lượng độ đặc
 hiệu còn hạn chế.
 
-Đối với \textit{Periapical Lesion}, độ nhạy tăng từ 0,11 ở
-cấu hình Dữ liệu gốc lên 0,55, trong khi độ đặc hiệu đạt
+Đối với \textit{Periapical Lesion}, độ nhạy đạt 0,55, trong khi độ đặc hiệu đạt
 0,92. Dù được cải thiện, mô hình vẫn bỏ sót gần
 một nửa số ảnh có nhãn bệnh này ở ngưỡng 0,5.
 \textit{Deep Caries} đạt độ nhạy 0,71 và độ đặc hiệu 0,76.
@@ -762,24 +773,21 @@ lâm sàng.
 
 \textbf{Hiệu quả của tăng cường dữ liệu.}
 Với bộ dữ liệu mở rộng, AP của Faster R-CNN và DINO-R50
-tăng lần lượt 0,104 và 0,106 so với cấu hình Dữ liệu gốc.
+tăng lần lượt 0,097 và 0,106 so với cấu hình Dữ liệu gốc.
 Các cải thiện rõ rệt ở \textit{Periapical Lesion} và
 \textit{Deep Caries} phù hợp với mục tiêu ưu tiên các bệnh hiếm.
 
 \textbf{Sự khác biệt giữa hai mô hình.}
 Faster R-CNN đạt AP cao hơn DINO-R50 trong cả ba cấu hình
-tương ứng. Nguyên nhân chưa được kiểm chứng; một khả năng
-là DINO-R50 cần nhiều dữ liệu hơn, hoặc cấu hình tối ưu dùng
-chung chưa phù hợp với mô hình này. Cả hai mô hình đều được
-huấn luyện bằng SGD, trong khi cấu hình gốc của DINO thường
-dùng AdamW.
-
+tương ứng. Nguyên nhân chưa được kiểm chứng; DINO-R50 có thể
+cần nhiều dữ liệu hơn, hoặc cấu hình tối ưu dùng chung (SGD,
+trong khi DINO gốc dùng AdamW) chưa phù hợp, và mô hình
+dừng sớm sau khoảng 20 \textit{epoch}.
 
 \textbf{Hạn chế và hướng cải thiện.}
 Mô hình xác định phần tư hàm và số hiệu khá tốt trên
 các răng được phát hiện, nhưng còn bỏ sót răng bệnh và
-nhầm giữa các bệnh có dấu hiệu tương đồng, nên cần ưu
-tiên cải thiện định vị và phân loại tổn thương, nhất là
+nhầm giữa các bệnh có dấu hiệu tương đồng, nhất là
 \textit{Caries}, \textit{Deep Caries} và \textit{Periapical Lesion}.
 
 Các răng ghép lấy từ tổn thương đã có trong tập huấn
