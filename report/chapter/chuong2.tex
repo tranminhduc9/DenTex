@@ -9,9 +9,9 @@ toàn cảnh.
 Phần đầu giới thiệu các kiến trúc mạng trích xuất đặc trưng
 và hai mô hình phát hiện đối tượng Faster R-CNN và DINO.
 Trên cơ sở đó, phần sau trình bày cách điều chỉnh hai mô hình
-để dự đoán đồng thời ba nhãn Q, N, D, các phương pháp tăng
-cường dữ liệu phù hợp với đặc điểm nha khoa và kỹ thuật
-lấy mẫu lại nhằm giảm sự mất cân bằng giữa các lớp bệnh.
+để dự đoán đồng thời ba nhãn Q, N, D và các phương pháp tăng
+cường dữ liệu phù hợp với đặc điểm nha khoa nhằm giảm sự
+mất cân bằng giữa các lớp bệnh.
 
 
 \section{Mạng trích xuất đặc trưng}
@@ -32,19 +32,9 @@ Những đặc trưng thu được sau đó được sử dụng để xác đ�
 vị trí và phân loại các đối tượng trong ảnh.
 
 Đối với bài toán phát hiện và chẩn đoán răng bệnh, mạng
-trích xuất đặc trưng cần khai thác đồng thời hai nhóm
-thông tin:
-
-\begin{itemize}
-    \item \textbf{Đặc trưng cục bộ:} các thông tin về cạnh,
-    kết cấu, mức xám và hình dạng của từng vùng ảnh, giúp
-    nhận biết những dấu hiệu bất thường bên trong hoặc
-    xung quanh răng.
-
-    \item \textbf{Đặc trưng toàn cục:} các thông tin về
-    cấu trúc cung hàm, vị trí tương đối và mối quan hệ
-    giữa các răng, giúp xác định số hiệu của từng răng.
-\end{itemize}
+trích xuất đặc trưng cần khai thác đồng thời thông tin cục
+bộ và thông tin toàn cục đã phân tích ở
+Mục~\ref{sec:dac-diem-xquang}.
 
 Trong báo cáo này, cả Faster R-CNN và DINO-R50 đều sử dụng
 ResNet-50 (\textit{Residual Network}) làm \textit{backbone} để trích xuất đặc trưng từ ảnh
@@ -68,23 +58,17 @@ có cấu trúc không gian, đặc biệt là dữ liệu ảnh.
 Khác với dữ liệu dạng bảng, trong đó mỗi thuộc tính thường
 được xem xét riêng biệt, các điểm ảnh lân cận trong một
 ảnh thường có mối liên hệ chặt chẽ với nhau. Chẳng hạn,
-trên ảnh X-quang nha khoa, sự thay đổi mức xám giữa các
+trên ảnh X-quang toàn cảnh, sự thay đổi mức xám giữa các
 điểm ảnh lân cận có thể biểu thị ranh giới giữa men răng
 và ngà răng, hoặc sự xuất hiện của một vùng tổn thương.
 
-CNN khai thác đặc điểm này thông qua hai nguyên lý chính:
-
-\begin{itemize}
-    \item \textbf{Kết nối cục bộ:}
-    mỗi nơ-ron chỉ tiếp nhận thông tin từ một vùng nhỏ
-    của đầu vào, thay vì kết nối với toàn bộ các điểm ảnh.
-
-    \item \textbf{Chia sẻ trọng số:}
-    cùng một bộ lọc được sử dụng tại nhiều vị trí khác nhau
-    trên ảnh. Điều này giúp giảm số lượng tham số của mạng
-    và cho phép nhận biết một đặc trưng tại nhiều vị trí
-    khác nhau.
-\end{itemize}
+CNN khai thác đặc điểm này thông qua hai nguyên lý chính.
+Với kết nối cục bộ, mỗi nơ-ron chỉ tiếp nhận thông tin từ
+một vùng nhỏ của đầu vào thay vì kết nối với toàn bộ các
+điểm ảnh. Với chia sẻ trọng số, cùng một bộ lọc được sử
+dụng tại nhiều vị trí trên ảnh, giúp giảm số tham số của
+mạng và cho phép nhận biết một đặc trưng ở nhiều vị trí
+khác nhau.
 
 Hai nguyên lý trên được thực hiện thông qua phép tích chập,
 là phép toán cơ bản trong mạng CNN.
@@ -315,10 +299,6 @@ bộ lọc $3 \times 3$ và \textit{stride} bằng 1, vùng tiếp nhận
 của một phần tử ở tầng thứ hai là $5 \times 5$,
 như minh họa ở Hình~\ref{fig:receptive-field}.
 
-Hình~\ref{fig:receptive-field} minh họa sự mở rộng của
-vùng tiếp nhận khi sử dụng hai tầng tích chập liên tiếp
-với bộ lọc $3 \times 3$ và \textit{stride} bằng 1.
-
 
 \begin{figure}[H]
     \centering
@@ -420,7 +400,7 @@ những đặc trưng cục bộ như cạnh, kết cấu và mức xám,
 trong khi các tầng sâu học những đặc trưng phức tạp hơn
 về hình dạng và cấu trúc của đối tượng.
 
-Đối với ảnh X-quang nha khoa, đặc trưng ở tầng nông
+Đối với ảnh X-quang toàn cảnh, đặc trưng ở tầng nông
 giúp bảo toàn các dấu hiệu bệnh lý nhỏ, trong khi
 đặc trưng ở tầng sâu cung cấp thông tin về hình dạng
 răng và cấu trúc cung hàm.
@@ -489,15 +469,10 @@ như minh họa ở Hình~\ref{fig:resnet_bottleneck}.
     \label{fig:resnet_bottleneck}
 \end{figure}
 
-Ba tầng tích chập trên nhánh chính lần lượt thực hiện:
-
-\begin{itemize}
-    \item Tích chập $1 \times 1$: giảm số kênh đặc trưng.
-    \item Tích chập $3 \times 3$: trích xuất đặc trưng
-    không gian.
-    \item Tích chập $1 \times 1$: mở rộng số kênh
-    về kích thước đầu ra của khối.
-\end{itemize}
+Trên nhánh chính, tích chập $1 \times 1$ đầu tiên giảm số
+kênh đặc trưng, tích chập $3 \times 3$ trích xuất đặc trưng
+không gian, và tích chập $1 \times 1$ cuối cùng mở rộng số
+kênh về kích thước đầu ra của khối.
 
 Đầu ra của khối được xác định bởi
 
@@ -532,8 +507,6 @@ một tầng \textit{Max Pooling} và bốn giai đoạn chứa lần lượt
     \label{fig:resnet50}
 \end{figure}
 
-Khi sử dụng ResNet-50 làm mạng trích xuất đặc trưng (\textit{backbone}), 
-phần phân loại ảnh ở cuối mạng được loại bỏ. 
 Qua mỗi giai đoạn, độ phân giải không gian giảm dần
 trong khi số kênh và vùng tiếp nhận tăng lên.
 Các đặc trưng tầng nông giữ được nhiều chi tiết
@@ -698,6 +671,14 @@ Hàm mất mát tổng được biểu diễn bởi
     \label{eq:faster-rcnn-loss}
 \end{equation}
 
+trong đó $\mathcal{L}_{\mathrm{RPN}}^{\mathrm{cls}}$ là hàm mất mát
+phân loại đối tượng/nền của các hộp tham chiếu,
+$\mathcal{L}_{\mathrm{RoI}}^{\mathrm{cls}}$ là hàm mất mát phân
+loại lớp của các vùng đề xuất, và hai thành phần
+$\mathcal{L}^{\mathrm{reg}}$ là hàm mất mát hồi quy các độ lệch
+$(t_x,t_y,t_w,t_h)$ ở Phương trình~\eqref{eq:bbox-regression}
+của mỗi giai đoạn.
+
 
 \paragraph{Loại bỏ các hộp giới hạn trùng lặp.}
 
@@ -756,26 +737,15 @@ mạng đề xuất vùng hay thuật toán NMS.
     \label{fig:detr}
 \end{figure}
 
-Kiến trúc DETR gồm bốn thành phần chính:
-
-\begin{itemize}
-    \item \textbf{Mạng trích xuất đặc trưng:}
-    chuyển đổi ảnh thành bản đồ đặc trưng, sau đó
-    chuyển thành chuỗi \textit{vector} và bổ sung thông tin vị trí.
-
-    \item \textbf{Bộ mã hóa (\textit{Encoder}):}
-    khai thác mối quan hệ giữa các vùng ảnh thông qua
-    cơ chế tự chú ý (\textit{self-attention}).
-
-    \item \textbf{Bộ giải mã (\textit{Decoder}):}
-    sử dụng các truy vấn đối tượng (\textit{object query})
-    để tìm kiếm và khai thác đặc trưng tương ứng
-    với các đối tượng trên ảnh.
-
-    \item \textbf{Đầu dự đoán:}
-    dự đoán lớp đối tượng và tọa độ hộp giới hạn
-    từ đặc trưng đầu ra của mỗi truy vấn.
-\end{itemize}
+Kiến trúc DETR gồm bốn thành phần chính. Mạng trích xuất
+đặc trưng chuyển ảnh thành bản đồ đặc trưng, sau đó thành
+chuỗi \textit{vector} có bổ sung thông tin vị trí. Bộ mã hóa
+(\textit{Encoder}) khai thác mối quan hệ giữa các vùng ảnh thông
+qua cơ chế tự chú ý (\textit{self-attention}). Bộ giải mã
+(\textit{Decoder}) dùng các truy vấn đối tượng (\textit{object
+query}) để tìm và khai thác đặc trưng của các đối tượng
+trên ảnh. Cuối cùng, đầu dự đoán xác định lớp đối tượng và
+tọa độ hộp giới hạn từ đặc trưng đầu ra của mỗi truy vấn.
 
 \paragraph{Cơ chế chú ý.}
 
@@ -784,22 +754,22 @@ Transformer sử dụng cơ chế chú ý
 dựa trên mức độ liên quan giữa các phần tử:
 
 \begin{equation}
-    \operatorname{Attention}(Q,K,V)
+    \operatorname{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V})
     =
     \operatorname{softmax}
-    \left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
+    \left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V},
 \end{equation}
 
-trong đó $Q$, $K$, $V$ lần lượt là các ma trận
+trong đó $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$ lần lượt là các ma trận
 truy vấn, khóa và giá trị, còn $d_k$ là số chiều
 của \textit{vector} khóa. Cơ chế này cho phép mô hình
 khai thác thông tin ngữ cảnh trên toàn bộ ảnh.
 
 \paragraph{Dự đoán tập hợp và ghép cặp Hungarian.}
 
-DETR \cite{carion2020detr} sử dụng $N$ truy vấn để tạo ra $N$ dự đoán.
+DETR \cite{carion2020detr} sử dụng $N_q$ truy vấn để tạo ra $N_q$ dự đoán.
 Trong quá trình huấn luyện, thuật toán Hungarian thực hiện ghép cặp một-một
-giữa $M$ đối tượng thật và các dự đoán ($M \leq N$)
+giữa $M$ đối tượng thật và các dự đoán ($M \leq N_q$)
 sao cho tổng chi phí ghép là nhỏ nhất:
 
 \begin{equation}
@@ -863,20 +833,14 @@ hiệu quả hơn các bản đồ đặc trưng đa tỉ lệ.
 
 \paragraph{Các cải tiến chính của DINO.}
 
-\begin{itemize}
-    \item \textbf{Lựa chọn truy vấn hỗn hợp:} khởi tạo hộp tham chiếu
-    từ các dự đoán có điểm cao của bộ mã hóa,
-    trong khi nội dung truy vấn vẫn được học.
-
-    \item \textbf{Khử nhiễu có đối chứng:} tạo các truy vấn dương
-    và âm từ hộp giới hạn thật để mô hình học cách
-    khôi phục đối tượng và loại bỏ dự đoán sai.
-
-    \item \textbf{Cơ chế nhìn trước hai bước:}
-    sử dụng \textit{gradient} từ tầng giải mã tiếp theo để
-    cải thiện quá trình tinh chỉnh hộp giới hạn
-    của tầng trước.
-\end{itemize}
+DINO có ba cải tiến chính so với DETR. Thứ nhất, lựa chọn
+truy vấn hỗn hợp khởi tạo hộp tham chiếu từ các dự đoán có
+điểm cao của bộ mã hóa, trong khi nội dung truy vấn vẫn
+được học. Thứ hai, khử nhiễu có đối chứng tạo các truy vấn
+dương và âm từ hộp giới hạn thật để mô hình học cách khôi
+phục đối tượng và loại bỏ dự đoán sai. Thứ ba, cơ chế nhìn
+trước hai bước dùng \textit{gradient} từ tầng giải mã tiếp theo
+để cải thiện việc tinh chỉnh hộp giới hạn ở tầng trước.
 
 \paragraph{Hàm mất mát.}
 
@@ -1033,8 +997,7 @@ bộ dữ liệu DENTEX có hai hạn chế chính là số lượng
 ảnh được gán nhãn còn ít và sự mất cân bằng giữa
 các lớp bệnh. Để giải quyết những hạn chế này,
 nhóm sử dụng các phương pháp tăng cường dữ liệu
-(\textit{data augmentation}) \cite{shorten2019survey}
-kết hợp với kỹ thuật lấy mẫu lại.
+(\textit{data augmentation}) \cite{shorten2019survey}.
 
 Khác với ảnh tự nhiên, ảnh X-quang toàn cảnh có
 cấu trúc giải phẫu đặc trưng và số hiệu răng phụ
@@ -1218,9 +1181,9 @@ Quá trình thực hiện gồm bốn bước chính:
         với vùng lân cận; ứng viên có $S > 2{,}5$ bị loại.
         \item \textit{Điểm độ hiếm:} độ hiếm của bệnh $c$ là
         \begin{equation}
-            R_c = \frac{N}{4N_c},
+            R_c = \frac{N_{\text{nhãn}}}{4N_c},
         \end{equation}
-        trong đó $N$ là tổng số nhãn bệnh và $N_c$ là số
+        trong đó $N_{\text{nhãn}}$ là tổng số nhãn bệnh và $N_c$ là số
         nhãn thuộc bệnh $c$ trong tập huấn luyện.
     \end{itemize}
     200 ứng viên có tổng $R_c$ của các răng được ghép cao
@@ -1262,17 +1225,9 @@ tác ở bước 3 được đánh giá ở Mục~\ref{sec:aug-danh-gia}.
 \label{sec:aug-mo-rong}
 
 Từ các phương pháp tăng cường trên, nhóm xây dựng
-một bộ dữ liệu huấn luyện mở rộng gồm ba thành phần:
-
-\begin{itemize}
-    \item \textbf{Dữ liệu gốc:} 704 ảnh gốc.
-
-    \item \textbf{Tăng cường hình học:} 400 ảnh
-    được tạo bằng các phép biến đổi hình học.
-
-    \item \textbf{Ghép răng:}
-    200 ảnh được tạo bằng phương pháp ghép răng.
-\end{itemize}
+một bộ dữ liệu huấn luyện mở rộng gồm 704 ảnh gốc, 400
+ảnh tạo bằng các phép biến đổi hình học và 200 ảnh tạo
+bằng phương pháp ghép răng.
 
 \begin{figure}[H]
     \centering

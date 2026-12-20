@@ -70,17 +70,19 @@ cấu hình Tăng cường ghép răng khảo sát hiệu quả của việc m�
 liệu bằng các ảnh tăng cường hình học và ảnh ghép răng.
 
 Cấu hình Tăng cường ghép răng (tái lập) được xây dựng để
-kiểm tra lựa chọn tham số và tính tái lập của phương pháp
-ghép răng. Nhóm sinh lại nhánh ghép răng theo quy trình ở
+kiểm tra lựa chọn tham số của phương pháp ghép răng và
+kết quả khi huấn luyện lại. Nhóm sinh lại nhánh ghép răng theo quy trình ở
 Mục~\ref{sec:aug-domain} với cấu hình đề xuất và 20 biến
 thể, mỗi biến thể bỏ hoặc thay đúng một thao tác. Kết quả
 khảo sát ở Mục~\ref{sec:aug-danh-gia} cho thấy không biến
 thể nào tốt hơn cấu hình đề xuất mà không làm xấu đi một
 tiêu chí khác, nên nhánh ghép răng được sinh lại với chính
 bộ tham số đề xuất. Với cùng tham số và cùng hạt ngẫu nhiên,
-nhánh sinh lại trùng với nhánh ghép răng ban đầu, vì vậy
-cấu hình này cho biết kết quả của phương pháp có được tái
-lập khi huấn luyện lại hay không.
+nhánh sinh lại trùng với nhánh ghép răng ban đầu. Mô hình
+được huấn luyện lại trên dữ liệu này với 80 \textit{epoch} thay
+vì 60, nên cấu hình này cho biết kết quả có giữ được khi
+huấn luyện lại hay không, nhưng không phải là một lần lặp
+lại hoàn toàn giống thiết lập ban đầu.
 
 \subsection{Thông số huấn luyện}
 
@@ -128,11 +130,8 @@ khởi tạo \textit{backbone} ResNet-50.
 
 Độ đo chính là AP theo chuẩn của bộ dữ liệu COCO (\textit{Common Objects in Context})
 \cite{lin2014coco}, phù hợp với cách đánh giá của DENTEX.
-Mức độ chồng lấn giữa hộp dự đoán $A$ và hộp thật $B$
-được xác định bởi
-\begin{equation}
-  \operatorname{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}.
-\end{equation}
+Mức độ chồng lấn giữa hộp dự đoán và hộp thật được đo
+bằng IoU theo Phương trình~\eqref{eq:nms-iou}.
 
 Tại mỗi ngưỡng IoU, các dự đoán được sắp xếp theo điểm
 tin cậy để tính AP dựa trên đường cong \textit{precision--recall}.
@@ -202,8 +201,8 @@ cấu hình Dữ liệu gốc lên 0,320 ở cấu hình Tăng cường hình h�
 hình Tăng cường ghép răng.
 
 Cấu hình Tăng cường ghép răng (tái lập) đạt AP 0,356, gần như bằng cấu
-hình Tăng cường ghép răng, cho thấy kết quả của phương pháp ghép răng
-tái lập được. AP của N tăng lên 0,295, trong khi AR giảm từ
+hình Tăng cường ghép răng, tức là phương pháp ghép răng cho kết quả
+tương đương khi huấn luyện lại với 80 \textit{epoch}. AP của N tăng lên 0,295, trong khi AR giảm từ
 0,689 xuống 0,637 và F1 tăng từ 0,53 lên 0,55. Điều này cho
 thấy mô hình đưa ra ít dự đoán thừa hơn ở ngưỡng điểm 0,5,
 đổi lại độ phủ khi xét nhiều dự đoán trên mỗi ảnh thấp hơn.
@@ -219,8 +218,8 @@ khả năng phát hiện và bao phủ răng bệnh tốt hơn theo
 các độ đo đang xét.
 
 \textbf{So sánh hai mô hình.}
-Faster R-CNN đạt AP cao hơn DINO-R50 trong cả ba cấu hình.
-Kết quả tốt nhất thuộc về Faster R-CNN với hai cấu hình
+Faster R-CNN đạt AP cao hơn DINO-R50 trong cả ba cấu hình
+tương ứng. Kết quả tốt nhất thuộc về Faster R-CNN với hai cấu hình
 Tăng cường ghép răng và Tăng cường ghép răng (tái lập), đạt AP lần lượt 0,355
 và 0,356.
 Trong cấu hình tương ứng, DINO-R50 đạt AP 0,289,
@@ -335,12 +334,12 @@ hoặc Mann--Whitney, sau hiệu chỉnh Holm, cho $p < 0{,}05$.
 \end{figure}
 
 Theo Bảng~\ref{tab:aug-khao-sat} và
-Hình~\ref{fig:aug-so-sanh}, mỗi thao tác đều có vai trò
-rõ ràng. Không hiệu chỉnh độ sáng làm chênh lệch ở mép
+Hình~\ref{fig:aug-so-sanh}, phần lớn thao tác ảnh hưởng đến
+ít nhất một chỉ số. Không hiệu chỉnh độ sáng làm chênh lệch ở mép
 tăng gần gấp đôi và răng ghép sáng hẳn so với nền; hiệu
 chỉnh theo histogram làm thay đổi lõi răng. Dán trực tiếp
 làm độ lệch đường ghép tăng khoảng 25 lần, tạo viền tối
-quanh răng. Hòa trộn Poisson cho đường ghép mịn nhất nhưng
+quanh răng. Hòa trộn Poisson có chênh lệch sáng ở mép thấp nhất nhưng
 làm lõi răng thay đổi trung bình khoảng 16 mức xám, tức
 dấu hiệu bệnh bị sửa trong khi nhãn vẫn giữ nguyên; đây là
 lý do chính để chọn cách hòa trộn giữ nguyên lõi. Không xóa
@@ -396,8 +395,8 @@ luyện và AP trên tập kiểm định của các kịch bản Faster R-CNN
 \end{figure}
 
 Ở cấu hình Dữ liệu gốc, \textit{loss} huấn luyện giảm nhanh xuống khoảng
-0,06, nhưng AP trên tập kiểm định đạt đỉnh 0,238 từ
-\textit{epoch} 20 và không tiếp tục cải thiện đáng kể. Sự khác
+0,06, nhưng AP trên tập kiểm định đạt đỉnh 0,247 ở
+\textit{epoch} 24 và không tiếp tục cải thiện đáng kể. Sự khác
 biệt giữa diễn biến \textit{loss} huấn luyện và AP kiểm định
 là dấu hiệu cho thấy mô hình có thể đã bị quá khớp.
 
@@ -410,7 +409,7 @@ tổng quát hóa tốt hơn.
 Đối với cấu hình Tăng cường ghép răng, AP kiểm định gần như ổn định
 từ khoảng \textit{epoch} 40, và \textit{checkpoint} tốt nhất nằm ở
 \textit{epoch} 45 với AP kiểm định 0,314. Ở cấu hình Tăng cường ghép răng (tái
-lập), chưa thể hiện trong Hình~\ref{fig:duong-cong}, \textit{loss}
+lập), \textit{loss}
 huấn luyện tiếp tục giảm từ 0,37 ở \textit{epoch} 45 xuống 0,25 ở
 \textit{epoch} 80, trong khi AP kiểm định chỉ tăng chậm và đạt cao
 nhất 0,325 tại \textit{epoch} 70. AP kiểm thử tương ứng là 0,356,
@@ -556,12 +555,15 @@ nhãn \textit{Periapical Lesion} và nâng tỉ lệ của bệnh này trên
 toàn tập từ 4,5\% lên 7,9\%. Kết quả trên tập kiểm thử
 thay đổi theo đúng hướng này: AP của \textit{Periapical Lesion} và
 \textit{Deep Caries} tăng mạnh nhất (Bảng~\ref{tab:ap-benh}), còn
-\textit{Impacted} gần như không đổi. Nếu mức tăng chỉ đến từ việc
-có thêm ảnh tăng cường hình học, các bệnh sẽ được cải
-thiện tương đối đồng đều. Việc cải thiện tập trung vào hai
-bệnh hiếm ở cả hai cấu hình Tăng cường ghép răng và Tăng cường ghép răng (tái lập)
-cho thấy phần đóng góp
-của ảnh ghép răng.
+\textit{Impacted} gần như không đổi. Cụ thể, khi chuyển từ cấu hình Tăng cường hình học
+sang Tăng cường ghép răng, AP của \textit{Periapical Lesion} và
+\textit{Deep Caries} tăng lần lượt 0,101 và 0,065, trong khi
+\textit{Caries} tăng 0,023 và \textit{Impacted} giảm 0,010. Xu hướng
+này phù hợp với việc bổ sung mẫu cho hai bệnh trên. Tuy
+nhiên, riêng tăng cường hình học cũng đã cải thiện các bệnh
+không đồng đều (\textit{Deep Caries} tăng 0,102 nhưng \textit{Impacted}
+chỉ tăng 0,041), nên kết quả chưa đủ để tách riêng đóng góp
+của ghép răng.
 
 \textbf{Xu hướng nhất quán giữa hai kiến trúc.}
 Khi chuyển từ cấu hình Tăng cường hình học sang cấu hình Tăng cường ghép răng,
@@ -573,7 +575,7 @@ cơ chế phát hiện khác nhau nhưng cùng hưởng lợi theo một
 xu hướng, nên cải thiện không phải là đặc thù của một
 kiến trúc.
 
-\textbf{Kết quả tái lập được.}
+\textbf{Kết quả tương đương khi huấn luyện lại.}
 Ở cấu hình Tăng cường ghép răng (tái lập), Faster R-CNN đạt AP 0,356,
 tương đương AP 0,355 của cấu hình Tăng cường ghép răng. AP của \textit{Periapical Lesion} (0,226)
 và \textit{Deep Caries} (0,257) tuy dao động giữa hai cấu hình nhưng vẫn cao hơn rõ rệt so với cấu hình Tăng cường hình học
@@ -581,19 +583,13 @@ và \textit{Deep Caries} (0,257) tuy dao động giữa hai cấu hình nhưng v
 75 hộp \textit{Periapical Lesion} trong tập kiểm thử, AP theo từng
 bệnh hiếm cần được diễn giải thận trọng.
 
-Bên cạnh các kết quả thực nghiệm, phương pháp được thiết
-kế để không làm sai nhãn của răng: răng nguồn chỉ được
-ghép vào vị trí cùng số hiệu FDI hoặc vị trí đối xứng,
-số hiệu của răng đích được giữ nguyên, và ảnh ghép có
-đường biên khác biệt rõ với vùng xung quanh bị loại bỏ.
-Khảo sát ở Mục~\ref{sec:aug-danh-gia} cũng cho thấy mỗi
-thao tác trong quy trình ghép đều có vai trò riêng. Từ các
-dấu hiệu trên, có thể xem ghép răng theo ràng buộc
-giải phẫu là một cách hợp lý để bổ sung mẫu bệnh hiếm cho
-bài toán. Để định lượng chính xác đóng góp riêng của
-phương pháp, cần thêm các thí nghiệm đối chứng, chẳng hạn
-thay ảnh ghép bằng chính ảnh gốc của chúng hoặc huấn luyện
-mô hình trên các biến thể của quy trình ghép răng.
+Ngoài ra, phương pháp được thiết kế để không làm sai nhãn:
+răng nguồn chỉ được ghép vào vị trí cùng số hiệu FDI hoặc
+đối xứng, số hiệu răng đích được giữ nguyên, và ảnh có
+đường ghép lộ rõ bị loại. Từ các dấu hiệu trên, ghép răng
+theo ràng buộc giải phẫu là một cách hợp lý để bổ sung mẫu
+bệnh hiếm, dù cần thêm thí nghiệm đối chứng để định lượng
+đóng góp riêng của phương pháp.
 
 
 \subsection{Phân tích lỗi phát hiện và phân loại}
@@ -618,8 +614,9 @@ nhất, và tỉ lệ được chuẩn hóa theo từng bệnh thật.
 \textbf{Lỗi phân loại bệnh.}
 Trên các răng đã được phát hiện, \textit{Impacted} và \textit{Caries}
 có tỉ lệ nhận đúng lần lượt là 96,3\% và 93,8\%.
-Ngược lại, \textit{Deep Caries} thường bị nhận thành \textit{Caries}
-(67 trên 163 răng, tương ứng 41,1\%), trong khi
+Ngược lại, \textit{Deep Caries} chỉ được nhận đúng ở 50,3\%
+trường hợp (82 trên 163 răng) và thường bị nhận thành
+\textit{Caries} (67 răng, tương ứng 41,1\%), trong khi
 chiều nhầm lẫn ngược lại chỉ chiếm 5,1\%.
 
 \textit{Periapical Lesion} được nhận đúng ở 53,7\% trường hợp;
@@ -689,12 +686,12 @@ kiểm thử, được lấy theo thứ tự mà không chọn lọc.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{du_doan}
-  \caption{Nhãn thật (trái) và dự đoán của Faster R-CNN với cấu hình Tăng cường ghép răng có điểm tin cậy từ 0,5 trở lên (phải) trên hai ảnh đầu tiên của tập test}
+  \caption{Nhãn thật (trái) và dự đoán của Faster R-CNN với cấu hình Tăng cường ghép răng có điểm tin cậy từ 0,5 trở lên (phải) trên hai ảnh đầu tiên của tập kiểm thử}
   \label{fig:du-doan}
 \end{figure}
 
 Ở ảnh thứ nhất, mô hình phát hiện đúng 3 trên 5 răng
-bệnh, gồm răng 38 mọc ngầm, răng 36 sâu răng sâu và
+bệnh, gồm răng 38 mọc ngầm, răng 36 thuộc lớp \textit{Deep Caries} và
 răng 26 sâu răng. Hai răng 45 và 48 bị bỏ sót, đồng
 thời xuất hiện ba dự đoán thừa ở các răng 18, 37 và 46.
 
@@ -770,10 +767,12 @@ Các cải thiện rõ rệt ở \textit{Periapical Lesion} và
 \textit{Deep Caries} phù hợp với mục tiêu ưu tiên các bệnh hiếm.
 
 \textbf{Sự khác biệt giữa hai mô hình.}
-Faster R-CNN đạt AP cao hơn DINO-R50 trong mọi thiết lập,
-có thể do ảnh đầu vào độ phân giải cao hơn giữ lại các dấu
-hiệu bệnh nhỏ, trong khi DINO-R50 bị ảnh hưởng bởi lượng
-dữ liệu gán nhãn ít và \textit{backbone} chỉ khởi tạo từ ImageNet.
+Faster R-CNN đạt AP cao hơn DINO-R50 trong cả ba cấu hình
+tương ứng. Nguyên nhân chưa được kiểm chứng; một khả năng
+là DINO-R50 cần nhiều dữ liệu hơn, hoặc cấu hình tối ưu dùng
+chung chưa phù hợp với mô hình này. Cả hai mô hình đều được
+huấn luyện bằng SGD, trong khi cấu hình gốc của DINO thường
+dùng AdamW.
 
 
 \textbf{Hạn chế và hướng cải thiện.}
@@ -793,6 +792,7 @@ lập luận qua phân bố nhãn và kết quả theo từng bệnh
 ghép răng là cơ sở cho thí nghiệm đối chứng tiếp theo.
 
 Tóm lại, Faster R-CNN với cấu hình Tăng cường ghép răng
-đạt kết quả tốt nhất (AP 0,355) và được tái lập (AP 0,356);
+đạt kết quả tốt nhất (AP 0,355) và cho kết quả tương đương
+khi huấn luyện lại với 80 \textit{epoch} (AP 0,356);
 xu hướng cải thiện ở cả hai mô hình cho thấy ghép răng là
 một hướng tăng cường dữ liệu có triển vọng. 
