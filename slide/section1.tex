@@ -155,7 +155,7 @@
           \item Ba mức nhãn: Q (693), Q+N (634), Q+N+D (705 ảnh).
           \item Dùng mức 3, chỉ răng bệnh có nhãn; split chính thức
                 \textbf{705} / \textbf{50} / \textbf{250}
-                (train / val / test).
+                (huấn luyện / kiểm định / kiểm thử).
         \end{itemize}
       \end{block}
     \end{column}
@@ -330,7 +330,7 @@
       \begin{block}{Phân bố nhãn bệnh}
         \centering
         \includegraphics[width=\linewidth]{phan_bo_nhan}
-        {\small Train: Caries 62,0\%, Periapical Lesion 4,5\%}
+        {\small Tập huấn luyện: Caries 62,0\%, Periapical Lesion 4,5\%}
       \end{block}
     \end{column}
     \begin{column}{0.46\textwidth}
@@ -343,16 +343,16 @@
           \toprule
           Tập & Ảnh & Box & Imp. & Car. & PL & DC \\
           \midrule
-          Train & 705 & 3.528 & 604 & 2.188 & 158 & 578 \\
-          Val & 50 & 182 & 40 & 101 & 9 & 32 \\
-          Test & 250 & 1.230 & 221 & 746 & 75 & 188 \\
+          Huấn luyện & 705 & 3.528 & 604 & 2.188 & 158 & 578 \\
+          Kiểm định & 50 & 182 & 40 & 101 & 9 & 32 \\
+          Kiểm thử & 250 & 1.230 & 221 & 746 & 75 & 188 \\
           \bottomrule
         \end{tabular}
       \end{block}
       \begin{block}{Lưu ý}
         \begin{itemize}\small
           \item Caries nhiều gấp gần 14 lần Periapical Lesion
-          \item Validation chỉ có 9 mẫu Periapical Lesion: AP lớp này dao động
+          \item Tập kiểm định chỉ có 9 mẫu Periapical Lesion: AP lớp này dao động
           \item Trung vị 4 răng bệnh mỗi ảnh, nhiều nhất 23; 27 ảnh không có răng bệnh
         \end{itemize}
       \end{block}
@@ -363,7 +363,7 @@
 \begin{frame}{Vị trí bệnh theo số răng}
   \centering
   \includegraphics[height=0.58\textheight]{vi_tri_benh}\\[0.1em]
-  {\footnotesize Số box theo răng FDI trên 705 ảnh train, hàm trên và hàm dưới}
+  {\footnotesize Số box theo răng FDI trên 705 ảnh huấn luyện, hàm trên và hàm dưới}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \begin{itemize}\small
