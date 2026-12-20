@@ -1,0 +1,15 @@
+# LaTeX build files. Keep the report PDF in version control.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.ilg
+*.lof
+*.log
+*.lot
+*.nlo
+*.nls
+*.out
+*.synctex.gz
+*.toc

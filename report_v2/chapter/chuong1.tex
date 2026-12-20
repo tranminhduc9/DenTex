@@ -1,0 +1,514 @@
+\chapter{Giới thiệu bài toán}
+\label{chap:bai-toan}
+
+
+\section{Ảnh X-quang nha khoa và bệnh lý răng}
+
+Trong nha khoa, ảnh X-quang được sử dụng để quan sát các cấu trúc bên trong răng, xương hàm và phát hiện những bất thường khó nhận biết khi khám trực tiếp. Thông qua ảnh X-quang, bác sĩ có thể xác định vị trí, hình dạng, tình trạng của từng răng cũng như các dấu hiệu liên quan đến bệnh lý.
+
+Để xây dựng mô hình phát hiện và chẩn đoán răng bệnh, trước hết cần hiểu được đặc điểm của ảnh X-quang, cấu tạo của răng, cách đánh số răng và biểu hiện của từng loại bệnh trên ảnh. Đây cũng là cơ sở để lựa chọn phương pháp xử lý ảnh, thiết kế mô hình và xây dựng các kỹ thuật tăng cường dữ liệu phù hợp với bài toán.
+
+\subsection{Ảnh y tế và nguyên lý hình thành ảnh X-quang}
+
+Ảnh y tế là hình ảnh biểu diễn các cấu trúc hoặc hoạt động bên trong cơ thể con người, được thu nhận bằng các thiết bị chuyên dụng nhằm hỗ trợ quá trình thăm khám, chẩn đoán và điều trị. Một số loại ảnh y tế phổ biến bao gồm ảnh X-quang (X-ray), ảnh chụp cắt lớp vi tính (Computed Tomography -- CT), ảnh cộng hưởng từ (Magnetic Resonance Imaging -- MRI) và ảnh siêu âm (Ultrasound).
+
+Khác với ảnh tự nhiên, trong đó thông tin thường được thể hiện thông qua màu sắc, hình dạng và kết cấu của các đối tượng, thông tin trên ảnh X-quang chủ yếu được biểu diễn thông qua sự khác biệt về mức xám giữa các vùng ảnh. Những thay đổi nhỏ về cường độ điểm ảnh có thể phản ánh sự thay đổi trong cấu trúc mô hoặc là dấu hiệu của một tổn thương. Vì vậy, việc bảo toàn các chi tiết này có ý nghĩa quan trọng đối với các bài toán phân tích ảnh X-quang bằng học sâu.
+
+\paragraph{Nguyên lý hình thành ảnh X-quang.}
+
+Ảnh X-quang được tạo ra dựa trên khả năng xuyên qua vật chất của tia X. Trong quá trình chụp, nguồn phát tia X chiếu một chùm tia qua vùng cơ thể cần khảo sát. Khi đi qua các cấu trúc khác nhau, cường độ của chùm tia bị suy giảm tùy thuộc vào thành phần, mật độ và độ dày của vật chất. Phần tia X còn lại được ghi nhận bởi bộ thu nhận ảnh (detector) và chuyển đổi thành hình ảnh.
+
+Sự khác biệt về khả năng làm suy giảm tia X giữa các cấu trúc tạo nên sự khác biệt về mức xám trên ảnh. Theo quy ước thông thường, những vùng cản tia X nhiều sẽ xuất hiện sáng hơn, trong khi những vùng cho phép nhiều tia X đi qua sẽ xuất hiện tối hơn. Nguyên lý này được minh họa ở Hình~\ref{fig:nguyen-ly}.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \node[blk, minimum height=2.6cm, minimum width=1.5cm]
+        (src) at (0,0) {Nguồn: tia X};
+
+    \node[draw=black!60, fill=gray!15,
+        minimum width=3.5cm, minimum height=0.6cm]
+        (m1) at (4,0.9) {Mô mềm, tủy răng};
+
+    \node[draw=black!60, fill=gray!40,
+        minimum width=3.5cm, minimum height=0.6cm]
+        (m2) at (4,0) {Xương, ngà răng};
+
+    \node[draw=black!60, fill=gray!75, text=white,
+        minimum width=3.5cm, minimum height=0.6cm]
+        (m3) at (4,-0.9) {Men răng, kim loại};
+
+    \draw[arr] (src.east |- m1) -- (m1.west);
+    \draw[arr] (src.east |- m2) -- (m2.west);
+    \draw[arr] (src.east |- m3) -- (m3.west);
+
+    \draw[arr, line width=1.6pt] (m1.east) -- (7.2,0.9);
+    \draw[arr] (m2.east) -- (7.2,0);
+    \draw[arr, thin, dashed] (m3.east) -- (7.2,-0.9);
+
+    \fill[black!90] (7.2,0.6) rectangle (7.6,1.2);
+    \fill[gray!55] (7.2,-0.3) rectangle (7.6,0.3);
+    \fill[gray!5] (7.2,-1.2) rectangle (7.6,-0.6);
+
+    \draw (7.2,-1.2) rectangle (7.6,1.2);
+
+    \node[anchor=west] at (7.8,0.9)
+        {Tối: thấu quang};
+    \node[anchor=west] at (7.8,0)
+        {Xám: trung gian};
+    \node[anchor=west] at (7.8,-0.9)
+        {Sáng: cản quang};
+
+    \node[below] at (7.4,-1.3) {Bộ thu nhận};
+  \end{tikzpicture}
+
+  \caption{Nguyên lý hình thành ảnh X-quang dựa trên
+  sự suy giảm cường độ tia X khi đi qua các vật chất
+  khác nhau}
+  \label{fig:nguyen-ly}
+\end{figure}
+
+Trong ảnh X-quang nha khoa, những cấu trúc có hàm lượng khoáng chất cao như men răng, ngà răng và xương thường xuất hiện sáng hơn so với các mô mềm. Các vật liệu phục hình bằng kim loại có khả năng cản tia X lớn nên thường xuất hiện rất sáng trên ảnh. Ngược lại, tủy răng, ống tủy và những vùng bị mất khoáng thường xuất hiện tối hơn.
+
+Dựa trên đặc điểm này, trong nha khoa thường sử dụng hai khái niệm:
+
+\begin{itemize}
+    \item \textbf{Cản quang (Radiopaque):} chỉ những vùng
+    làm suy giảm tia X mạnh và thường xuất hiện sáng
+    trên ảnh X-quang.
+
+    \item \textbf{Thấu quang (Radiolucent):} chỉ những vùng
+    cho phép nhiều tia X đi qua hơn và thường xuất hiện
+    tối trên ảnh X-quang.
+\end{itemize}
+
+Đây là cơ sở để nhận biết nhiều dấu hiệu bệnh lý trên ảnh X-quang. Chẳng hạn, khi men răng hoặc ngà răng bị mất khoáng do sâu răng, khả năng cản tia X của vùng tổn thương giảm xuống, khiến vùng này xuất hiện tối hơn so với cấu trúc răng xung quanh. Tương tự, sự tiêu xương quanh chóp chân răng cũng có thể tạo ra một vùng thấu quang bất thường.
+
+Tuy nhiên, không phải mọi vùng tối trên ảnh đều là dấu hiệu của bệnh lý. Các cấu trúc bình thường như buồng tủy, ống tủy và khoảng trống giữa các răng cũng có thể xuất hiện tối. Do đó, để phân biệt vùng bình thường với vùng tổn thương, mô hình cần khai thác đồng thời thông tin về cường độ điểm ảnh, hình dạng, kết cấu và vị trí của vùng nghi ngờ so với các cấu trúc xung quanh.
+
+\subsection{Đặc điểm của ảnh X-quang nha khoa}
+
+Loại ảnh được sử dụng trong báo cáo này là Panoramic X-ray, cho phép quan sát toàn bộ hàm trên, hàm dưới, xương hàm và các cấu trúc giải phẫu xung quanh trên cùng một ảnh hai chiều. Hình~\ref{fig:toan-canh} minh họa một ảnh X-quang nha khoa trong bộ dữ liệu DENTEX.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{toan_canh_goc}
+    \caption{Ảnh X-quang nha khoa trong bộ dữ liệu DENTEX}
+    \label{fig:toan-canh}
+\end{figure}
+
+Trên ảnh X-quang, các răng được sắp xếp thành hai hàng tương ứng với hàm trên và hàm dưới. Răng cửa nằm ở vùng giữa ảnh, tiếp theo là răng nanh, răng hàm nhỏ và răng hàm lớn về hai phía. Mặc dù hình dạng, kích thước và số lượng răng có thể khác nhau giữa các bệnh nhân, cấu trúc chung của cung hàm vẫn tương đối ổn định. Do đó, vị trí và mối quan hệ giữa các răng là những thông tin quan trọng để xác định số hiệu răng.
+
+Tuy nhiên, do các cấu trúc ba chiều được biểu diễn trên ảnh hai chiều, hình ảnh của các răng và mô xung quanh có thể bị chồng lấn hoặc biến dạng, khiến việc xác định ranh giới giữa các răng gặp khó khăn. Bên cạnh đó, mỗi răng chỉ chiếm một phần nhỏ diện tích ảnh, trong khi các dấu hiệu bệnh lý thường xuất hiện ở những vùng nhỏ hơn bên trong hoặc xung quanh răng. Những chi tiết này có thể bị mất khi giảm kích thước ảnh hoặc trong quá trình trích xuất đặc trưng.
+
+Từ những đặc điểm trên, bài toán phát hiện và chẩn đoán răng bệnh cần khai thác đồng thời hai nhóm thông tin:
+
+\begin{itemize}
+    \item \textbf{Thông tin cục bộ:} hình dạng, kết cấu, mức xám và các dấu hiệu bất thường bên trong hoặc xung quanh từng răng, phục vụ việc phát hiện và phân loại bệnh lý.
+
+    \item \textbf{Thông tin toàn cục:} cấu trúc cung hàm, vị trí tương đối và mối quan hệ giữa các răng, phục vụ việc xác định số hiệu răng.
+\end{itemize}
+
+Việc khai thác đồng thời hai nhóm thông tin này là cơ sở để mô hình phát hiện răng bệnh, xác định số hiệu răng và phân loại bệnh lý.
+
+\subsection{Cấu tạo và phân loại răng}
+
+Về mặt giải phẫu, một chiếc răng gồm hai phần chính là thân răng và chân răng. Thân răng là phần thường nhô lên trên lợi, còn chân răng nằm trong xương ổ răng. Phần cuối của chân răng được gọi là chóp chân răng.
+
+Ba thành phần chính cần quan tâm khi quan sát ảnh X-quang nha khoa là:
+
+\begin{itemize}
+    \item \textbf{Men răng:} là lớp ngoài cùng bao phủ thân răng, có hàm lượng khoáng chất cao nên thường xuất hiện sáng trên ảnh X-quang.
+
+    \item \textbf{Ngà răng:} nằm bên dưới lớp men và chiếm phần lớn cấu trúc của răng, có mức độ cản quang thấp hơn men răng.
+
+    \item \textbf{Tủy răng:} nằm bên trong răng, chứa các mạch máu và dây thần kinh. Trên ảnh X-quang, vùng tủy thường xuất hiện tối hơn men và ngà răng.
+\end{itemize}
+
+Ngoài ra, vùng xương bao quanh chân răng cũng cần được quan sát để phát hiện các tổn thương quanh chóp.
+
+Bộ răng vĩnh viễn đầy đủ gồm 32 răng, được chia thành bốn nhóm dựa trên hình dạng và vị trí, như trình bày trong Bảng~\ref{tab:tooth-types}.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Các nhóm răng trong hàm}
+    \label{tab:tooth-types}
+    \small
+    \begin{tabular}{p{3.3cm}p{1.6cm}p{6.9cm}}
+        \toprule
+        Nhóm răng & Số lượng & Đặc điểm hình dạng \\
+        \midrule
+        Răng cửa & 8
+        & Thân răng dẹt, thường có một chân răng. \\
+
+        Răng nanh & 4
+        & Thân răng nhọn, chân răng tương đối dài. \\
+
+        Răng hàm nhỏ & 8
+        & Mặt nhai tương đối rộng. \\
+
+        Răng hàm lớn & 12
+        & Thân răng lớn, thường có nhiều chân răng. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Các nhóm răng có hình dạng và kích thước khác nhau nhưng được sắp xếp theo một thứ tự nhất định trên cung hàm. Bên cạnh đó, những răng ở vị trí tương ứng bên trái và bên phải của cùng một hàm thường có cấu tạo tương đối giống nhau. Đây là những đặc điểm quan trọng đối với bài toán phát hiện, đánh số răng và tăng cường dữ liệu ảnh X-quang nha khoa.
+
+\subsection{Hệ thống đánh số răng FDI}
+\label{sec:fdi}
+
+Hệ thống FDI là quy ước đánh số răng của Liên đoàn Nha khoa Thế giới (Fédération Dentaire Internationale). Đối với răng vĩnh viễn, mỗi răng được xác định bằng hai chữ số:
+
+\begin{itemize}
+    \item \textbf{Chữ số thứ nhất (Quadrant - Q):} xác định phần hàm chứa răng, gồm 1 - hàm trên bên phải, 2 - hàm trên bên trái, 3 - hàm dưới bên trái và 4 - hàm dưới bên phải.
+
+    \item \textbf{Chữ số thứ hai (Enumeration - N):} xác định thứ tự răng trong mỗi phần tư hàm, từ 1 đến 8, bắt đầu từ răng cửa giữa đến răng khôn.
+\end{itemize}
+
+Ví dụ, răng 36 là răng hàm lớn thứ nhất ở hàm dưới bên trái của bệnh nhân. Cách đánh số răng theo hệ thống FDI được minh họa trong Hình~\ref{fig:fdi}.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[
+        x=0.82cm,
+        y=0.82cm,
+        every node/.style={font=\footnotesize}
+    ]
+
+        \foreach \i [count=\k from 0] in
+            {18,17,16,15,14,13,12,11} {
+            \draw[fill=blue!8] (\k,1) rectangle ++(1,0.8);
+            \node at (\k+0.5,1.4) {\i};
+        }
+
+        \foreach \i [count=\k from 8] in
+            {21,22,23,24,25,26,27,28} {
+            \draw[fill=orange!12] (\k,1) rectangle ++(1,0.8);
+            \node at (\k+0.5,1.4) {\i};
+        }
+
+        \foreach \i [count=\k from 0] in
+            {48,47,46,45,44,43,42,41} {
+            \draw[fill=red!8] (\k,0) rectangle ++(1,0.8);
+            \node at (\k+0.5,0.4) {\i};
+        }
+
+        \foreach \i [count=\k from 8] in
+            {31,32,33,34,35,36,37,38} {
+            \draw[fill=green!10] (\k,0) rectangle ++(1,0.8);
+            \node at (\k+0.5,0.4) {\i};
+        }
+
+        \draw[very thick] (8,-0.3) -- (8,2.1);
+        \draw[very thick] (-0.3,0.9) -- (16.3,0.9);
+
+        \node[above] at (4,1.9) {Q1: hàm trên bên phải};
+        \node[above] at (12,1.9) {Q2: hàm trên bên trái};
+        \node[below] at (4,-0.2) {Q4: hàm dưới bên phải};
+        \node[below] at (12,-0.2) {Q3: hàm dưới bên trái};
+
+    \end{tikzpicture}
+    \caption{Hệ thống đánh số răng FDI}
+    \label{fig:fdi}
+\end{figure}
+
+Theo quy ước hiển thị ảnh X-quang nha khoa, bên phải của bệnh nhân nằm ở phía trái ảnh và ngược lại. Hình~\ref{fig:fdi-xquang} minh họa số hiệu của từng răng trên ảnh X-quang.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fdi_xquang}
+    \caption{Số hiệu FDI của các răng trên ảnh X-quang nha khoa}
+    \label{fig:fdi-xquang}
+\end{figure}
+
+Do các răng có hình dạng tương tự nhau nhưng mang số hiệu khác nhau tùy theo vị trí trên cung hàm, mô hình cần khai thác cả đặc điểm của từng răng và thông tin về vị trí của răng trên ảnh. Đây cũng là cơ sở để tách nhiệm vụ đánh số răng thành hai nhiệm vụ dự đoán Q và N trong phương pháp đề xuất.
+
+\subsection{Các bệnh lý răng trong bài toán}
+
+Bài báo cáo xét bốn nhóm bệnh lý răng với những đặc điểm khác nhau về hình dạng, vị trí và mức xám trên ảnh X-quang:
+
+\begin{itemize}
+    \item \textbf{Răng mọc ngầm (Impacted):} là tình trạng răng không thể mọc vào vị trí bình thường trên cung hàm. Trên ảnh X-quang, răng mọc ngầm có thể nằm nghiêng, nằm ngang hoặc nằm bên trong xương hàm. Dấu hiệu nhận biết chủ yếu dựa vào vị trí, hướng mọc và mối quan hệ với các răng lân cận.
+
+    \item \textbf{Sâu răng (Caries):} xảy ra khi các mô cứng của răng bị mất khoáng và phá hủy. Trên ảnh X-quang, tổn thương thường xuất hiện dưới dạng vùng thấu quang ở men hoặc ngà răng. Các tổn thương nhỏ có độ tương phản thấp nên khó nhận biết và dễ nhầm lẫn với những cấu trúc bình thường.
+
+    \item \textbf{Sâu răng mức độ sâu (Deep Caries):} là tình trạng sâu răng đã lan sâu vào ngà răng và tiến gần đến buồng tủy. Do có biểu hiện tương tự Caries trên ảnh X-quang, việc phân biệt hai loại bệnh cần dựa vào vị trí và độ sâu của tổn thương so với buồng tủy.
+
+    \item \textbf{Tổn thương quanh chóp chân răng (Periapical Lesion):} thường liên quan đến tình trạng viêm và tiêu xương quanh chóp chân răng. Trên ảnh X-quang, tổn thương có thể xuất hiện dưới dạng vùng thấu quang quanh chóp. Việc nhận biết bệnh gặp khó khăn do sự chồng lấn của các cấu trúc giải phẫu xung quanh.
+\end{itemize}
+
+Hình~\ref{fig:benh-can-canh} minh họa biểu hiện của bốn nhóm bệnh trên ảnh X-quang nha khoa trong bộ dữ liệu DENTEX.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{benh_can_canh}
+    \caption{Hình ảnh minh họa bốn nhóm bệnh trong bộ dữ liệu DENTEX}
+    \label{fig:benh-can-canh}
+\end{figure}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Đặc điểm của các nhóm bệnh trong bộ dữ liệu DENTEX}
+    \label{tab:benh}
+    \small
+    \begin{tabular}{p{3cm}p{3.5cm}p{5.5cm}}
+        \toprule
+        Loại bệnh & Vị trí cần quan sát & Dấu hiệu nhận biết \\
+        \midrule
+
+        Impacted
+        & Răng và xương hàm
+        & Vị trí hoặc hướng mọc bất thường. \\
+
+        Caries
+        & Men và ngà răng
+        & Vùng thấu quang do mất khoáng. \\
+
+        Deep Caries
+        & Ngà răng và vùng gần tủy
+        & Tổn thương lan sâu về phía buồng tủy. \\
+
+        Periapical Lesion
+        & Vùng quanh chóp chân răng
+        & Vùng thấu quang bất thường quanh chóp. \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Có thể thấy Impacted chủ yếu được nhận biết dựa trên đặc điểm hình học và vị trí của răng, trong khi Caries, Deep Caries và Periapical Lesion thường biểu hiện thông qua những thay đổi về mức xám và kết cấu tại các vùng nhỏ. Vì vậy, mô hình cần khai thác đồng thời thông tin về hình dạng, vị trí và các chi tiết bên trong hoặc xung quanh răng để phát hiện và phân loại bệnh.
+
+\section{Phát biểu bài toán}
+
+Bài toán được nghiên cứu trong báo cáo là phát hiện và chẩn đoán răng bệnh trên ảnh X-quang nha khoa. Mục tiêu của bài toán không chỉ là xác định vị trí của các răng có dấu hiệu bệnh lý mà còn xác định số hiệu và loại bệnh tương ứng của từng răng.
+
+Cụ thể, bài toán được mô tả như sau:
+
+\begin{itemize}
+    \item \textbf{Đầu vào:} một ảnh X-quang nha khoa chứa toàn bộ cung hàm trên và cung hàm dưới.
+
+    \item \textbf{Đầu ra:} một tập các dự đoán về răng bệnh, trong đó mỗi dự đoán bao gồm:
+    \begin{itemize}
+        \item Hộp giới hạn (Bounding Box): xác định vị trí của răng bệnh trên ảnh.
+        \item Quadrant (Q): xác định phần tư hàm chứa răng, gồm 4 lớp.
+        \item Enumeration (N): xác định số thứ tự của răng trong phần tư hàm, gồm 8 lớp.
+        \item Diagnosis (D): xác định loại bệnh của răng, gồm 4 lớp: Impacted, Caries, Deep Caries và Periapical Lesion.
+    \end{itemize}
+\end{itemize}
+
+Khác với bài toán phát hiện đối tượng thông thường, mỗi đối tượng trong bài toán này cần được gán đồng thời ba nhãn Q, N và D. Trong đó, hai nhãn Q và N được kết hợp để xác định số hiệu răng theo hệ thống FDI, còn nhãn D xác định loại bệnh của răng.
+
+Đối tượng cần phát hiện là toàn bộ răng bệnh, không phải riêng vùng tổn thương. Những răng khỏe mạnh và các bệnh lý không thuộc bốn lớp bệnh lý được nêu trên không nằm trong phạm vi phát hiện của bài toán.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{bai_toan}
+    \caption{Minh họa đầu ra của bài toán phát hiện và chẩn đoán răng bệnh}
+    \label{fig:bai-toan}
+\end{figure}
+
+Trong Hình~\ref{fig:bai-toan}, mỗi răng bệnh được biểu diễn bằng một hộp giới hạn kèm theo số hiệu FDI, trong đó màu sắc của hộp tương ứng với loại bệnh. Chẳng hạn, răng 46 được xác định thuộc phần tư hàm số 4, có số thứ tự là 6 và mắc bệnh Caries.
+
+Như vậy, với mỗi ảnh đầu vào, mô hình cần thực hiện đồng thời ba nhiệm vụ: phát hiện vị trí răng bệnh, xác định số hiệu răng và phân loại bệnh lý. Một dự đoán được xem là hoàn toàn chính xác khi hộp giới hạn khớp với răng được gán nhãn và cả ba nhãn Q, N, D đều được xác định đúng.
+
+\section{Bộ dữ liệu DENTEX}
+
+Bộ dữ liệu được sử dụng trong báo cáo là bộ dữ liệu của cuộc thi DENTEX (Dental Enumeration and Diagnosis on Panoramic X-rays) \cite{hamamci2023dentex}, được tổ chức tại hội nghị MICCAI 2023. Mục này lần lượt giới thiệu các mức nhãn của bộ dữ liệu, phần dữ liệu được nhóm sử dụng cùng cách chia tập, và các thống kê chính của dữ liệu. Những thống kê này là căn cứ cho nhiều lựa chọn trong phương pháp ở Chương~\ref{chap:phuong-phap}.
+
+\subsection{Giới thiệu bộ dữ liệu và các mức nhãn}
+
+Các ảnh X-quang toàn cảnh trong bộ dữ liệu DENTEX được thu thập từ ba bệnh viện với nhiều thiết bị chụp khác nhau, từ những bệnh nhân từ 12 tuổi trở lên. Do việc gán nhãn đầy đủ cho từng chiếc răng rất tốn công, ban tổ chức cuộc thi cung cấp dữ liệu huấn luyện theo ba mức nhãn với mức độ chi tiết tăng dần, như trình bày trong Bảng~\ref{tab:muc-nhan} và minh hoạ ở Hình~\ref{fig:muc-nhan}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Các mức nhãn của bộ dữ liệu DENTEX}
+  \label{tab:muc-nhan}
+  \begin{tabular}{llc}
+    \toprule
+    Mức nhãn & Thông tin được gán nhãn & Số ảnh huấn luyện \\
+    \midrule
+    Mức 1 & Phần tư hàm (Q) & 693 \\
+    Mức 2 & Phần tư hàm và số răng (Q, N) & 634 \\
+    Mức 3 & Phần tư hàm, số răng và bệnh (Q, N, D) & 705 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[height=0.78\textheight]{muc_nhan}
+  \caption{Ví dụ nhãn ở ba mức của bộ dữ liệu DENTEX. Ở (a) và (b), màu ứng với phần tư hàm; ở (c), màu ứng với bệnh: xanh dương là Impacted, cam là Caries, xanh lá là Periapical Lesion và đỏ là Deep Caries}
+  \label{fig:muc-nhan}
+\end{figure}
+
+Ở mức 1, nhãn chỉ cho biết vùng của từng phần tư hàm trên ảnh, và có thể thấy ở Hình~\ref{fig:muc-nhan}a rằng vùng của bốn phần tư chồng lên nhau ở giữa ảnh. Ở mức 2, mọi chiếc răng trên ảnh đều có hộp giới hạn kèm phần tư hàm và số răng, nhưng không có thông tin về bệnh. Chỉ có mức 3 mới có đầy đủ ba nhãn Q, N, D, và ở mức này chỉ những chiếc răng bệnh mới được gán nhãn, đúng với yêu cầu của bài toán. Chẳng hạn, ảnh ở Hình~\ref{fig:muc-nhan}c chỉ có một số ít răng bệnh được gán nhãn, dù trên ảnh có hơn hai mươi chiếc răng. Bên cạnh 705 ảnh huấn luyện, mức 3 còn có 50 ảnh validation và 250 ảnh test chính thức của cuộc thi.
+
+\subsection{Dữ liệu sử dụng và cách chia tập}
+\label{sec:chia-tap}
+
+Trong báo cáo này, nhóm sử dụng dữ liệu được gán nhãn ở mức 3 của DENTEX và giữ nguyên cách chia tập chính thức của cuộc thi, bao gồm 705 ảnh huấn luyện, 50 ảnh kiểm định và 250 ảnh kiểm thử. Cả ba tập đều có đầy đủ thông tin gán nhãn, bao gồm hộp giới hạn, đường viền và ba nhãn Q, N, D của từng răng bệnh. Riêng tập kiểm thử có tổng cộng 1.230 hộp giới hạn.
+
+Tập huấn luyện được sử dụng để học các tham số của mô hình, tập kiểm định được sử dụng để lựa chọn checkpoint và điều chỉnh các ngưỡng dự đoán, còn tập kiểm thử được dành riêng cho việc đánh giá kết quả sau khi hoàn tất quá trình huấn luyện.
+
+\subsection{Thống kê dữ liệu}
+
+Bảng~\ref{tab:thong-ke} và Hình~\ref{fig:phan-bo} trình bày số lượng ảnh và số hộp giới hạn theo từng loại bệnh trên ba tập dữ liệu.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Số ảnh và số hộp giới hạn theo bệnh của ba tập dữ liệu}
+    \label{tab:thong-ke}
+    \small
+    \begin{tabular}{lcccccc}
+        \toprule
+        Tập & Số ảnh & Số hộp & Impacted & Caries
+        & \makecell{Periapical\\Lesion}
+        & \makecell{Deep\\Caries} \\
+        \midrule
+        Train & 705 & 3.528 & 604 & 2.188 & 158 & 578 \\
+        Validation & 50 & 182 & 40 & 101 & 9 & 32 \\
+        Test & 250 & 1.230 & 221 & 746 & 75 & 188 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{phan_bo_nhan}
+    \caption{Phân bố số hộp giới hạn theo từng bệnh trên ba tập dữ liệu}
+    \label{fig:phan-bo}
+\end{figure}
+
+Có thể thấy sự mất cân bằng giữa các lớp bệnh xuất hiện ở cả ba tập dữ liệu. Trong tập huấn luyện, Caries là lớp có số lượng mẫu lớn nhất với 2.188 hộp giới hạn, chiếm 62,0\%, trong khi Periapical Lesion chỉ có 158 hộp, chiếm 4,5\%. Số lượng mẫu của Caries nhiều gấp gần 14 lần so với Periapical Lesion.
+
+Sự chênh lệch này khiến mô hình có nguy cơ học thiên về các lớp phổ biến và gặp khó khăn khi nhận biết các lớp có ít mẫu. Đây là cơ sở để nhóm áp dụng kỹ thuật lấy mẫu lại và tăng cường dữ liệu bằng phương pháp ghép răng, được trình bày tại Mục~\ref{sec:aug}. Ngoài ra, tập kiểm định chỉ có 9 mẫu Periapical Lesion, khiến kết quả đánh giá AP của lớp này dễ dao động giữa các epoch.
+
+Bên cạnh sự mất cân bằng về số lượng, các loại bệnh cũng có sự khác biệt về vị trí xuất hiện trên cung hàm. Hình~\ref{fig:vi-tri} thể hiện phân bố của từng loại bệnh theo số hiệu răng FDI trong tập huấn luyện.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{vi_tri_benh}
+    \caption{Phân bố các loại bệnh theo số hiệu răng FDI trên tập huấn luyện}
+    \label{fig:vi-tri}
+\end{figure}
+
+Trong tập huấn luyện, Impacted chỉ xuất hiện ở bốn răng khôn (18, 28, 38 và 48). Caries tập trung chủ yếu ở các răng hàm lớn, trong khi Periapical Lesion có số lượng mẫu nhiều nhất tại răng 36 và 46. Ngược lại, răng cửa và răng nanh có tương đối ít mẫu bệnh được gán nhãn.
+
+Kết quả này cho thấy sự phân bố của các lớp bệnh có mối liên hệ với vị trí giải phẫu của răng trong bộ dữ liệu. Đây là một đặc điểm cần được xem xét khi xây dựng phương pháp tăng cường dữ liệu, nhằm đảm bảo các mẫu được tạo ra phù hợp với cấu trúc của cung hàm.
+
+Hình~\ref{fig:kich-thuoc} trình bày phân bố số lượng răng bệnh trong mỗi ảnh và kích thước hộp giới hạn trên tập huấn luyện.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{kich_thuoc_box}
+    \caption{Phân bố số răng bệnh trong mỗi ảnh (trái) và kích thước hộp giới hạn theo bệnh (phải) trên tập huấn luyện}
+    \label{fig:kich-thuoc}
+\end{figure}
+
+Số lượng răng bệnh được gán nhãn trong mỗi ảnh có trung vị là 4 và lớn nhất là 23. Ngoài ra, có 27 ảnh không chứa răng bệnh được gán nhãn. Điều này cho thấy số lượng đối tượng cần phát hiện thay đổi đáng kể giữa các ảnh.
+
+Kích thước hộp giới hạn giữa bốn lớp bệnh tương đối giống nhau. Do đó, kích thước hộp giới hạn không phải là đặc trưng đủ để phân biệt các loại bệnh. Mô hình cần khai thác thêm thông tin về hình dạng, kết cấu, mức xám và các cấu trúc xung quanh răng để nhận biết bệnh lý.
+
+\section{Các nghiên cứu liên quan}
+
+Tại cuộc thi DENTEX thuộc hội nghị MICCAI 2023, nhiều phương pháp đã được đề xuất nhằm giải quyết đồng thời ba nhiệm vụ: phát hiện răng bệnh, xác định số hiệu răng và phân loại bệnh lý. Các nghiên cứu tập trung chủ yếu vào việc kết hợp nhiều mô hình, điều chỉnh kiến trúc phát hiện đối tượng và cải thiện dữ liệu huấn luyện.
+
+Bảng~\ref{tab:related} tổng hợp một số phương pháp tiêu biểu cùng kết quả được công bố trong các nghiên cứu liên quan.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Một số phương pháp phát hiện và chẩn đoán răng bệnh trên bộ dữ liệu DENTEX}
+    \label{tab:related}
+    \small
+    \begin{tabular}{p{3.5cm}p{9cm}c}
+        \toprule
+        Phương pháp & Ý tưởng chính & AP (\%) \\
+        \midrule
+
+        SegAndDet \cite{he2023segdet}
+        & Kết hợp phân đoạn răng và phát hiện bệnh; tổng hợp kết quả của DINO và YOLOv8 bằng WBF.
+        & 40,0 \\
+
+        YOLOrtho \cite{mei2023yolortho}
+        & Điều chỉnh YOLOv8 để khai thác thông tin vị trí và bổ sung các nhánh phân loại bệnh.
+        & 39,2 \\
+
+        HierarchicalDet \cite{hamamci2023hierarchicaldet}
+        & Sử dụng mô hình khuếch tán và khai thác cấu trúc phân cấp của các nhãn Q, N, D.
+        & 37,1 \\
+
+        DETDet \cite{choi2023detdet}
+        & Kết hợp các mô hình đánh số răng và phát hiện bệnh, sử dụng nhãn giả để bổ sung dữ liệu.
+        & 36,8 \\
+
+        Faster R-CNN \cite{hamamci2023dentex}
+        & Mô hình phát hiện đối tượng hai giai đoạn.
+        & 29,4 \\
+
+        DINO-R50 \cite{choi2023detdet}
+        & Mô hình phát hiện đối tượng dựa trên Transformer, sử dụng backbone ResNet-50.
+        & 28,2 \\
+
+        \bottomrule
+    \end{tabular}
+
+    \vspace{2mm}
+\end{table}
+
+Từ các nghiên cứu trên, có thể chia các phương pháp giải quyết bài toán thành ba hướng chính:
+
+\begin{itemize}
+    \item \textbf{Kết hợp nhiều mô hình:} SegAndDet và DETDet sử dụng nhiều mô hình để thực hiện các nhiệm vụ đánh số răng và phát hiện bệnh. Cách tiếp cận này giúp tận dụng ưu điểm của từng mô hình nhưng làm tăng độ phức tạp trong quá trình huấn luyện và suy luận.
+
+    \item \textbf{Điều chỉnh kiến trúc mô hình:} YOLOrtho bổ sung thông tin vị trí và các nhánh phân loại bệnh vào kiến trúc YOLOv8. HierarchicalDet khai thác cấu trúc phân cấp của ba nhãn Q, N, D để tận dụng dữ liệu được gán nhãn ở nhiều mức khác nhau.
+
+    \item \textbf{Cải thiện dữ liệu huấn luyện:} DETDet sử dụng kỹ thuật gán nhãn giả để bổ sung dữ liệu cho các lớp ít mẫu. Nghiên cứu của van Nistelrooij và cộng sự \cite{nistelrooij2024combining} sử dụng kỹ thuật ghép răng dựa trên vị trí giải phẫu tương ứng để tăng cường dữ liệu nha khoa.
+\end{itemize}
+
+Các nghiên cứu trên cho thấy hiệu quả của bài toán không chỉ phụ thuộc vào kiến trúc mô hình mà còn phụ thuộc vào cách khai thác đặc điểm của ảnh X-quang nha khoa và xử lý sự mất cân bằng giữa các lớp bệnh.
+
+Trong báo cáo này, nhóm sử dụng Faster R-CNN và DINO-R50 làm hai mô hình cơ sở để đánh giá hiệu quả của các kỹ thuật tăng cường dữ liệu. Thay vì tập trung cải tiến kiến trúc mô hình, hướng nghiên cứu chính của nhóm là khai thác những đặc điểm riêng của ảnh X-quang nha khoa để xây dựng các phương pháp tăng cường dữ liệu phù hợp, đặc biệt là kỹ thuật ghép răng dựa trên vị trí giải phẫu nhằm bổ sung mẫu cho các lớp bệnh có số lượng ít. Qua đó, nhóm đánh giá ảnh hưởng của các kỹ thuật tăng cường dữ liệu đến hiệu quả phát hiện và chẩn đoán răng bệnh trên hai kiến trúc khác nhau.
+Qua đó, nhóm đánh giá ảnh hưởng của các kỹ thuật tăng cường dữ liệu và xử lý mất cân bằng lớp đối với hiệu quả phát hiện và chẩn đoán răng bệnh trên từng kiến trúc.
+
+\section{Thách thức và hướng tiếp cận}
+
+\subsection*{Thách thức của bài toán}
+
+Từ những đặc điểm của ảnh X-quang nha khoa và bộ dữ liệu DENTEX đã phân tích, bài toán đặt ra bốn thách thức chính:
+
+\begin{itemize}
+    \item \textbf{Khó nhận biết các tổn thương nhỏ:} vùng chứa dấu hiệu bệnh lý thường có kích thước nhỏ và độ tương phản thấp. Như minh họa trong Hình~\ref{fig:rang44}, hộp giới hạn của răng 44 chỉ chiếm khoảng 1\% diện tích ảnh, trong khi vùng tổn thương bên trong răng còn nhỏ hơn nhiều. Các chi tiết này có thể bị mất trong quá trình giảm kích thước ảnh và trích xuất đặc trưng.
+
+    \item \textbf{Khó xác định chính xác số hiệu răng:} các răng liền kề hoặc đối xứng trên cung hàm thường có hình dạng tương đối giống nhau. Do đó, mô hình cần kết hợp đặc điểm của từng răng với thông tin về vị trí và các răng xung quanh để xác định đúng số hiệu FDI.
+
+    \item \textbf{Dữ liệu hạn chế và mất cân bằng:} số lượng ảnh được gán nhãn đầy đủ còn hạn chế, trong khi số lượng mẫu giữa các lớp bệnh có sự chênh lệch lớn. Điều này làm tăng nguy cơ quá khớp và khiến mô hình gặp khó khăn khi học đặc trưng của các bệnh ít mẫu.
+
+    \item \textbf{Ràng buộc về giải phẫu khi tăng cường dữ liệu:} khác với ảnh tự nhiên, vị trí và cách sắp xếp của các răng trên ảnh X-quang tuân theo cấu trúc giải phẫu nhất định. Các phép biến đổi hoặc ghép đối tượng không phù hợp có thể làm sai nhãn, thay đổi dấu hiệu bệnh lý hoặc tạo ra những ảnh không hợp lý về mặt giải phẫu.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.66\textwidth]{toan_canh}\hfill
+    \includegraphics[width=0.21\textwidth]{zoom_rang44}
+    \caption{Ảnh X-quang nha khoa được gán nhãn (trái) và vùng ảnh chứa răng 44 thuộc lớp Deep Caries (phải)}
+    \label{fig:rang44}
+\end{figure}
+
+\subsection*{Hướng tiếp cận}
+
+Nhóm sử dụng Faster R-CNN \cite{ren2015faster} và DINO-R50 \cite{zhang2023dino} làm hai mô hình cơ sở. Cả hai mô hình được điều chỉnh để phù hợp với yêu cầu dự đoán đồng thời ba nhãn Q, N và D.
+
+Thay vì tập trung cải tiến kiến trúc, báo cáo hướng đến việc nâng cao hiệu quả của mô hình thông qua các kỹ thuật xử lý và tăng cường dữ liệu phù hợp với đặc điểm của ảnh X-quang nha khoa. Cụ thể, nhóm triển khai ba hướng chính:
+
+\begin{itemize}
+    \item \textbf{Tăng cường dữ liệu cơ bản:} sử dụng các phép biến đổi hình học để tăng sự đa dạng của dữ liệu huấn luyện, đồng thời đảm bảo sự tương ứng giữa ảnh, hộp giới hạn và nhãn răng sau mỗi phép biến đổi.
+
+    \item \textbf{Tăng cường dữ liệu theo đặc trưng nha khoa:} khai thác số hiệu FDI, tính đối xứng và đặc điểm giải phẫu của răng để ghép các răng bệnh giữa những ảnh X-quang khác nhau. Phương pháp này hướng đến việc bổ sung mẫu cho các lớp bệnh ít xuất hiện mà vẫn duy trì cấu trúc hợp lý của cung hàm.
+
+    \item \textbf{Lấy mẫu lại:} tăng tần suất sử dụng các ảnh chứa những lớp bệnh ít mẫu trong quá trình huấn luyện, nhằm giảm ảnh hưởng của sự mất cân bằng dữ liệu.
+\end{itemize}
+
+Thông qua các thực nghiệm trên Faster R-CNN và DINO-R50, nhóm đánh giá mức độ cải thiện của từng kỹ thuật, đặc biệt là phương pháp tăng cường dữ liệu theo đặc trưng nha khoa, đối với khả năng phát hiện và phân loại răng bệnh.
+
+Cơ sở lý thuyết, kiến trúc mô hình và các kỹ thuật đề xuất sẽ được trình bày chi tiết trong Chương~\ref{chap:phuong-phap}.
